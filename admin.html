@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PABsys Guru — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--b:#1f4fd1;--y:#ffcf3f;--ink:#141b2d;--mut:#57607a;--line:#dde3f0;--card:#f3f6fd;--g:#12866b;--r:#e2553f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--card)}
+h1{font:900 30px Nunito,sans-serif;margin:0}
+.top{background:var(--ink);color:#fff;padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.top a{color:#fff;font-weight:700}
+main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 60px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.kpi div{background:#fff;border-radius:16px;padding:14px 16px}.kpi b{display:block;font:900 28px Nunito,sans-serif}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+input,select{font:15px Inter,sans-serif;padding:9px 12px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.tools input{flex:1 1 260px}
+.scroll{overflow-x:auto;background:#fff;border-radius:16px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mut);background:#fafbff;white-space:nowrap}
+td small{display:block;color:var(--mut)}
+.chk{display:flex;gap:10px;white-space:nowrap}
+.chk label{display:flex;align-items:center;gap:6px;font-weight:600}
+.chk input{min-height:0;width:18px;height:18px}
+button{min-height:40px;border:0;border-radius:10px;padding:0 12px;font:800 13px Nunito,sans-serif;cursor:pointer;background:var(--b);color:#fff;white-space:nowrap}
+button.o{background:transparent;color:var(--ink);border:1px solid var(--line)}button.y{background:var(--y);color:var(--ink)}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.st{border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}.on{background:#dff5ec;color:#0d6b55}.off{background:#fff1d6;color:#8a5a00}
+.msg{font-weight:700;min-height:20px;color:var(--g)}.msg.e{color:var(--r)}
+@media(max-width:700px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="top"><h1>Admin PABsys Guru</h1><div style="display:flex;gap:16px"><a href="index.html">Akaun saya</a><a href="#" id="out">Log keluar</a></div></div>
+<main>
+  <p class="msg" id="msg"></p>
+  <div class="kpi" id="kpi"></div>
+  <div class="tools"><input id="q" type="search" placeholder="Cari nama, email, sekolah atau telefon…" aria-label="Cari pengguna"><select id="f" aria-label="Tapis status"><option value="">Semua</option><option value="off">Menunggu pembayaran</option><option value="on">Aktif</option></select><button class="o" type="button" id="re">Muat semula</button></div>
+  <div class="scroll"><table><thead><tr><th>Pengguna</th><th>Daftar</th><th>Status</th><th>Produk</th><th>Tamat</th><th>Tindakan</th></tr></thead><tbody id="tb"></tbody></table></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="auth.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), P = window.PAB, esc = P.esc;
+let rows = [];
+const msg = (t, e) => { $('#msg').textContent = t; $('#msg').classList.toggle('e', !!e); };
+const yearEnd = () => new Date().getFullYear() + '-12-31';
+const load = async () => {
+  const { data, error } = await P.sb.from('profiles').select('*').order('dicipta', { ascending: false });
+  if (error) { msg('Gagal memuatkan pengguna: ' + error.message, 1); return; }
+  rows = data; draw();
+};
+const draw = () => {
+  const q = $('#q').value.trim().toLowerCase(), f = $('#f').value;
+  const on = r => P.access(r);
+  $('#kpi').innerHTML = [[rows.length, 'jumlah akaun'], [rows.filter(on).length, 'aktif'], [rows.filter(r => !on(r)).length, 'menunggu / tamat'], [rows.filter(r => (r.minta || []).some(k => !(r.produk || []).includes(k)) || r.minta_lain).length, 'ada permohonan']].map(k => `<div><b>${esc(k[0])}</b>${k[1]}</div>`).join('');
+  const list = rows.filter(r => (!q || [r.nama, r.email, r.sekolah, r.telefon].join(' ').toLowerCase().includes(q)) && (!f || (f === 'on') === on(r)));
+  $('#tb').innerHTML = list.length ? list.map(r => `<tr data-id="${esc(r.id)}">
+    <td><b>${esc(r.nama || '—')}</b>${r.is_admin ? ' <span class="st on">admin</span>' : ''}<small>${esc(r.email)}</small><small>${esc(r.telefon || '')}${r.sekolah ? ' · ' + esc(r.sekolah) : ''}</small>${(r.minta || []).length || r.minta_lain ? `<small style="color:#8a5a00"><b>Minta:</b> ${esc([...(r.minta || []).map(k => k.toUpperCase()), r.minta_lain].filter(Boolean).join(', '))}</small>` : ''}</td>
+    <td style="white-space:nowrap">${esc((r.dicipta || '').slice(0, 10))}</td>
+    <td><label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" data-k="aktif" ${r.aktif ? 'checked' : ''} style="min-height:0;width:18px;height:18px"> Aktif</label><span class="st ${on(r) ? 'on' : 'off'}">${on(r) ? 'Boleh guna' : 'Tiada akses'}</span></td>
+    <td><div class="chk">${Object.entries(P.config.produk).map(([k, v]) => `<label title="${esc(v)}"><input type="checkbox" data-p="${k}" ${(r.produk || []).includes(k) ? 'checked' : ''}>${k.toUpperCase()}</label>`).join('')}</div></td>
+    <td><input type="date" data-k="tamat" value="${esc(r.tamat || '')}" aria-label="Tarikh tamat"></td>
+    <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="y" type="button" data-a="minta">Aktifkan seperti diminta</button><button type="button" data-a="simpan">Simpan</button><button class="o" type="button" data-a="sesi" title="Benarkan log masuk semula di peranti baharu">Reset sesi</button></div></td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">Tiada pengguna.</td></tr>';
+};
+const save = async (id, patch) => {
+  const { error } = await P.sb.from('profiles').update(patch).eq('id', id);
+  if (error) { msg('Gagal menyimpan: ' + error.message, 1); return; }
+  const r = rows.find(x => x.id === id); Object.assign(r, patch); msg('✓ Disimpan untuk ' + (r.nama || r.email)); draw();
+};
+$('#tb').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const tr = b.closest('tr'), id = tr.dataset.id;
+  if (b.dataset.a === 'minta') { const r = rows.find(z => z.id === id), add = (r.minta || []).filter(k => P.config.produk[k]); if (!add.length) { msg('Pengguna ini tiada permohonan subjek yang tersenarai. Tandakan produk secara manual.', 1); return; } return save(id, { aktif: true, produk: [...new Set([...(r.produk || []), ...add])], tamat: r.tamat && r.tamat > yearEnd() ? r.tamat : yearEnd() }); }
+  if (b.dataset.a === 'sesi') return save(id, { sesi: null });
+  save(id, { aktif: tr.querySelector('[data-k=aktif]').checked, produk: [...tr.querySelectorAll('[data-p]:checked')].map(x => x.dataset.p), tamat: tr.querySelector('[data-k=tamat]').value || null });
+});
+$('#q').addEventListener('input', draw); $('#f').addEventListener('change', draw); $('#re').addEventListener('click', load);
+$('#out').addEventListener('click', e => { e.preventDefault(); P.logout(); });
+(async () => {
+  if (!P.ready) { msg('Tetapan Supabase belum diisi dalam auth.js.', 1); return; }
+  const p = await P.profile();
+  if (!p) { location.href = 'index.html'; return; }
+  if (!p.is_admin) { msg('Halaman ini untuk admin sahaja.', 1); return; }
+  load();
+})();
+}
+</script>
+</body>
+</html>

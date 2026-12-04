@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eRPH · PABsys Guru</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--b:#1f4fd1;--y:#ffcf3f;--ink:#141b2d;--mut:#57607a;--line:#c9d2e6;--card:#eef2fc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#e6ebf5;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+.top{background:var(--b);color:#fff;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+.top b{font:900 18px Nunito,sans-serif}
+.top button,.top a{min-height:42px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;border:0;background:var(--y);color:var(--ink);font:800 14px Nunito,sans-serif;cursor:pointer;text-decoration:none}
+.top a{background:#ffffff26;color:#fff}
+main{max-width:860px;margin:0 auto;padding:18px 12px 60px;display:grid;gap:18px}
+.page{background:#fff;border-radius:14px;padding:clamp(16px,4vw,34px);box-shadow:0 10px 30px -20px #0006}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px;border-bottom:3px solid var(--b);padding-bottom:8px;margin-bottom:10px}
+.hd h1{margin:0;font:900 18px Nunito,sans-serif;color:var(--b)}
+.hd small{display:block;color:var(--mut);font-weight:600}
+.tag{background:var(--y);border-radius:999px;padding:3px 10px;font-weight:800;font-size:12px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;white-space:pre-line;overflow-wrap:anywhere}
+td.k{background:var(--card);font-weight:700;width:30%;color:#1b2a55}
+.meta td.k{width:16%}
+.act b{color:var(--b)}
+.sig{text-align:right;color:var(--mut);font-size:13px;margin-top:10px}
+.st{text-align:center;padding:60px 16px;color:var(--mut)}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 16px 30px}
+footer a{color:var(--b);font-weight:700}
+@media(max-width:560px){.meta tr{display:grid;grid-template-columns:40% 60%}.meta td.k{width:auto}td.k{width:36%}}
+@media print{body{background:#fff}.top,footer{display:none}main{padding:0;max-width:none}.page{box-shadow:none;border-radius:0;padding:0;break-after:page}}
+</style>
+</head>
+<body>
+<div class="top"><b>eRPH · PABsys Guru</b><div style="display:flex;gap:8px"><button type="button" id="pr">Cetak / simpan PDF</button><a href="index.html">RPH Pintar</a></div></div>
+<main id="m"><p class="st">Memuatkan eRPH…</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="auth.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), esc = window.PAB.esc;
+$('#pr').addEventListener('click', () => window.print());
+const fail = t => { $('#m').innerHTML = `<p class="st">${esc(t)}</p>`; };
+const txt = v => esc(v || '–');
+const akt = v => esc(v || '–').split('\n').map(l => { const m = l.match(/^([^:]{3,22}):\s*(.*)$/); return m ? `<b>${m[1]}:</b> ${m[2]}` : l; }).join('\n');
+const page = p => `<article class="page"><div class="hd"><div><h1>RANCANGAN PENGAJARAN HARIAN</h1><small>${txt(p.sub)}</small></div><span class="tag">${txt(p.tag)}</span></div>
+  <table class="meta">${[0, 2].map(i => `<tr>${(p.meta || []).slice(i, i + 2).map(r => `<td class="k">${txt(r[0])}</td><td>${txt(r[1])}</td>`).join('')}</tr>`).join('')}</table>
+  <table>${(p.rows || []).map(r => `<tr><td class="k">${txt(r[0])}</td><td${r[0] === 'Aktiviti' ? ' class="act"' : ''}>${r[0] === 'Aktiviti' ? akt(r[1]) : txt(r[1])}</td></tr>`).join('')}</table>
+  <p class="sig">Disediakan oleh: ${txt(p.guru)}</p></article>`;
+(async () => {
+  const id = new URLSearchParams(location.search).get('id');
+  if (!id || !/^[A-Za-z0-9]{6,20}$/.test(id)) return fail('Pautan eRPH tidak sah.');
+  if (!window.PAB.ready) return fail('Tetapan sistem belum lengkap.');
+  const { data, error } = await window.PAB.sb.from('kongsi').select('data,dicipta').eq('id', id).maybeSingle();
+  if (error || !data) return fail('eRPH tidak dijumpai atau telah dipadam oleh pemiliknya.');
+  const pages = Array.isArray(data.data && data.data.pages) ? data.data.pages.slice(0, 10) : [];
+  if (!pages.length) return fail('eRPH ini kosong.');
+  document.title = 'eRPH ' + (pages[0].tag || '') + ' · PABsys Guru';
+  $('#m').innerHTML = pages.map(page).join('');
+})();
+}
+</script>
+</body>
+</html>

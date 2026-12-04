@@ -1,0 +1,79 @@
+// =====================================================================
+//  PABsys Guru — sistem log masuk & lesen
+//  TETAPAN: isi 2 nilai di bawah selepas membuat projek Supabase
+//  (Supabase › Project Settings › API › Project URL & anon public key)
+// =====================================================================
+const PAB_CONFIG = {
+  url: 'https://XXXX.supabase.co',
+  key: 'ISI_ANON_PUBLIC_KEY_DI_SINI',
+  wa: '60198707176',          // nombor WhatsApp untuk pembayaran / sokongan
+  jenama: 'PABsys Guru',
+  // Senarai produk yang boleh dilanggan. Subjek RPH baharu ditambah di sini apabila siap.
+  produk: {
+    mt1: 'RPH Matematik Tahun 1 (KP2027)',
+    bm2: 'RPH Bahasa Melayu Tahun 2',
+    bm4: 'RPH Bahasa Melayu Tahun 4',
+    psv2: 'RPH Pendidikan Seni Visual Tahun 2',
+    opr: 'Guru Satu Klik (OPR & Analisis)'
+  },
+  rph: ['mt1', 'bm2', 'bm4', 'psv2']   // kod produk yang dibuka dalam rph.html
+};
+
+(function () {
+  const ready = window.supabase && !PAB_CONFIG.url.includes('XXXX') && !PAB_CONFIG.key.includes('ISI_');
+  const sb = ready ? window.supabase.createClient(PAB_CONFIG.url, PAB_CONFIG.key) : null;
+  const SID = 'pab-sesi';
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+  const css = `
+  html.pab-lock body>*:not(#pab-ov){visibility:hidden}
+  #pab-ov{position:fixed;inset:0;z-index:99999;background:#1f4fd1;display:grid;place-items:center;padding:16px;font:16px/1.55 Inter,system-ui,sans-serif}
+  #pab-ov .box{background:#fff;color:#141b2d;border-radius:22px;max-width:440px;width:100%;padding:28px;box-shadow:0 30px 60px -30px #0008}
+  #pab-ov h2{font:900 26px Nunito,Inter,sans-serif;margin:0 0 8px}
+  #pab-ov p{margin:0 0 14px;color:#4a5370}
+  #pab-ov a.b,#pab-ov button{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:14px;border:0;font:800 16px Nunito,Inter,sans-serif;cursor:pointer;text-decoration:none;margin-top:10px;background:#1f4fd1;color:#fff}
+  #pab-ov a.w{background:#1f9e57}#pab-ov button.o{background:transparent;color:#141b2d;border:2px solid #dde3f0}
+  .pab-bar{position:fixed;right:12px;bottom:12px;z-index:9000;display:flex;align-items:center;gap:8px;background:#141b2d;color:#fff;border-radius:999px;padding:6px 6px 6px 14px;font:600 13px Inter,system-ui,sans-serif;box-shadow:0 10px 24px -10px #0008}
+  .pab-bar button{min-height:34px;border:0;border-radius:999px;padding:0 12px;background:#ffcf3f;color:#141b2d;font:800 13px Nunito,Inter,sans-serif;cursor:pointer}`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  const overlay = html => { let o = document.getElementById('pab-ov'); if (!o) { o = document.createElement('div'); o.id = 'pab-ov'; document.body.appendChild(o); } o.innerHTML = `<div class="box">${html}</div>`; return o; };
+  const unlock = () => { document.documentElement.classList.remove('pab-lock'); document.getElementById('pab-ov')?.remove(); };
+  const waLink = t => 'https://wa.me/' + PAB_CONFIG.wa + '?text=' + encodeURIComponent(t);
+
+  async function user() { if (!sb) return null; const { data } = await sb.auth.getSession(); return data.session ? data.session.user : null; }
+  async function profile() { const u = await user(); if (!u) return null; const { data } = await sb.from('profiles').select('*').eq('id', u.id).single(); return data || null; }
+  function access(p, produk) { if (!p) return false; if (p.is_admin) return true; const list = [].concat(produk || []); return !!p.aktif && (!p.tamat || p.tamat >= today()) && (!list.length || list.some(x => (p.produk || []).includes(x))); }
+  async function claim() { const s = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); try { localStorage.setItem(SID, s); } catch (e) {} await sb.rpc('set_sesi', { s }); }
+  async function logout() { if (sb) await sb.auth.signOut(); try { localStorage.removeItem(SID); } catch (e) {} location.href = 'index.html'; }
+  function watch() {
+    setInterval(async () => { const p = await profile(); let mine = null; try { mine = localStorage.getItem(SID); } catch (e) {}
+      if (!p) return logout();
+      if (!p.is_admin && p.sesi && mine && p.sesi !== mine) { await sb.auth.signOut(); document.documentElement.classList.add('pab-lock');
+        overlay(`<h2>Akaun digunakan di peranti lain</h2><p>Akaun ini baru sahaja log masuk di peranti lain. Satu akaun hanya boleh digunakan di satu peranti pada satu masa.</p><a class="b" href="index.html">Log masuk semula</a>`); }
+    }, 60000);
+  }
+
+  // Dipanggil oleh rph.html / opr.html
+  async function gate(produk) {
+    document.documentElement.classList.add('pab-lock');
+    if (!sb) { overlay(`<h2>Tetapan belum lengkap</h2><p>Isi <b>url</b> dan <b>key</b> Supabase dalam fail auth.js. Rujuk PANDUAN.md.</p>`); return null; }
+    overlay('<h2>Memeriksa akses…</h2><p>Sila tunggu sebentar.</p>');
+    const p = await profile();
+    if (!p) { location.href = 'index.html?next=' + encodeURIComponent(location.pathname.split('/').pop()); return null; }
+    if (!access(p, produk)) {
+      const nm = [].concat(produk).length > 1 ? 'mana-mana subjek RPH' : (PAB_CONFIG.produk[produk] || produk);
+      overlay(`<h2>Akses belum aktif</h2><p>Akaun <b>${esc(p.email)}</b> belum mempunyai akses kepada <b>${esc(nm)}</b>${p.tamat && p.tamat < today() ? ' (langganan tamat ' + esc(p.tamat) + ')' : ''}. Selesaikan pembayaran untuk mengaktifkan akaun.</p>
+      <a class="b w" href="${waLink('Salam PABsys, saya nak aktifkan langganan. Subjek: ' + ((p.minta || []).map(k => PAB_CONFIG.produk[k] || k).join(', ') || nm) + '. Email akaun: ' + p.email)}" target="_blank" rel="noopener">Bayar & aktifkan melalui WhatsApp</a>
+      <a class="b" href="index.html">Kembali ke akaun saya</a><button class="o" type="button" id="pab-out">Log keluar</button>`);
+      document.getElementById('pab-out').onclick = logout; return null;
+    }
+    unlock();
+    const bar = document.createElement('div'); bar.className = 'pab-bar'; bar.innerHTML = `<span>${esc(p.nama || p.email)}</span><button type="button">Log keluar</button>`; bar.querySelector('button').onclick = logout; document.body.appendChild(bar);
+    watch();
+    return p;
+  }
+
+  window.PAB = { sb, ready, user, profile, access, claim, logout, gate, overlay, unlock, esc, waLink, today, config: PAB_CONFIG };
+})();

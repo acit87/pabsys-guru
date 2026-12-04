@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guru Satu Klik · PABsys Guru</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kemas, rasmi, menjimatkan masa — fail meja guru yang tersusun
+   IDEA: borang rasmi sekolah — satu muka surat A4 yang siap dicetak
+   PICTURE: pratonton OPR A4 hidup di sebelah borang, berubah setiap kali guru menaip
+   COLOUR and TYPE: putih, biru sekolah #2346a0, merah #d6453d, dakwat #13202b; Manrope
+   LAYOUT: langkah 1-2-3 di atas (Data, OPR, Analisis), borang kiri, kertas A4 kanan */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1419);--ink:light-dark(#13202b,#e9eef3);--mut:light-dark(#566472,#a2afbc);--card:light-dark(#f3f6fa,#18202a);--line:light-dark(#dbe2ea,#2a3542);--b:#2346a0;--bl:light-dark(#2346a0,#7f9cf0);--r:#d6453d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:800}
+h2{font-size:24px;font-weight:800}
+p{margin:0}.mut{color:var(--mut)}
+header{background:var(--b);color:#fff;padding:clamp(24px,4vw,44px) max(5vw,16px) 0}
+header .in,.wrap{max-width:1280px;margin:0 auto}
+header p{opacity:.9;margin:10px 0 22px;max-width:44em;font-size:17px}
+.tabs{display:flex;gap:6px;overflow-x:auto}
+.tabs button{flex:none;min-height:52px;padding:0 20px;border:0;border-radius:14px 14px 0 0;background:#ffffff22;color:#fff;font:800 16px Manrope,sans-serif;cursor:pointer;display:flex;align-items:center;gap:10px}
+.tabs button i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#ffffff33;display:grid;place-items:center;font-size:14px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs button[aria-selected=true] i{background:var(--r);color:#fff}
+.wrap{padding:26px max(5vw,16px) 60px}
+.panel[hidden]{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:0;font:800 15px Manrope,sans-serif;cursor:pointer;background:var(--b);color:#fff;text-decoration:none}
+.btn:hover{filter:brightness(1.1)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.o{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.r{background:var(--r)}
+:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.drop{border:2px dashed var(--line);border-radius:20px;padding:28px;text-align:center;background:var(--card);position:relative}
+.drop.on{border-color:var(--b)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop b{display:block;font-size:20px;margin:8px 0 4px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.stats div{background:var(--card);border-radius:16px;padding:14px 16px}
+.stats b{display:block;font-size:28px;line-height:1.1}
+.stats span{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--card);font-weight:800}
+td.n,th.n{text-align:right}
+.two{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:start}
+label{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
+input,select,textarea{width:100%;font:16px Manrope,sans-serif;padding:10px 12px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+fieldset{border:1px solid var(--line);border-radius:16px;padding:6px 16px 16px;margin:16px 0 0}
+legend{font-weight:800;padding:0 6px;color:var(--bl)}
+.photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.photos div{aspect-ratio:4/3;border-radius:10px;overflow:hidden;position:relative;background:var(--card)}
+.photos img{width:100%;height:100%;object-fit:cover}
+.photos button{position:absolute;right:3px;top:3px;width:28px;height:28px;border-radius:50%;border:0;background:#000a;color:#fff;cursor:pointer}
+.stage{position:sticky;top:12px}
+.paperbox{background:var(--card);border-radius:18px;padding:14px;overflow:hidden}
+.scaler{transform-origin:top left}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+.msg{font-weight:700;font-size:14px;min-height:20px;margin-top:8px;color:var(--bl)}
+.msg.e{color:var(--r)}
+/* ===== Kertas A4 (794 × 1123 px) ===== */
+.a4{width:794px;height:1123px;background:#fff;color:#111;font:12.5px/1.45 Manrope,Arial,sans-serif;padding:40px 46px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.a4 .hd{display:flex;align-items:center;gap:14px;border-bottom:3px solid #2346a0;padding-bottom:10px}
+.a4 .crest{width:54px;height:54px;border-radius:50%;background:#2346a0;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.a4 .sch{font-weight:800;font-size:16px;text-transform:uppercase}
+.a4 .kind{display:inline-block;background:#d6453d;color:#fff;font-weight:800;font-size:11px;padding:2px 10px;border-radius:999px;margin-top:3px}
+.a4 h2{font-size:22px;color:#2346a0;text-transform:uppercase;line-height:1.15}
+.a4 .info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
+.a4 .info div{display:grid;grid-template-columns:78px minmax(0,1fr);gap:6px}
+.a4 .info span{color:#555;font-weight:700}
+.a4 .sec{font-weight:800;color:#2346a0;font-size:12px;letter-spacing:.3px;border-bottom:1px solid #d5dceb;padding-bottom:2px;margin-bottom:4px}
+.a4 .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.a4 .kpi div{background:#eef2fb;border-radius:8px;padding:6px 10px}
+.a4 .kpi b{display:block;font-size:20px;color:#2346a0;line-height:1.1}
+.a4 .bars div{display:grid;grid-template-columns:70px minmax(0,1fr) 34px;gap:8px;align-items:center;margin:2px 0}
+.a4 .bars i{display:block;height:10px;border-radius:5px;background:#2346a0}
+.a4 .pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1;min-height:0}
+.a4 .pics div{background:#eef2fb;border-radius:8px;overflow:hidden;display:grid;place-items:center;color:#8794ad;font-weight:700;min-height:0}
+.a4 .pics img{width:100%;height:100%;object-fit:cover}
+.a4 .txt{white-space:pre-line}
+.a4 .ft{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;border-top:1px solid #d5dceb;padding-top:10px}
+.a4 .sig{width:220px;text-align:center}
+.a4 .sig .ln{border-top:1px dotted #333;margin-top:40px;padding-top:4px;font-weight:800}
+.a4 table{font-size:11.5px}
+.a4 th,.a4 td{padding:4px 6px;border-bottom:1px solid #e2e7f0;white-space:nowrap}
+.a4 th{background:#eef2fb;color:#13202b}
+@media(max-width:980px){.two{grid-template-columns:minmax(0,1fr)}.stage{position:static}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.photos{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{padding:0 14px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Guru Satu Klik</h1>
+  <p>Muat naik fail Excel data murid sekali sahaja. Sistem terus menjana OPR kokurikulum dan laporan analisis kurikulum satu muka surat yang siap dimuat turun sebagai PDF.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="data"><i>1</i>Data murid</button>
+    <button role="tab" aria-selected="false" data-tab="opr"><i>2</i>OPR kokurikulum</button>
+    <button role="tab" aria-selected="false" data-tab="ana"><i>3</i>Analisis kurikulum</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+<section class="panel" id="p-data">
+  <div class="drop" id="drop">
+    <input type="file" id="file" accept=".xlsx,.xls,.csv" aria-label="Muat naik fail data murid">
+    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--bl)"><path d="M12 16V4m0 0l-5 5m5-5l5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+    <b id="dropT">Tekan atau seret fail Excel / CSV ke sini</b>
+    <span class="mut">Kolum yang dikenal pasti: Nama, Kelas, Jantina, Unit Beruniform, Kelab, Sukan, dan markah setiap subjek</span>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="btn o" type="button" id="tpl">Muat turun templat Excel</button><button class="btn o" type="button" id="demo">Cuba dengan data contoh</button></div>
+  <p class="msg" id="dmsg"></p>
+  <div class="stats" id="stats"></div>
+  <div class="scroll" id="prev"></div>
+  <p class="note">Data murid diproses dalam pelayar anda sahaja dan tidak dihantar ke mana-mana.</p>
+</section>
+
+<section class="panel" id="p-opr" hidden>
+  <div class="two">
+    <form id="of" novalidate>
+      <h2>Butiran program</h2>
+      <label for="o-sek">Nama sekolah</label><input id="o-sek" data-k="sek">
+      <label for="o-prog">Nama program / aktiviti</label><input id="o-prog" data-k="prog" placeholder="Contoh: Perkhemahan Unit Beruniform 2026">
+      <div class="g2">
+        <div><label for="o-tarikh">Tarikh</label><input id="o-tarikh" type="date" data-k="tarikh"></div>
+        <div><label for="o-masa">Masa</label><input id="o-masa" data-k="masa" placeholder="8.00 pg – 12.30 tgh"></div>
+      </div>
+      <div class="g2">
+        <div><label for="o-tempat">Tempat</label><input id="o-tempat" data-k="tempat" placeholder="Dewan sekolah"></div>
+        <div><label for="o-anjur">Anjuran</label><input id="o-anjur" data-k="anjur" placeholder="Unit Kokurikulum"></div>
+      </div>
+      <fieldset><legend>Peserta (dari data murid)</legend>
+        <div class="g2">
+          <div><label for="o-by">Pilih ikut</label><select id="o-by"></select></div>
+          <div><label for="o-val">Kumpulan</label><select id="o-val"></select></div>
+        </div>
+        <p class="note" id="o-cnt"></p>
+      </fieldset>
+      <label for="o-obj">Objektif</label><textarea id="o-obj" data-k="obj" placeholder="Satu objektif setiap baris"></textarea>
+      <label for="o-akt">Aktiviti dijalankan</label><textarea id="o-akt" data-k="akt" placeholder="Satu aktiviti setiap baris"></textarea>
+      <label for="o-rum">Rumusan & impak</label><textarea id="o-rum" data-k="rum"></textarea>
+      <button class="btn o" type="button" id="autoR" style="margin-top:8px">Jana rumusan automatik</button>
+      <label>Gambar aktiviti (maksimum 4)</label>
+      <input type="file" id="o-pic" accept="image/*" multiple>
+      <div class="photos" id="pics"></div>
+      <div class="g2">
+        <div><label for="o-oleh">Disediakan oleh</label><input id="o-oleh" data-k="oleh"></div>
+        <div><label for="o-jaw">Jawatan</label><input id="o-jaw" data-k="jaw" placeholder="Setiausaha Kokurikulum"></div>
+      </div>
+    </form>
+    <div class="stage">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px"><b>Pratonton OPR (A4)</b><button class="btn r" type="button" data-pdf="opr">Muat turun PDF</button></div>
+      <p class="msg" id="omsg"></p>
+      <div class="paperbox"><div class="scaler" id="os"><div class="a4" id="opr"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-ana" hidden>
+  <div class="two">
+    <form id="af" novalidate>
+      <h2>Analisis keputusan</h2>
+      <label for="a-ujian">Nama peperiksaan / ujian</label><input id="a-ujian" data-k="ujian" placeholder="Contoh: Peperiksaan Akhir Tahun 2026">
+      <label for="a-kelas">Kelas</label><select id="a-kelas"></select>
+      <fieldset><legend>Skala gred</legend>
+        <p class="note" style="margin-top:4px">A 80–100 · B 65–79 · C 50–64 · D 40–49 · E 0–39 · Lulus = 40 ke atas</p>
+      </fieldset>
+      <label for="a-rum">Rumusan & tindakan susulan</label><textarea id="a-rum" data-k="arum" style="min-height:120px"></textarea>
+      <button class="btn o" type="button" id="autoA" style="margin-top:8px">Jana rumusan automatik</button>
+      <div class="g2">
+        <div><label for="a-oleh">Disediakan oleh</label><input id="a-oleh" data-k="oleh"></div>
+        <div><label for="a-jaw">Jawatan</label><input id="a-jaw" data-k="ajaw" placeholder="Guru Kelas / Ketua Panitia"></div>
+      </div>
+    </form>
+    <div class="stage">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px"><b>Pratonton laporan (A4)</b><button class="btn r" type="button" data-pdf="ana">Muat turun PDF</button></div>
+      <p class="msg" id="amsg"></p>
+      <div class="paperbox"><div class="scaler" id="as"><div class="a4" id="ana"></div></div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KO = {unit:'Unit Beruniform', kelab:'Kelab / Persatuan', sukan:'Sukan / Permainan'};
+const GRED = [['A',80],['B',65],['C',50],['D',40],['E',0]];
+const gred = m => GRED.find(g => m >= g[1])[0];
+let S = {murid:[], subj:[], photos:[], f:{}};
+try { S.f = JSON.parse(localStorage.getItem('gsk-f') || '{}') || {}; } catch(e) {}
+const saveF = () => { try { localStorage.setItem('gsk-f', JSON.stringify(S.f)); } catch(e) {} };
+
+// ===== Tab =====
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== 'p-' + b.dataset.tab);
+  fit();
+}));
+
+// ===== Baca data =====
+const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+const pick = (keys, cands) => keys.find(k => cands.some(c => norm(k).includes(c)));
+const load = rows => {
+  rows = rows.filter(r => Object.values(r).some(v => String(v).trim() !== ''));
+  if (!rows.length) throw new Error('Fail kosong atau tiada baris data.');
+  const keys = Object.keys(rows[0]);
+  const kN = pick(keys, ['nama','name']), kK = pick(keys, ['kelas','class']), kJ = pick(keys, ['jantina','gender','jan']);
+  const kU = pick(keys, ['unit','beruniform']), kL = pick(keys, ['kelab','persatuan']), kS = pick(keys, ['sukan','permainan']);
+  if (!kN) throw new Error('Kolum "Nama" tidak dijumpai. Sila guna templat.');
+  const skip = [kN,kK,kJ,kU,kL,kS, pick(keys,['bil','no','ic','mykid'])].filter(Boolean);
+  const subj = keys.filter(k => !skip.includes(k) && rows.filter(r => r[k] !== '' && r[k] != null).every(r => !isNaN(parseFloat(r[k]))) && rows.some(r => r[k] !== '' && r[k] != null));
+  const jn = v => { const x = norm(v); return x.startsWith('l') || x === 'm' || x.startsWith('male') ? 'L' : x.startsWith('p') || x === 'f' || x.startsWith('fem') ? 'P' : ''; };
+  S.murid = rows.map(r => ({nama:String(r[kN] ?? '').trim(), kelas:String(r[kK] ?? '').trim(), j:jn(r[kJ] ?? ''), unit:String(r[kU] ?? '').trim(), kelab:String(r[kL] ?? '').trim(), sukan:String(r[kS] ?? '').trim(), m:Object.fromEntries(subj.map(s => [s, r[s] === '' || r[s] == null ? null : parseFloat(r[s])]))})).filter(m => m.nama);
+  S.subj = subj;
+  afterLoad();
+};
+const readFile = f => {
+  if (typeof XLSX === 'undefined') { msg('#dmsg', 'Pembaca Excel belum dimuatkan. Semak sambungan internet dan cuba lagi.', 1); return; }
+  const rd = new FileReader();
+  rd.onload = e => {
+    try { const wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'}); load(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval:''})); msg('#dmsg', '✓ ' + S.murid.length + ' murid dimuatkan dari ' + f.name); $('#dropT').textContent = f.name; }
+    catch(err) { msg('#dmsg', err.message || 'Fail tidak dapat dibaca.', 1); }
+  };
+  rd.readAsArrayBuffer(f);
+};
+const msg = (sel, t, e) => { const m = $(sel); m.textContent = t; m.classList.toggle('e', !!e); };
+$('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) readFile(f); e.target.value = ''; });
+['dragover','dragenter'].forEach(ev => $('#drop').addEventListener(ev, e => { e.preventDefault(); $('#drop').classList.add('on'); }));
+['dragleave','drop'].forEach(ev => $('#drop').addEventListener(ev, () => $('#drop').classList.remove('on')));
+$('#drop').addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) readFile(f); });
+
+const DEMO = () => {
+  const nm = [['Nur Aisyah binti Ahmad','P'],['Muhammad Hakim bin Ismail','L'],['Nurul Izzah binti Rahman','P'],['Danial Haikal bin Yusof','L'],['Sofea Amani binti Hassan','P'],['Irfan Hakimi bin Zainal','L'],['Tan Mei Ling','P'],['Arjun a/l Muthu','L'],['Qistina Humaira binti Salleh','P'],['Haziq Aiman bin Rosli','L'],['Kavitha a/p Ramasamy','P'],['Lim Wei Jie','L'],['Farah Nadhirah binti Kamal','P'],['Luqman Hakim bin Azmi','L'],['Alya Maisarah binti Idris','P'],['Zarif Danish bin Hamdan','L'],['Hana Sofia binti Musa','P'],['Syafiq Irfan bin Latif','L'],['Damia Qaisara binti Noor','P'],['Rayyan Adam bin Faizal','L'],['Insyirah binti Hashim','P'],['Adam Mikhail bin Rahim','L'],['Siti Khadijah binti Omar','P'],['Harith Iskandar bin Jamal','L'],['Puteri Balqis binti Razak','P'],['Akmal Hazim bin Saiful','L'],['Nadia Syuhada binti Aziz','P'],['Faris Aqil bin Mokhtar','L'],['Chong Jia Xin','P'],['Ikmal Hafiy bin Nordin','L'],['Dhia Medina binti Shukri','P'],['Amir Firdaus bin Kassim','L'],['Batrisyia binti Halim','P'],['Hafiz Rizqi bin Bakar','L'],['Iman Safiya binti Zulkifli','P'],['Ganesh a/l Krishnan','L']];
+  const kl = ['5 Bestari','5 Cemerlang','5 Dinamik'], un = ['Pengakap','Puteri Islam','Bulan Sabit Merah','Kadet Remaja Sekolah'], kb = ['Kelab Sains','Kelab Bahasa Inggeris','Kelab Rukun Negara','Kelab Komputer'], sk = ['Bola Sepak','Bola Jaring','Badminton','Olahraga'];
+  let s = 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  return nm.map(([n, J], i) => { const base = 38 + rnd() * 52; const mk = d => Math.max(12, Math.min(100, Math.round(base + d + (rnd() - .5) * 30)));
+    return {Bil:i + 1, Nama:n, Kelas:kl[i % 3], Jantina:J === 'L' ? 'Lelaki' : 'Perempuan', 'Unit Beruniform':un[i % 4], 'Kelab/Persatuan':kb[(i + 1) % 4], 'Sukan/Permainan':sk[(i + 2) % 4], BM:mk(5), BI:mk(-6), Matematik:mk(-2), Sains:mk(0), Sejarah:mk(3)}; });
+};
+$('#demo').addEventListener('click', () => { try { load(DEMO()); msg('#dmsg', '✓ Data contoh dimuatkan (' + S.murid.length + ' murid). Data ini rekaan.'); $('#dropT').textContent = 'Data contoh'; } catch(e) { msg('#dmsg', e.message, 1); } });
+
+// ===== Muat turun =====
+const save = async (filename, data, sel) => {
+  try { const blob = data instanceof Blob ? data : new Blob([data]); const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); msg(sel, '✓ ' + filename + ' dimuat turun.'); }
+  catch(e) { msg(sel, 'Muat turun gagal. Cuba lagi.', 1); }
+};
+$('#tpl').addEventListener('click', () => {
+  if (typeof XLSX === 'undefined') { msg('#dmsg', 'Pembaca Excel belum dimuatkan.', 1); return; }
+  const ws = XLSX.utils.json_to_sheet(DEMO().slice(0, 3).map(r => ({...r, Nama:'', BM:'', BI:'', Matematik:'', Sains:'', Sejarah:''})));
+  ws['!cols'] = [{wch:5},{wch:32},{wch:14},{wch:11},{wch:22},{wch:24},{wch:18},{wch:8},{wch:8},{wch:11},{wch:8},{wch:9}];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Murid');
+  save('Templat Data Murid.xlsx', XLSX.write(wb, {type:'array', bookType:'xlsx'}), '#dmsg');
+});
+
+// ===== Selepas data dimuatkan =====
+const uniq = a => [...new Set(a.filter(Boolean))].sort((x, y) => x.localeCompare(y, 'ms'));
+const afterLoad = () => {
+  const M = S.murid, L = M.filter(m => m.j === 'L').length, P = M.filter(m => m.j === 'P').length;
+  $('#stats').innerHTML = [[M.length,'murid'],[uniq(M.map(m => m.kelas)).length,'kelas'],[L + ' / ' + P,'lelaki / perempuan'],[S.subj.length,'subjek dengan markah']].map(x => `<div><b>${esc(x[0])}</b><span>${x[1]}</span></div>`).join('');
+  const cols = ['Nama','Kelas','Jantina', ...Object.values(KO), ...S.subj];
+  $('#prev').innerHTML = `<table><thead><tr>${cols.map((c, i) => `<th${i > 5 ? ' class="n"' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${M.slice(0, 8).map(m => `<tr><td>${esc(m.nama)}</td><td>${esc(m.kelas)}</td><td>${esc(m.j)}</td><td>${esc(m.unit)}</td><td>${esc(m.kelab)}</td><td>${esc(m.sukan)}</td>${S.subj.map(s => `<td class="n">${m.m[s] ?? '–'}</td>`).join('')}</tr>`).join('')}</tbody></table>${M.length > 8 ? `<p class="note" style="padding:0 10px 10px">… dan ${M.length - 8} murid lagi</p>` : ''}`;
+  const by = [['semua','Semua murid'],['kelas','Kelas'],['unit',KO.unit],['kelab',KO.kelab],['sukan',KO.sukan]].filter(x => x[0] === 'semua' || M.some(m => m[x[0]]));
+  $('#o-by').innerHTML = by.map(x => `<option value="${x[0]}">${esc(x[1])}</option>`).join('');
+  $('#o-by').value = by.some(x => x[0] === 'unit') ? 'unit' : 'semua';
+  fillVal();
+  $('#a-kelas').innerHTML = '<option value="">Semua kelas</option>' + uniq(M.map(m => m.kelas)).map(k => `<option>${esc(k)}</option>`).join('');
+  renderAll();
+};
+const fillVal = () => { const by = $('#o-by').value; $('#o-val').disabled = by === 'semua'; $('#o-val').innerHTML = by === 'semua' ? '<option value="">—</option>' : uniq(S.murid.map(m => m[by])).map(v => `<option>${esc(v)}</option>`).join(''); };
+$('#o-by').addEventListener('change', () => { fillVal(); renderOPR(); });
+$('#o-val').addEventListener('change', renderOPR);
+$('#a-kelas').addEventListener('change', renderANA);
+
+// ===== Borang =====
+document.querySelectorAll('[data-k]').forEach(el => { const k = el.dataset.k; if (S.f[k] != null) el.value = S.f[k]; el.addEventListener('input', () => { S.f[k] = el.value; document.querySelectorAll(`[data-k="${k}"]`).forEach(o => { if (o !== el) o.value = el.value; }); saveF(); renderAll(); }); });
+if (!S.f.sek) $('#o-sek').value = S.f.sek = 'SK Taman Contoh';
+const peserta = () => { const by = $('#o-by').value, v = $('#o-val').value; return by === 'semua' || !by ? S.murid : S.murid.filter(m => m[by] === v); };
+const fmtD = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${+d} ${['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'][m - 1]} ${y}`; };
+const list = t => (t || '').split('\n').map(x => x.trim()).filter(Boolean);
+
+// ===== Gambar =====
+const shrink = f => new Promise(res => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const r = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * r); c.height = Math.round(im.height * r); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', .8)); }; im.onerror = () => { URL.revokeObjectURL(u); res(null); }; im.src = u; });
+$('#o-pic').addEventListener('change', async e => { for (const f of [...e.target.files].slice(0, 4 - S.photos.length)) { const d = await shrink(f); if (d) S.photos.push(d); } e.target.value = ''; drawPics(); renderOPR(); });
+const drawPics = () => { $('#pics').innerHTML = S.photos.map((p, i) => `<div><img src="${p}" alt="Gambar ${i + 1}"><button type="button" data-rp="${i}" aria-label="Buang gambar">×</button></div>`).join(''); };
+$('#pics').addEventListener('click', e => { const b = e.target.closest('[data-rp]'); if (b) { S.photos.splice(+b.dataset.rp, 1); drawPics(); renderOPR(); } });
+
+// ===== OPR =====
+const head = kind => `<div class="hd"><div class="crest">${esc((S.f.sek || 'S').split(' ').filter(w => w.length > 2).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'S')}</div><div><div class="sch">${esc(S.f.sek || 'Nama sekolah')}</div><span class="kind">${kind}</span></div></div>`;
+const sign = (jaw) => `<div class="ft"><div></div><div class="sig">Disediakan oleh,<div class="ln">${esc(S.f.oleh || '(Nama guru)')}</div><div>${esc(jaw || '')}</div></div></div>`;
+function renderOPR() {
+  const P = peserta(), L = P.filter(m => m.j === 'L').length, Pr = P.filter(m => m.j === 'P').length;
+  const kls = uniq(P.map(m => m.kelas)).map(k => [k, P.filter(m => m.kelas === k).length]);
+  const mx = Math.max(1, ...kls.map(k => k[1]));
+  const by = $('#o-by').value, grp = by && by !== 'semua' ? $('#o-val').value : '';
+  const obj = list(S.f.obj), akt = list(S.f.akt);
+  $('#o-cnt').textContent = S.murid.length ? P.length + ' murid dipilih sebagai peserta' : 'Muat naik data murid di langkah 1 dahulu.';
+  $('#opr').innerHTML = `${head('ONE PAGE REPORT (OPR) · KOKURIKULUM')}
+  <h2>${esc(S.f.prog || 'Nama program')}</h2>
+  <div class="info"><div><span>Tarikh</span>${esc(fmtD(S.f.tarikh) || '–')}</div><div><span>Masa</span>${esc(S.f.masa || '–')}</div><div><span>Tempat</span>${esc(S.f.tempat || '–')}</div><div><span>Anjuran</span>${esc(S.f.anjur || '–')}</div><div style="grid-column:1/-1;grid-template-columns:78px minmax(0,1fr)"><span>Sasaran</span>${esc(grp ? grp : P.length ? 'Semua murid' : '–')}</div></div>
+  <div><div class="sec">STATISTIK PENYERTAAN</div><div class="kpi"><div><b>${P.length}</b>peserta</div><div><b>${L}</b>lelaki</div><div><b>${Pr}</b>perempuan</div><div><b>${kls.length}</b>kelas</div></div>
+  ${kls.length > 1 ? `<div class="bars" style="margin-top:6px">${kls.slice(0, 6).map(k => `<div><span>${esc(k[0])}</span><i style="width:${k[1] / mx * 100}%"></i><b>${k[1]}</b></div>`).join('')}</div>` : ''}</div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px"><div><div class="sec">OBJEKTIF</div>${obj.length ? `<ol style="margin:0;padding-left:18px">${obj.slice(0, 4).map(o => `<li>${esc(o)}</li>`).join('')}</ol>` : '<span style="color:#999">–</span>'}</div><div><div class="sec">AKTIVITI</div>${akt.length ? `<ul style="margin:0;padding-left:18px">${akt.slice(0, 5).map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : '<span style="color:#999">–</span>'}</div></div>
+  <div class="sec" style="margin-bottom:-6px">GAMBAR AKTIVITI</div>
+  <div class="pics">${[0,1,2,3].map(i => `<div>${S.photos[i] ? `<img src="${S.photos[i]}" alt="">` : 'Gambar ' + (i + 1)}</div>`).join('')}</div>
+  <div><div class="sec">RUMUSAN & IMPAK</div><div class="txt">${esc(S.f.rum || '–')}</div></div>
+  ${sign(S.f.jaw)}`;
+}
+$('#autoR').addEventListener('click', () => {
+  const P = peserta(), L = P.filter(m => m.j === 'L').length, Pr = P.filter(m => m.j === 'P').length, by = $('#o-by').value;
+  const grp = by && by !== 'semua' ? ' ahli ' + $('#o-val').value : ' murid';
+  const t = `${S.f.prog || 'Program ini'} telah berjaya dilaksanakan${S.f.tarikh ? ' pada ' + fmtD(S.f.tarikh) : ''}${S.f.tempat ? ' di ' + S.f.tempat : ''} dengan penyertaan ${P.length}${grp} (${L} lelaki, ${Pr} perempuan) daripada ${uniq(P.map(m => m.kelas)).length} kelas. Peserta menunjukkan komitmen dan kerjasama yang baik sepanjang aktiviti. Program ini berjaya mencapai objektif yang ditetapkan dan dicadangkan untuk diteruskan pada masa hadapan.`;
+  $('#o-rum').value = S.f.rum = t; saveF(); renderOPR();
+});
+
+// ===== Analisis =====
+const anaData = () => {
+  const k = $('#a-kelas').value, M = k ? S.murid.filter(m => m.kelas === k) : S.murid;
+  const rows = S.subj.map(s => { const v = M.map(m => m.m[s]).filter(x => x != null && !isNaN(x)); const c = Object.fromEntries(GRED.map(g => [g[0], 0])); v.forEach(x => c[gred(x)]++); const lulus = v.filter(x => x >= 40).length;
+    return {s, n:v.length, avg:v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0, c, pct:v.length ? lulus / v.length * 100 : 0}; });
+  const top = M.map(m => { const v = S.subj.map(s => m.m[s]).filter(x => x != null); return {...m, avg:v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0, A:v.filter(x => x >= 80).length}; }).sort((a, b) => b.avg - a.avg);
+  const allA = top.filter(t => t.A === S.subj.length && S.subj.length).length;
+  return {k, M, rows, top, allA};
+};
+function renderANA() {
+  const D = anaData();
+  const pct = n => n.toFixed(1) + '%';
+  $('#ana').innerHTML = `${head('LAPORAN ANALISIS KEPUTUSAN · KURIKULUM')}
+  <h2>${esc(S.f.ujian || 'Nama peperiksaan')}</h2>
+  <div class="info"><div><span>Kelas</span>${esc(D.k || 'Semua kelas')}</div><div><span>Calon</span>${D.M.length} murid</div></div>
+  <div class="kpi"><div><b>${D.M.length}</b>calon</div><div><b>${D.rows.length ? pct(D.rows.reduce((a, r) => a + r.pct, 0) / D.rows.length) : '–'}</b>purata lulus</div><div><b>${D.allA}</b>semua A</div><div><b>${D.rows.length}</b>subjek</div></div>
+  <div><div class="sec">PRESTASI MENGIKUT SUBJEK</div>${D.rows.length ? `<table><thead><tr><th>Subjek</th><th class="n">Calon</th>${GRED.map(g => `<th class="n">${g[0]}</th>`).join('')}<th class="n">Purata</th><th class="n">% Lulus</th></tr></thead><tbody>${D.rows.map(r => `<tr><td><b>${esc(r.s)}</b></td><td class="n">${r.n}</td>${GRED.map(g => `<td class="n">${r.c[g[0]]}</td>`).join('')}<td class="n">${r.avg.toFixed(1)}</td><td class="n"><b>${pct(r.pct)}</b></td></tr>`).join('')}</tbody></table>` : '<span style="color:#999">Tiada kolum markah dalam data.</span>'}</div>
+  ${D.rows.length ? `<div><div class="sec">PERATUS LULUS</div><div class="bars">${D.rows.map(r => `<div><span>${esc(r.s)}</span><i style="width:${r.pct}%;background:${r.pct < 60 ? '#d6453d' : '#2346a0'}"></i><b>${Math.round(r.pct)}%</b></div>`).join('')}</div></div>` : ''}
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px"><div><div class="sec">10 MURID TERBAIK</div><table><tbody>${D.top.slice(0, 10).map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.nama.length > 26 ? t.nama.slice(0, 25) + '…' : t.nama)}</td><td class="n">${t.avg.toFixed(1)}</td></tr>`).join('')}</tbody></table></div>
+  <div><div class="sec">PERLU BIMBINGAN (purata &lt; 40)</div>${(() => { const w = D.top.filter(t => t.avg < 40).reverse(); return w.length ? `<table><tbody>${w.slice(0, 10).map(t => `<tr><td>${esc(t.nama.length > 26 ? t.nama.slice(0, 25) + '…' : t.nama)}</td><td>${esc(t.kelas)}</td><td class="n">${t.avg.toFixed(1)}</td></tr>`).join('')}</tbody></table>${w.length > 10 ? `<div style="color:#666">+ ${w.length - 10} lagi</div>` : ''}` : '<span style="color:#666">Tiada murid dengan purata bawah 40.</span>'; })()}</div></div>
+  <div style="flex:1"><div class="sec">RUMUSAN & TINDAKAN SUSULAN</div><div class="txt">${esc(S.f.arum || '–')}</div></div>
+  ${sign(S.f.ajaw)}`;
+}
+$('#autoA').addEventListener('click', () => {
+  const D = anaData(); if (!D.rows.length) return;
+  const s = [...D.rows].sort((a, b) => b.pct - a.pct), hi = s[0], lo = s[s.length - 1], lemah = D.top.filter(t => t.avg < 40).length;
+  const t = `Seramai ${D.M.length} murid ${D.k ? 'kelas ' + D.k + ' ' : ''}telah menduduki ${S.f.ujian || 'peperiksaan ini'}. Subjek dengan peratus lulus tertinggi ialah ${hi.s} (${hi.pct.toFixed(1)}%), manakala ${lo.s} mencatat peratus lulus terendah (${lo.pct.toFixed(1)}%). Seramai ${D.allA} murid memperoleh A dalam semua subjek.\n\nTindakan susulan:\n1. Kelas bimbingan tambahan untuk subjek ${lo.s}.\n2. ${lemah ? 'Program intervensi untuk ' + lemah + ' murid dengan purata bawah 40.' : 'Kekalkan momentum dengan latihan pengukuhan.'}\n3. Pengiktirafan kepada murid cemerlang bagi meningkatkan motivasi.`;
+  $('#a-rum').value = S.f.arum = t; saveF(); renderANA();
+});
+
+// ===== PDF =====
+document.querySelectorAll('[data-pdf]').forEach(b => b.addEventListener('click', async () => {
+  const id = b.dataset.pdf, sel = id === 'opr' ? '#omsg' : '#amsg';
+  if (typeof html2canvas === 'undefined' || !window.jspdf) { msg(sel, 'Penjana PDF belum dimuatkan. Semak sambungan internet.', 1); return; }
+  b.disabled = true; msg(sel, 'Menjana PDF…');
+  const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-10000px;top:0';
+  host.appendChild($('#' + id).cloneNode(true)); document.body.appendChild(host);
+  try {
+    const cv = await html2canvas(host.firstChild, {scale:2, backgroundColor:'#ffffff', useCORS:true});
+    const pdf = new window.jspdf.jsPDF({unit:'mm', format:'a4'});
+    pdf.addImage(cv.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, 210, 297);
+    const nm = (id === 'opr' ? 'OPR ' + (S.f.prog || 'Program') : 'Analisis ' + (S.f.ujian || 'Peperiksaan') + ($('#a-kelas').value ? ' ' + $('#a-kelas').value : '')).replace(/[^\p{L}\p{N} ._-]/gu, '').slice(0, 80) + '.pdf';
+    await save(nm, pdf.output('blob'), sel);
+  } catch(e) { msg(sel, 'PDF gagal dijana. Cuba lagi.', 1); }
+  host.remove(); b.disabled = false;
+}));
+
+// ===== Skala pratonton =====
+function fit() { [['#os','#opr'],['#as','#ana']].forEach(([w]) => { const box = $(w).parentElement; if (box.clientWidth < 60) return; const sc = Math.min(1, (box.clientWidth - 28) / 794); $(w).style.transform = `scale(${sc})`; box.style.height = (1123 * sc + 28) + 'px'; }); }
+const renderAll = () => { renderOPR(); renderANA(); };
+new ResizeObserver(fit).observe(document.body);
+renderAll(); fit();
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="auth.js"></script>
+<script>
+PAB.gate('opr').then(p => { if (!p) return; const el = document.getElementById('o-oleh'); if (el && !el.value && p.nama) { el.value = p.nama; el.dispatchEvent(new Event('input')); } const sk = document.getElementById('o-sek'); if (sk && p.sekolah && (!sk.value || sk.value === 'SK Taman Contoh')) { sk.value = p.sekolah; sk.dispatchEvent(new Event('input')); } });
+</script>
+</body>
+</html>
