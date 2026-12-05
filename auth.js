@@ -50,7 +50,7 @@ const PAB_CONFIG = {
 
   const overlay = html => { let o = document.getElementById('pab-ov'); if (!o) { o = document.createElement('div'); o.id = 'pab-ov'; document.body.appendChild(o); } o.innerHTML = `<div class="box">${html}</div>`; return o; };
   const unlock = () => { document.documentElement.classList.remove('pab-lock'); document.getElementById('pab-ov')?.remove(); };
-  const waLink = t => 'https://wa.me/' + PAB_CONFIG.wa + '?text=' + encodeURIComponent(t);
+  const waLink = t => 'https://wa.me/' + PAB_CONFIG.wa + (t ? '?text=' + encodeURIComponent(t) : '');
 
   async function user() { if (!sb) return null; const { data } = await sb.auth.getSession(); return data.session ? data.session.user : null; }
   async function profile() { const u = await user(); if (!u) return null; const { data } = await sb.from('profiles').select('*').eq('id', u.id).single(); return data || null; }
@@ -74,8 +74,8 @@ const PAB_CONFIG = {
     if (!p) { location.href = 'index.html?next=' + encodeURIComponent(location.pathname.split('/').pop()); return null; }
     if (!access(p, produk)) {
       const nm = [].concat(produk).length > 1 ? 'mana-mana subjek RPH' : (PAB_CONFIG.produk[produk] || produk);
-      overlay(`<h2>Akses belum aktif</h2><p>Akaun <b>${esc(p.email)}</b> belum mempunyai akses kepada <b>${esc(nm)}</b>${p.tamat && p.tamat < today() ? ' (langganan tamat ' + esc(p.tamat) + ')' : ''}. Selesaikan pembayaran untuk mengaktifkan akaun.</p>
-      <a class="b w" href="${waLink('Salam PABsys, saya nak aktifkan langganan. Subjek: ' + ((p.minta || []).map(k => PAB_CONFIG.produk[k] || k).join(', ') || nm) + '. Email akaun: ' + p.email)}" target="_blank" rel="noopener">Bayar & aktifkan melalui WhatsApp</a>
+      overlay(`<h2>Akses belum aktif</h2><p>Akaun <b>${esc(p.email)}</b> belum mempunyai akses kepada <b>${esc(nm)}</b>${p.tamat && p.tamat < today() ? ' (langganan tamat ' + esc(p.tamat) + ')' : ''}. Langgan subjek ini melalui FPX untuk mengaktifkannya serta-merta.</p>
+      <a class="b w" href="index.html#langgan">Langgan melalui FPX</a>
       <a class="b" href="index.html">Kembali ke akaun saya</a><button class="o" type="button" id="pab-out">Log keluar</button>`);
       document.getElementById('pab-out').onclick = logout; return null;
     }
