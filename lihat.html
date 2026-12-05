@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>eRPH · PABsys Guru</title>
+<title>eRPH Guru</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -34,7 +34,7 @@ footer a{color:var(--b);font-weight:700}
 </style>
 </head>
 <body>
-<div class="top"><b>eRPH · PABsys Guru</b><div style="display:flex;gap:8px"><button type="button" id="pr">Cetak / simpan PDF</button><a href="index.html">eRPH 2027</a></div></div>
+<div class="top"><b>eRPH Guru</b><div style="display:flex;gap:8px"><button type="button" id="pr">Cetak / simpan PDF</button><a href="index.html">eRPH 2027</a></div></div>
 <main id="m"><p class="st">Memuatkan eRPH…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="auth.js"></script>
@@ -57,7 +57,7 @@ const page = p => `<article class="page"><div class="hd"><div><h1>RANCANGAN PENG
   if (error || !data) return fail('eRPH tidak dijumpai atau telah dipadam oleh pemiliknya.');
   const pages = Array.isArray(data.data && data.data.pages) ? data.data.pages.slice(0, 10) : [];
   if (!pages.length) return fail('eRPH ini kosong.');
-  document.title = 'eRPH ' + (pages[0].tag || '') + ' · PABsys Guru';
+  document.title = 'eRPH Guru ' + (pages[0].tag || '');
   $('#m').innerHTML = pages.map(page).join('');
 })();
 }

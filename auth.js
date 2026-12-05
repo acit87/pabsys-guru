@@ -1,5 +1,5 @@
 // =====================================================================
-//  PABsys Guru — sistem log masuk & lesen
+//  eRPH Guru — sistem log masuk & lesen
 //  TETAPAN: isi 2 nilai di bawah selepas membuat projek Supabase
 //  (Supabase › Project Settings › API › Project URL & anon public key)
 // =====================================================================
@@ -7,7 +7,7 @@ const PAB_CONFIG = {
   url: 'https://kzoijposfxekpahdyjqj.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2lqcG9zZnhla3BhaGR5anFqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMjgxNzYsImV4cCI6MjExMTkwNDE3Nn0.7KNYo6FATk6bXNEHiKj3eyYItLOofNBmKdj63m0Pe7c',
   wa: '60198707176',          // nombor WhatsApp untuk pembayaran / sokongan
-  jenama: 'PABsys Guru',
+  jenama: 'eRPH Guru',
   harga: { basic: 35, basicAsal: 80, premium: 299 },   // RM; harga sebenar dikira semula di pelayan (Edge Function)
   // Senarai produk yang boleh dilanggan. Subjek RPH baharu ditambah di sini apabila siap.
   produk: {

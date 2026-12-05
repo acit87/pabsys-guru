@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>eRPH 2027 · PABsys Guru</title>
+<title>eRPH 2027 · eRPH Guru</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -239,7 +239,7 @@ footer{font-size:14px}
   </div>
 </div></div>
 
-<footer class="band"><div class="in mut">eRPH 2027 · Dibina oleh PABsys · Takwim: sesi 2027 bermula 4 Januari 2027. Kandungan dijana sebagai cadangan; guru bertanggungjawab menyemak mengikut dokumen kurikulum dan keperluan murid.</div></footer>
+<footer class="band"><div class="in mut">eRPH 2027 · Dibina oleh eRPH Guru · Takwim: sesi 2027 bermula 4 Januari 2027. Kandungan dijana sebagai cadangan; guru bertanggungjawab menyemak mengikut dokumen kurikulum dan keperluan murid.</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -1051,7 +1051,7 @@ const sharePages = () => { const w = WEEKS.find(x => x.n === S.w);
   if (SW === 'one') return [payload(cur(), S.T, dateFor(w, S.day), meta())];
   const days = SUBJ[S.k].jenis === 'psv' ? [S.day] : [0,1,2,3,4].filter(i => dateFor(w, i) >= D(1,4));
   return days.map((i, j) => { const L = lesson(S.k, S.w, j, SUBJ[S.k].jenis === 'bm' ? j + 1 : null); return payload(L, gen(L, S.bil), dateFor(w, i), meta()); }); };
-$('#shBtn').addEventListener('click', () => { $('#shv').hidden = false; $('#shOut').hidden = true; msg('#shMsg', SHARE ? '' : 'Pautan perkongsian dijana dalam versi langganan PABsys Guru, yang menyimpan eRPH dalam talian supaya boleh dibuka di Google Classroom tanpa log masuk.', !SHARE); $('#shGo').disabled = !SHARE; });
+$('#shBtn').addEventListener('click', () => { $('#shv').hidden = false; $('#shOut').hidden = true; msg('#shMsg', SHARE ? '' : 'Pautan perkongsian dijana dalam versi langganan eRPH Guru, yang menyimpan eRPH dalam talian supaya boleh dibuka di Google Classroom tanpa log masuk.', !SHARE); $('#shGo').disabled = !SHARE; });
 $('#shX').addEventListener('click', () => { $('#shv').hidden = true; });
 $('#shv').addEventListener('click', e => { if (e.target.id === 'shv') $('#shv').hidden = true; });
 $('#shWhat').addEventListener('click', e => { const b = e.target.closest('[data-sw]'); if (!b) return; SW = b.dataset.sw; document.querySelectorAll('#shWhat button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#shOut').hidden = true; });
