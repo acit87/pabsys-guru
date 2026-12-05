@@ -4,19 +4,29 @@
 //  (Supabase › Project Settings › API › Project URL & anon public key)
 // =====================================================================
 const PAB_CONFIG = {
-    url: 'https://kzoijposfxekpahdyjqj.supabase.co',
+  url: 'https://kzoijposfxekpahdyjqj.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2lqcG9zZnhla3BhaGR5anFqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMjgxNzYsImV4cCI6MjExMTkwNDE3Nn0.7KNYo6FATk6bXNEHiKj3eyYItLOofNBmKdj63m0Pe7c',
   wa: '60198707176',          // nombor WhatsApp untuk pembayaran / sokongan
   jenama: 'PABsys Guru',
+  harga: { basic: 35, basicAsal: 80, premium: 299 },   // RM; harga sebenar dikira semula di pelayan (Edge Function)
   // Senarai produk yang boleh dilanggan. Subjek RPH baharu ditambah di sini apabila siap.
   produk: {
-    mt1: 'RPH Matematik Tahun 1 (KP2027)',
-    bm2: 'RPH Bahasa Melayu Tahun 2',
-    bm4: 'RPH Bahasa Melayu Tahun 4',
-    psv2: 'RPH Pendidikan Seni Visual Tahun 2',
-    opr: 'Guru Satu Klik (OPR & Analisis)'
+    mt1: 'eRPH Matematik Tahun 1 (KP2027)',
+    bm2: 'eRPH Bahasa Melayu Tahun 2',
+    bm4: 'eRPH Bahasa Melayu Tahun 4',
+    psv2: 'eRPH Pendidikan Seni Visual Tahun 2',
+    mt2: 'eRPH Matematik Tahun 2', mt3: 'eRPH Matematik Tahun 3', mt4: 'eRPH Matematik Tahun 4',
+    mt5: 'eRPH Matematik Tahun 5', mt6: 'eRPH Matematik Tahun 6',
+    sn2: 'eRPH Sains Tahun 2', sn3: 'eRPH Sains Tahun 3', sn4: 'eRPH Sains Tahun 4',
+    sn5: 'eRPH Sains Tahun 5', sn6: 'eRPH Sains Tahun 6',
+    pra: 'eRPH Prasekolah', am1: 'eRPH Alam dan Manusia Tahun 1 (KP2027)',
+    bm1: 'eRPH Bahasa Melayu Tahun 1 (KP2027)', bm3: 'eRPH Bahasa Melayu Tahun 3',
+    bm5: 'eRPH Bahasa Melayu Tahun 5', bm6: 'eRPH Bahasa Melayu Tahun 6',
+    bi1: 'eRPH Bahasa Inggeris Tahun 1 (KP2027)', bi2: 'eRPH Bahasa Inggeris Tahun 2', bi3: 'eRPH Bahasa Inggeris Tahun 3',
+    bi4: 'eRPH Bahasa Inggeris Tahun 4', bi5: 'eRPH Bahasa Inggeris Tahun 5', bi6: 'eRPH Bahasa Inggeris Tahun 6'
+    // opr: 'Guru Satu Klik (OPR & Analisis)'   // modul tambahan, disembunyikan buat masa ini
   },
-  rph: ['mt1', 'bm2', 'bm4', 'psv2']   // kod produk yang dibuka dalam rph.html
+  rph: ['pra', 'bm1', 'bm2', 'bm3', 'bm4', 'bm5', 'bm6', 'bi1', 'bi2', 'bi3', 'bi4', 'bi5', 'bi6', 'mt1', 'mt2', 'mt3', 'mt4', 'mt5', 'mt6', 'am1', 'sn2', 'sn3', 'sn4', 'sn5', 'sn6', 'psv2']   // kod produk yang dibuka dalam rph.html
 };
 
 (function () {
@@ -44,7 +54,7 @@ const PAB_CONFIG = {
 
   async function user() { if (!sb) return null; const { data } = await sb.auth.getSession(); return data.session ? data.session.user : null; }
   async function profile() { const u = await user(); if (!u) return null; const { data } = await sb.from('profiles').select('*').eq('id', u.id).single(); return data || null; }
-  function access(p, produk) { if (!p) return false; if (p.is_admin) return true; const list = [].concat(produk || []); return !!p.aktif && (!p.tamat || p.tamat >= today()) && (!list.length || list.some(x => (p.produk || []).includes(x))); }
+  function access(p, produk) { if (!p) return false; if (p.is_admin) return true; const list = [].concat(produk || []); return !!p.aktif && (!p.tamat || p.tamat >= today()) && (!list.length || ((p.produk || []).includes('*') || list.some(x => (p.produk || []).includes(x)))); }
   async function claim() { const s = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); try { localStorage.setItem(SID, s); } catch (e) {} await sb.rpc('set_sesi', { s }); }
   async function logout() { if (sb) await sb.auth.signOut(); try { localStorage.removeItem(SID); } catch (e) {} location.href = 'index.html'; }
   function watch() {

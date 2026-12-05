@@ -42,6 +42,9 @@ button.o{background:transparent;color:var(--ink);border:1px solid var(--line)}bu
   <div class="kpi" id="kpi"></div>
   <div class="tools"><input id="q" type="search" placeholder="Cari nama, email, sekolah atau telefon…" aria-label="Cari pengguna"><select id="f" aria-label="Tapis status"><option value="">Semua</option><option value="off">Menunggu pembayaran</option><option value="on">Aktif</option></select><button class="o" type="button" id="re">Muat semula</button></div>
   <div class="scroll"><table><thead><tr><th>Pengguna</th><th>Daftar</th><th>Status</th><th>Produk</th><th>Tamat</th><th>Tindakan</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <h2 style="font:900 22px Nunito,sans-serif;margin:28px 0 10px">Bayaran FPX</h2>
+  <div class="kpi" id="kpi2"></div>
+  <div class="scroll"><table><thead><tr><th>Tarikh</th><th>Pembeli</th><th>Pakej</th><th>Amaun</th><th>Status</th><th>Rujukan</th></tr></thead><tbody id="tb2"></tbody></table></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="auth.js"></script>
@@ -50,11 +53,24 @@ button.o{background:transparent;color:var(--ink);border:1px solid var(--line)}bu
 const $ = s => document.querySelector(s), P = window.PAB, esc = P.esc;
 let rows = [];
 const msg = (t, e) => { $('#msg').textContent = t; $('#msg').classList.toggle('e', !!e); };
-const yearEnd = () => new Date().getFullYear() + '-12-31';
+const yearEnd = () => { const d = new Date(); return (d.getMonth() >= 10 ? d.getFullYear() + 1 : d.getFullYear()) + '-12-31'; }; // Nov–Dis → hujung tahun depan
 const load = async () => {
   const { data, error } = await P.sb.from('profiles').select('*').order('dicipta', { ascending: false });
   if (error) { msg('Gagal memuatkan pengguna: ' + error.message, 1); return; }
-  rows = data; draw();
+  rows = data; draw(); loadPay();
+};
+const loadPay = async () => {
+  const { data, error } = await P.sb.from('bayaran').select('*').order('dicipta', { ascending: false }).limit(500);
+  if (error) { $('#tb2').innerHTML = `<tr><td colspan="6">Jadual bayaran belum wujud — jalankan bahagian 10 setup.sql. (${esc(error.message)})</td></tr>`; return; }
+  const ok = data.filter(b => b.status === 'berjaya'), rm = n => 'RM' + (n / 100).toFixed(2);
+  $('#kpi2').innerHTML = [[rm(ok.reduce((a, b) => a + b.amaun, 0)), 'jumlah kutipan'], [ok.length, 'bayaran berjaya'], [ok.filter(b => b.pakej === 'premium').length, 'sekolah Premium'], [data.filter(b => b.status === 'menunggu').length, 'bil belum dibayar']].map(k => `<div><b>${esc(k[0])}</b>${k[1]}</div>`).join('');
+  const guru = k => rows.filter(r => r.kod_sekolah === k).length;
+  $('#tb2').innerHTML = data.length ? data.map(b => `<tr><td style="white-space:nowrap">${esc((b.dibayar || b.dicipta || '').slice(0, 16).replace('T', ' '))}</td>
+    <td><b>${esc(b.nama || '—')}</b><small>${esc(b.email || '')}</small>${b.sekolah ? `<small>${esc(b.sekolah)}</small>` : ''}</td>
+    <td>${b.pakej === 'premium' ? 'Premium sekolah' : 'Basic'}<small>${b.pakej === 'premium' ? (b.kod_sekolah ? `Kod ${esc(b.kod_sekolah)} · ${guru(b.kod_sekolah)} guru` : '') : esc((b.produk || []).map(k => k.toUpperCase()).join(', '))}</small></td>
+    <td><b>${rm(b.amaun)}</b></td>
+    <td><span class="st ${b.status === 'berjaya' ? 'on' : 'off'}">${esc(b.status)}</span></td>
+    <td><small>${esc(b.billcode || '')}</small><small>${esc(b.refno || '')}</small></td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">Belum ada bayaran.</td></tr>';
 };
 const draw = () => {
   const q = $('#q').value.trim().toLowerCase(), f = $('#f').value;
@@ -62,10 +78,10 @@ const draw = () => {
   $('#kpi').innerHTML = [[rows.length, 'jumlah akaun'], [rows.filter(on).length, 'aktif'], [rows.filter(r => !on(r)).length, 'menunggu / tamat'], [rows.filter(r => (r.minta || []).some(k => !(r.produk || []).includes(k)) || r.minta_lain).length, 'ada permohonan']].map(k => `<div><b>${esc(k[0])}</b>${k[1]}</div>`).join('');
   const list = rows.filter(r => (!q || [r.nama, r.email, r.sekolah, r.telefon].join(' ').toLowerCase().includes(q)) && (!f || (f === 'on') === on(r)));
   $('#tb').innerHTML = list.length ? list.map(r => `<tr data-id="${esc(r.id)}">
-    <td><b>${esc(r.nama || '—')}</b>${r.is_admin ? ' <span class="st on">admin</span>' : ''}<small>${esc(r.email)}</small><small>${esc(r.telefon || '')}${r.sekolah ? ' · ' + esc(r.sekolah) : ''}</small>${(r.minta || []).length || r.minta_lain ? `<small style="color:#8a5a00"><b>Minta:</b> ${esc([...(r.minta || []).map(k => k.toUpperCase()), r.minta_lain].filter(Boolean).join(', '))}</small>` : ''}</td>
+    <td><b>${esc(r.nama || '—')}</b>${r.is_admin ? ' <span class="st on">admin</span>' : ''}<small>${esc(r.email)}</small><small>${esc(r.telefon || '')}${r.sekolah ? ' · ' + esc(r.sekolah) : ''}</small>${r.kod_sekolah ? `<small>Kod sekolah: <b>${esc(r.kod_sekolah)}</b></small>` : ''}${(r.minta || []).length || r.minta_lain ? `<small style="color:#8a5a00"><b>Minta:</b> ${esc([...(r.minta || []).map(k => k.toUpperCase()), r.minta_lain].filter(Boolean).join(', '))}</small>` : ''}</td>
     <td style="white-space:nowrap">${esc((r.dicipta || '').slice(0, 10))}</td>
     <td><label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" data-k="aktif" ${r.aktif ? 'checked' : ''} style="min-height:0;width:18px;height:18px"> Aktif</label><span class="st ${on(r) ? 'on' : 'off'}">${on(r) ? 'Boleh guna' : 'Tiada akses'}</span></td>
-    <td><div class="chk">${Object.entries(P.config.produk).map(([k, v]) => `<label title="${esc(v)}"><input type="checkbox" data-p="${k}" ${(r.produk || []).includes(k) ? 'checked' : ''}>${k.toUpperCase()}</label>`).join('')}</div></td>
+    <td><div class="chk">${[['*', 'Premium: semua subjek'], ...Object.entries(P.config.produk)].map(([k, v]) => `<label title="${esc(v)}"><input type="checkbox" data-p="${k}" ${(r.produk || []).includes(k) ? 'checked' : ''}>${k === '*' ? 'SEMUA' : k.toUpperCase()}</label>`).join('')}</div></td>
     <td><input type="date" data-k="tamat" value="${esc(r.tamat || '')}" aria-label="Tarikh tamat"></td>
     <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="y" type="button" data-a="minta">Aktifkan seperti diminta</button><button type="button" data-a="simpan">Simpan</button><button class="o" type="button" data-a="sesi" title="Benarkan log masuk semula di peranti baharu">Reset sesi</button></div></td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">Tiada pengguna.</td></tr>';
 };

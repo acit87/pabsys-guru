@@ -11,7 +11,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;font:16px/1.55 Inter,system-ui,sans-serif;color:var(--ink);background:var(--b);min-height:100vh}
 h1,h2,h3{font-family:Nunito,Inter,sans-serif;margin:0;line-height:1.08}
-.wrap{max-width:1180px;margin:0 auto;padding:clamp(24px,5vw,64px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(24px,5vw,64px);align-items:center;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(24px,5vw,64px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(24px,5vw,64px);align-items:center;min-height:min(100vh,720px)}
 .intro{color:#fff}
 .logo{display:inline-flex;align-items:center;gap:10px;font:900 22px Nunito,sans-serif;margin-bottom:28px}
 .logo i{width:42px;height:42px;border-radius:12px;background:var(--y);display:grid;place-items:center}
@@ -42,6 +42,26 @@ input{width:100%;font:16px Inter,sans-serif;padding:11px 13px;min-height:48px;bo
 .pick{border:1px solid var(--line);border-radius:14px;padding:6px 14px 10px;margin:14px 0 0}.pick legend{font-weight:700;font-size:14px;padding:0 4px}
 .ck{display:flex;align-items:center;gap:10px;min-height:40px;font-weight:600;font-size:15px;margin:0}.ck input{width:20px;height:20px;min-height:0;accent-color:var(--b)}
 .more{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:10px 14px}.more summary{font-weight:800;cursor:pointer;min-height:32px;font-family:Nunito,sans-serif}
+.harga{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px) clamp(40px,6vw,72px);color:#fff}
+.harga h2{font-size:clamp(28px,4vw,40px);font-weight:900;text-align:center}
+.harga>p{text-align:center;opacity:.92;margin:10px auto 26px;max-width:34em}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;max-width:900px;margin:0 auto}
+.pkc{background:#fff;color:var(--ink);border-radius:24px;padding:26px;display:flex;flex-direction:column;position:relative}
+.pkc.pre{background:var(--y)}
+.tag{align-self:flex-start;border-radius:999px;padding:4px 12px;font:800 13px Nunito,sans-serif;background:var(--card);color:var(--b)}
+.pkc.pre .tag{background:var(--ink);color:var(--y)}
+.pkc h3{font-size:24px;font-weight:900;margin:12px 0 4px}
+.rm{font:900 44px Nunito,sans-serif;line-height:1;margin:10px 0 2px}.rm s{font-size:22px;color:var(--mut);font-weight:800;margin-right:8px}.rm small{font-size:15px;font-weight:700;color:var(--mut)}
+.pkc.pre .rm small,.pkc.pre .rm s{color:#5b4a10}
+.pkc ul{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px;flex:1}
+.pkc li{padding-left:28px;position:relative}.pkc li::before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:#dff5ec;color:#0d6b55;font-weight:900;font-size:12px;display:grid;place-items:center}
+.pkc.pre li::before{background:var(--ink);color:var(--y)}
+.pkc.pre .btn{background:var(--ink)}
+.fpx{text-align:center;font-size:14px;opacity:.9;margin-top:20px}
+.buy{border:2px solid var(--b);border-radius:18px;padding:16px;margin-top:16px}
+.buy h3{font-size:19px;font-weight:900}
+.tot{font:800 18px Nunito,sans-serif;margin:12px 0 0}.tot s{color:var(--mut);font-weight:700;margin-left:6px}
+.kod{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px}.kod b{font:900 22px Nunito,sans-serif;letter-spacing:.06em;display:block;color:var(--b)}
 @media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.pl{display:none}}
 </style>
 </head>
@@ -50,10 +70,9 @@ input{width:100%;font:16px Inter,sans-serif;padding:11px 13px;min-height:48px;bo
   <div class="intro">
     <div class="logo"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141b2d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h5"/></svg></i>PABsys Guru</div>
     <h1>Sistem pintar untuk kerja dokumentasi guru</h1>
-    <p>Log masuk untuk menggunakan sistem yang telah anda langgan. Akaun baharu diaktifkan selepas pembayaran disahkan.</p>
+    <p>RPH 2027 siap ikut DSKP dan Kurikulum Persekolahan 2027 — harian, setahun dalam Word dan RPT. Daftar, bayar melalui FPX, dan akaun anda aktif serta-merta.</p>
     <div class="pl">
-      <div><b>RPH Pintar 2027</b>RPH setahun dalam Word, RPH harian dan RPT 2027. Langgan ikut subjek; subjek baharu ditambah mengikut permintaan.</div>
-      <div><b>Guru Satu Klik</b>OPR kokurikulum dan laporan analisis keputusan daripada fail Excel data murid.</div>
+      <div><b>eRPH 2027</b>RPH setahun dalam Word, RPH harian dan RPT 2027. Langgan ikut subjek; subjek baharu ditambah mengikut permintaan.</div>
     </div>
   </div>
 
@@ -72,7 +91,7 @@ input{width:100%;font:16px Inter,sans-serif;padding:11px 13px;min-height:48px;bo
         <label for="t2">No. telefon (WhatsApp)</label><input id="t2" type="tel" inputmode="tel" autocomplete="tel" required>
         <label for="e2">Email</label><input id="e2" type="email" autocomplete="email" required>
         <label for="p2">Kata laluan (sekurang-kurangnya 8 aksara)</label><input id="p2" type="password" autocomplete="new-password" minlength="8" required>
-        <fieldset class="pick"><legend>Pilih sistem / subjek yang ingin dilanggan</legend><div id="pk2"></div></fieldset>
+        <fieldset class="pick"><legend>Pilih subjek eRPH yang ingin dilanggan</legend><div id="pk2"></div></fieldset>
         <label for="l2">Subjek lain yang diperlukan (jika ada)</label><input id="l2" placeholder="Contoh: Sains Tahun 5, Bahasa Inggeris Tahun 3">
         <button class="btn" type="submit">Daftar</button>
       </form>
@@ -84,17 +103,70 @@ input{width:100%;font:16px Inter,sans-serif;padding:11px 13px;min-height:48px;bo
       <p style="margin:6px 0 0" id="em" class="small"></p>
       <p style="margin-top:10px">Status: <span class="st" id="st"></span></p>
       <div class="prod" id="prod"></div>
-      <details class="more"><summary>Mohon subjek tambahan</summary>
+      <div id="kodku"></div>
+      <p class="msg" id="bmsg" role="status"></p>
+      <section class="buy" id="buy">
+        <h3>Langgan subjek — Pakej Basic</h3>
+        <p class="small" style="margin-top:4px">Promosi <s>RM80</s> <b>RM35</b> setiap subjek untuk sesi 2027.</p>
         <div id="pk3"></div>
-        <label for="l3">Subjek lain yang diperlukan</label><input id="l3" placeholder="Contoh: Sains Tahun 5">
+        <p class="tot" id="tot"></p>
+        <button class="btn" type="button" id="fpx">Bayar dengan FPX</button>
+      </section>
+      <details class="more" id="premBox"><summary>Pakej Premium Sekolah — RM299 (semua subjek, tiada had guru)</summary>
+        <label for="sk">Nama sekolah</label><input id="sk" placeholder="Contoh: SK Taman Bunga">
+        <button class="btn" type="button" id="prem">Bayar RM299 dengan FPX</button>
+        <p class="small">Selepas bayaran, anda menerima kod sekolah untuk dikongsi dengan semua guru.</p>
+      </details>
+      <details class="more" id="kodBox"><summary>Ada kod sekolah Premium?</summary>
+        <label for="kd">Kod sekolah</label><input id="kd" placeholder="PAB-XXXXXX" autocapitalize="characters">
+        <button class="btn o" type="button" id="gk">Guna kod</button>
+      </details>
+      <details class="more"><summary>Subjek yang anda perlukan belum ada?</summary>
+        <label for="l3">Nyatakan subjek dan tahun</label><input id="l3" placeholder="Contoh: Sejarah Tahun 5">
         <button class="btn o" type="button" id="ask">Hantar permohonan</button><p class="msg" id="amsg"></p>
       </details>
-      <a class="btn w" id="pay" target="_blank" rel="noopener" hidden>Bayar & aktifkan melalui WhatsApp</a>
+      <a class="small" id="pay" target="_blank" rel="noopener" style="display:block;margin-top:12px">Ada masalah pembayaran? WhatsApp kami</a>
       <a class="btn o" id="adm" href="admin.html" hidden>Halaman admin</a>
       <button class="btn o" type="button" id="out">Log keluar</button>
     </div>
   </div>
 </div>
+
+<section class="harga" id="harga" aria-labelledby="hh">
+  <h2 id="hh">Pilih pakej anda</h2>
+  <p>Kurangkan masa menulis RPH, tambahkan masa bersama murid. Harga promosi untuk sesi persekolahan 2027.</p>
+  <div class="pk">
+    <div class="pkc">
+      <span class="tag">Promosi pelancaran</span>
+      <h3>Pakej Basic</h3>
+      <p class="small" style="margin:0">Untuk guru — pilih subjek yang anda ajar.</p>
+      <div class="rm"><s>RM80</s>RM35 <small>/ subjek / setahun</small></div>
+      <ul>
+        <li>RPH harian lengkap mengikut DSKP / KP2027</li>
+        <li>RPH setahun dalam satu fail Word + RPT 2027</li>
+        <li>Refleksi berstruktur dalam setiap RPH</li>
+        <li>Muat turun PDF dan kongsi ke Google Classroom</li>
+        <li>Bayar FPX, akaun aktif serta-merta</li>
+      </ul>
+      <button class="btn" type="button" data-go>Daftar &amp; langgan</button>
+    </div>
+    <div class="pkc pre">
+      <span class="tag">Terbaik untuk sekolah</span>
+      <h3>Pakej Premium Sekolah</h3>
+      <p class="small" style="margin:0;color:#5b4a10">Satu bayaran untuk seluruh sekolah.</p>
+      <div class="rm">RM299 <small>/ sekolah / setahun</small></div>
+      <ul>
+        <li><b>Semua subjek</b>, termasuk subjek baharu yang ditambah sepanjang tahun</li>
+        <li><b>Tiada had guru</b> — semua guru sekolah anda boleh guna</li>
+        <li>Satu kod sekolah; guru daftar dan masukkan kod sahaja</li>
+        <li>Lebih jimat: 9 subjek Basic sudah RM315</li>
+        <li>Sesuai dibiayai oleh panitia atau PIBG</li>
+      </ul>
+      <button class="btn" type="button" data-go>Daftar &amp; langgan Premium</button>
+    </div>
+  </div>
+  <p class="fpx">Pembayaran selamat melalui FPX (perbankan dalam talian) oleh ToyyibPay.</p>
+</section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="auth.js"></script>
@@ -112,38 +184,43 @@ boxes('#pk2');
 
 let ME = null;
 const showDash = async () => {
-  const p = await P.profile(); if (!p) return;
+  const p = await P.profile(); if (!p) { msg('Log masuk berjaya, tetapi profil akaun tidak dapat dibaca. Pastikan setup.sql (termasuk bahagian kebenaran) telah dijalankan di Supabase.', 1); return; }
   $('#auth').hidden = true; $('#dash').hidden = false;
   $('#hi').textContent = 'Selamat datang, ' + (p.nama || 'cikgu');
   $('#em').textContent = p.email + (p.sekolah ? ' · ' + p.sekolah : '');
   const on = P.access(p);
   $('#st').textContent = p.is_admin ? 'Admin' : on ? 'Aktif' + (p.tamat ? ' hingga ' + p.tamat : '') : p.tamat && p.tamat < P.today() ? 'Tamat langganan' : 'Menunggu pembayaran';
   $('#st').className = 'st ' + (on ? 'on' : 'off');
-  const rphOn = P.config.rph.filter(k => P.access(p, k)), oprOn = P.access(p, 'opr');
-  $('#prod').innerHTML = `<div class="pr"><div><b>RPH Pintar 2027</b><span class="small">${rphOn.length ? 'Subjek aktif: ' + rphOn.map(k => P.esc(P.config.produk[k].replace('RPH ', ''))).join(', ') : 'Belum ada subjek aktif'}</span></div>${rphOn.length ? '<a href="rph.html">Buka</a>' : '<span class="x">Tiada akses</span>'}</div>
-    <div class="pr"><div><b>Guru Satu Klik</b><span class="small">${oprOn ? 'Akses aktif' : 'Belum dilanggan'}</span></div>${oprOn ? '<a href="opr.html">Buka</a>' : '<span class="x">Tiada akses</span>'}</div>`;
+  const rphOn = P.config.rph.filter(k => P.access(p, k));
+  $('#prod').innerHTML = `<div class="pr"><div><b>eRPH 2027</b><span class="small">${rphOn.length ? 'Subjek aktif: ' + rphOn.map(k => P.esc(P.config.produk[k].replace('eRPH ', ''))).join(', ') : 'Belum ada subjek aktif'}</span></div>${rphOn.length ? '<a href="rph.html">Buka</a>' : '<span class="x">Tiada akses</span>'}</div>`;
   const want = (p.minta || []).filter(k => !P.access(p, k));
   if (want.length || p.minta_lain) $('#prod').insertAdjacentHTML('beforeend', `<p class="small">Permohonan menunggu pengesahan: ${P.esc([...want.map(k => P.config.produk[k] || k), p.minta_lain].filter(Boolean).join(', '))}</p>`);
-  boxes('#pk3', p.minta || []); $('#l3').value = p.minta_lain || '';
-  const missing = want.length ? want : [];
-  $('#pay').hidden = !(want.length || p.minta_lain) || p.is_admin;
-  $('#pay').href = P.waLink('Salam PABsys, saya nak langgan: ' + [...missing.map(k => P.config.produk[k]), p.minta_lain].filter(Boolean).join(', ') + '. Nama: ' + (p.nama || '') + ', email akaun: ' + p.email);
+  const notOn = Object.keys(P.config.produk).filter(k => !P.access(p, k));
+  $('#pk3').innerHTML = notOn.map(k => `<label class="ck"><input type="checkbox" value="${k}" ${(p.minta || []).includes(k) ? 'checked' : ''}>${P.esc(P.config.produk[k])}</label>`).join('');
+  const all = p.is_admin || (P.access(p) && (p.produk || []).includes('*'));
+  $('#buy').hidden = all || !notOn.length; $('#premBox').hidden = $('#kodBox').hidden = all;
+  $('#sk').value = $('#sk').value || p.sekolah || '';
+  $('#l3').value = p.minta_lain || '';
+  total();
+  $('#pay').href = P.waLink('Salam PABsys, saya ada pertanyaan tentang pembayaran eRPH 2027. Email akaun: ' + p.email);
+  const { data: sk } = await P.sb.from('sekolah').select('kod,nama,tamat').eq('pembeli', p.id);
+  $('#kodku').innerHTML = (sk || []).map(r => `<div class="kod">Kod sekolah Premium${r.nama ? ' — ' + P.esc(r.nama) : ''} (hingga ${P.esc(r.tamat)})<b>${P.esc(r.kod)}</b>Kongsi kod ini dengan guru sekolah anda. Mereka daftar akaun, kemudian masukkan kod di halaman Akaun saya.</div>`).join('');
   ME = p;
   $('#adm').hidden = !p.is_admin;
   const n = safeNext(next); if (n && P.access(p, n === 'rph.html' ? P.config.rph : n.replace('.html', ''))) location.href = n;
 };
 
-$('#fIn').addEventListener('submit', async e => { e.preventDefault(); if (!P.ready) return;
+$('#fIn').addEventListener('submit', async e => { e.preventDefault(); if (!P.ready) { msg('Sistem belum disambungkan ke Supabase. Isi url dan key dalam fail auth.js (rujuk PANDUAN.md).', 1); return; }
   const b = e.submitter || $('#fIn .btn'); b.disabled = true; msg('Sedang log masuk…');
   const { error } = await P.sb.auth.signInWithPassword({ email: $('#e1').value.trim(), password: $('#p1').value });
   b.disabled = false;
   if (error) { msg(/confirm/i.test(error.message) ? 'Email belum disahkan. Sila semak peti masuk email anda.' : 'Email atau kata laluan tidak betul.', 1); return; }
-  await P.claim(); msg(''); showDash(); });
+  await P.claim(); msg(''); await showDash(); semakBayaran(); });
 
-$('#fUp').addEventListener('submit', async e => { e.preventDefault(); if (!P.ready) return;
+$('#fUp').addEventListener('submit', async e => { e.preventDefault(); if (!P.ready) { msg('Sistem belum disambungkan ke Supabase. Isi url dan key dalam fail auth.js (rujuk PANDUAN.md).', 1); return; }
   const v = id => $(id).value.trim();
   if (!v('#n2') || !v('#t2') || !v('#e2') || $('#p2').value.length < 8) { msg('Sila lengkapkan semua maklumat. Kata laluan sekurang-kurangnya 8 aksara.', 1); return; }
-  if (!picked('#pk2').length && !v('#l2')) { msg('Sila pilih sekurang-kurangnya satu sistem atau subjek.', 1); return; }
+  if (!picked('#pk2').length && !v('#l2')) { msg('Sila pilih sekurang-kurangnya satu subjek.', 1); return; }
   const b = e.submitter || $('#fUp .btn'); b.disabled = true; msg('Sedang mendaftar…');
   const { data, error } = await P.sb.auth.signUp({ email: v('#e2'), password: $('#p2').value, options: { data: { nama: v('#n2'), telefon: v('#t2'), sekolah: v('#s2'), minta: picked('#pk2'), minta_lain: v('#l2') } } });
   b.disabled = false;
@@ -152,11 +229,41 @@ $('#fUp').addEventListener('submit', async e => { e.preventDefault(); if (!P.rea
   await P.claim(); showDash(); });
 
 $('#out').addEventListener('click', () => P.logout());
-$('#ask').addEventListener('click', async () => { const m = picked('#pk3'), l = $('#l3').value.trim();
-  const { error } = await P.sb.rpc('minta_subjek', { m, lain: l || null });
-  $('#amsg').textContent = error ? 'Gagal menghantar permohonan.' : '✓ Permohonan dihantar. Selesaikan pembayaran melalui WhatsApp untuk pengaktifan.';
-  if (!error) showDash(); });
-(async () => { if (P.ready && await P.user()) showDash(); })();
+$('#ask').addEventListener('click', async () => { const l = $('#l3').value.trim(); if (!l) return;
+  const { error } = await P.sb.rpc('minta_subjek', { m: (ME && ME.minta) || [], lain: l });
+  $('#amsg').textContent = error ? 'Gagal menghantar permohonan.' : '✓ Permohonan dihantar. Kami akan maklumkan apabila subjek ini tersedia.'; });
+
+const H = P.config.harga, bmsg = (t, e) => { $('#bmsg').textContent = t; $('#bmsg').classList.toggle('e', !!e); };
+function total() { const n = picked('#pk3').length;
+  $('#tot').innerHTML = n ? `${n} subjek × RM${H.basic} = RM${n * H.basic}<s>RM${n * H.basicAsal}</s>` : 'Tandakan subjek yang ingin dilanggan.';
+  $('#fpx').disabled = !n; $('#fpx').textContent = n ? `Bayar RM${n * H.basic} dengan FPX` : 'Bayar dengan FPX'; }
+$('#pk3').addEventListener('change', total);
+async function bayar(body, btn) { btn.disabled = true; bmsg('Menyediakan bil FPX…');
+  try { const { data, error } = await P.sb.functions.invoke('bayar', { body: { action: 'cipta', ...body } });
+    let m = data && data.error; if (error) { try { m = (await error.context.json()).error; } catch (_) { m = m || error.message; } }
+    if (!data || !data.url) throw new Error(m || 'Tidak dapat menyediakan bil.');
+    bmsg('Membawa anda ke halaman FPX…'); location.href = data.url;
+  } catch (e) { bmsg('Pembayaran tidak dapat dimulakan: ' + e.message, 1); btn.disabled = false; total(); } }
+$('#fpx').addEventListener('click', () => bayar({ pakej: 'basic', produk: picked('#pk3') }, $('#fpx')));
+$('#prem').addEventListener('click', () => { const s = $('#sk').value.trim(); if (!s) { bmsg('Sila isi nama sekolah.', 1); $('#sk').focus(); return; } bayar({ pakej: 'premium', sekolah: s }, $('#prem')); });
+$('#gk').addEventListener('click', async () => { const k = $('#kd').value.trim(); if (!k) return;
+  const { data, error } = await P.sb.rpc('guna_kod', { k });
+  if (error || data !== 'ok') { bmsg(error ? 'Kod tidak dapat disemak.' : data, 1); return; }
+  bmsg('✓ Kod sekolah diterima. Semua subjek eRPH 2027 kini dibuka.'); showDash(); });
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { if (ME) { $('#dash').scrollIntoView({ behavior: 'smooth' }); return; } document.querySelector('[data-t=up]').click(); window.scrollTo({ top: 0, behavior: 'smooth' }); $('#n2').focus({ preventScroll: true }); }));
+
+// Pulang dari halaman FPX: ?status_id=1&billcode=XXXX
+const Q = new URLSearchParams(location.search), BC = Q.get('billcode');
+async function semakBayaran() { if (!BC) return;
+  history.replaceState(null, '', location.pathname);
+  if (Q.get('status_id') === '3') { bmsg('Pembayaran tidak berjaya atau dibatalkan. Anda boleh cuba lagi.', 1); return; }
+  bmsg('Mengesahkan pembayaran anda…');
+  for (let i = 0; i < 8; i++) {
+    const { data } = await P.sb.functions.invoke('bayar', { body: { action: 'semak', billcode: BC } });
+    if (data && data.status === 'berjaya') { await showDash(); bmsg('✓ Pembayaran berjaya. Akaun anda telah diaktifkan — terima kasih!'); return; }
+    await new Promise(r => setTimeout(r, 3000)); }
+  bmsg('Pembayaran masih diproses oleh bank. Muat semula halaman ini dalam beberapa minit.', 1); }
+(async () => { if (P.ready && await P.user()) { await showDash(); semakBayaran(); } else if (BC) msg('Sila log masuk untuk melihat status pembayaran anda.'); })();
 }
 </script>
 </body>
