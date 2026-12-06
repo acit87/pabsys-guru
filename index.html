@@ -147,6 +147,10 @@ dialog#tngDlg::backdrop{background:rgba(10,19,48,.7)}
 .wait{background:#eef5ff;border:1px solid #c9dcf7;border-radius:16px;padding:14px 16px;margin-top:16px;font-size:14px;color:#1e3a8a}.wait b{display:block;font-size:15px;margin-bottom:2px}
 #tngDlg .up{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:2px dashed #b9c8e6;border-radius:14px;padding:10px;margin-top:6px;cursor:pointer;font-weight:700;color:#005abb;text-align:center;overflow-wrap:anywhere}
 #tngDlg .up.ok{border-style:solid;border-color:#0f7a5f;color:#0f7a5f;background:#e3f6ef}#tngDlg .up input{position:absolute;opacity:0;width:1px;height:1px}#tngDlg .up:focus-within{outline:3px solid var(--gold)}
+dialog#okDlg{border:0;border-radius:24px;padding:28px 24px 22px;width:min(400px,calc(100vw - 24px));text-align:center;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);color:var(--ink)}
+dialog#okDlg::backdrop{background:rgba(10,19,48,.7)}
+#okDlg .okI{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:linear-gradient(135deg,#16a34a,#0f7a5f);box-shadow:0 10px 24px -10px rgba(15,122,95,.8)}
+#okDlg h2{font:800 24px "Playfair Display",serif;margin:0 0 8px}#okDlg p{margin:0;color:var(--mut)}
 .kod{background:linear-gradient(135deg,#fff8e6,#fdf0cc);border:1px solid #f0d998;border-radius:16px;padding:14px 16px;margin-top:16px;font-size:14px}
 .kod b{font:800 26px "Playfair Display",serif;letter-spacing:.06em;display:block;color:var(--navy);margin:4px 0}
 .more{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:12px 16px}
@@ -351,6 +355,12 @@ dialog#tngDlg::backdrop{background:rgba(10,19,48,.7)}
   <button class="btn" type="button" id="tngSend">Hantar untuk pengesahan</button>
   <p class="msg" id="tngMsg" role="status"></p>
 </dialog>
+<dialog id="okDlg" aria-labelledby="okH">
+  <div class="okI" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h2 id="okH">Transaksi anda diterima</h2>
+  <p>Terima kasih! Resit pembayaran anda telah dihantar. Sila tunggu pengesahan admin. Akaun anda akan diaktifkan sebaik sahaja bayaran disahkan, dan anda akan menerima email apabila akaun aktif.</p>
+  <form method="dialog"><button class="btn gold">Baik, faham</button></form>
+</dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="auth.js"></script>
 <script>
@@ -519,7 +529,7 @@ $('#tngSend').addEventListener('click', async () => { const m = $('#tngMsg'), f 
   m.textContent = 'Menghantar…';
   const { data, error } = await P.sb.functions.invoke('bayar', { body: { action: 'tng_hantar', id: TNG.id, resit: path } });
   if (error || !data || data.error) { let e = data && data.error; try { e = e || (await error.context.json()).error; } catch (_) {} m.className = 'msg e'; m.textContent = e || 'Gagal menghantar. Cuba lagi.'; $('#tngSend').disabled = false; return; }
-  $('#tngDlg').close(); await showDash(); });
+  $('#tngDlg').close(); await showDash(); $('#okDlg').showModal(); });
 $('#prem').addEventListener('click', () => { const s = $('#sk').value.trim(); if (!s) { bmsg('Sila isi nama sekolah.', 1); $('#sk').focus(); return; } bayar({ pakej: 'premium', sekolah: s, promo: PROMO }, $('#prem')); });
 $('#gk').addEventListener('click', async () => { const k = $('#kd').value.trim(); if (!k) return;
   const { data, error } = await P.sb.rpc('guna_kod', { k });
