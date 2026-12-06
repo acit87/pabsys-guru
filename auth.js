@@ -27,7 +27,10 @@ const PAB_CONFIG = {
     ba1: 'eRPH Bahasa Arab Tahun 1', ba2: 'eRPH Bahasa Arab Tahun 2',
     sj4: 'eRPH Sejarah Tahun 4', sj5: 'eRPH Sejarah Tahun 5', sj6: 'eRPH Sejarah Tahun 6',
     pj6: 'eRPH Pendidikan Jasmani Tahun 6', pk6: 'eRPH Pendidikan Kesihatan Tahun 6',
-    mz6: 'eRPH Pendidikan Muzik Tahun 6', psv6: 'eRPH Pendidikan Seni Visual Tahun 6',
+    mz6: 'eRPH Pendidikan Muzik Tahun 6', mz2: 'eRPH Pendidikan Muzik Tahun 2', mz5: 'eRPH Pendidikan Muzik Tahun 5',
+    mo4: 'eRPH Pendidikan Moral Tahun 4', mo5: 'eRPH Pendidikan Moral Tahun 5',
+    kd4: 'eRPH Bahasa Kadazandusun Tahun 4', kd5: 'eRPH Bahasa Kadazandusun Tahun 5', kd6: 'eRPH Bahasa Kadazandusun Tahun 6',
+    psv6: 'eRPH Pendidikan Seni Visual Tahun 6',
     bm1: 'eRPH Bahasa Melayu Tahun 1 (KP2027)', bm3: 'eRPH Bahasa Melayu Tahun 3',
     bm5: 'eRPH Bahasa Melayu Tahun 5', bm6: 'eRPH Bahasa Melayu Tahun 6',
     bi1: 'eRPH Bahasa Inggeris Tahun 1 (KP2027)', bi2: 'eRPH Bahasa Inggeris Tahun 2', bi3: 'eRPH Bahasa Inggeris Tahun 3',
@@ -35,7 +38,7 @@ const PAB_CONFIG = {
     // opr: 'Guru Satu Klik (OPR & Analisis)'   // modul tambahan, disembunyikan buat masa ini
   },
   bayar: { fpx: false, tng: true },   // FPX: tukar kepada true selepas akaun ToyyibPay disahkan
-  rph: ['pra', 'bm1', 'bm2', 'bm3', 'bm4', 'bm5', 'bm6', 'bi1', 'bi2', 'bi3', 'bi4', 'bi5', 'bi6', 'mt1', 'mt2', 'mt3', 'mt4', 'mt5', 'mt6', 'am1', 'sn2', 'sn3', 'sn4', 'sn5', 'sn6', 'psv2', 'mo1', 'mo2', 'mo3', 'mz3', 'kd1', 'kd2', 'kd3', 'pi1', 'pi2', 'ba1', 'ba2', 'sj4', 'sj5', 'sj6', 'pj6', 'pk6', 'mz6', 'psv6']   // kod produk yang dibuka dalam rph.html
+  rph: ['pra', 'bm1', 'bm2', 'bm3', 'bm4', 'bm5', 'bm6', 'bi1', 'bi2', 'bi3', 'bi4', 'bi5', 'bi6', 'mt1', 'mt2', 'mt3', 'mt4', 'mt5', 'mt6', 'am1', 'sn2', 'sn3', 'sn4', 'sn5', 'sn6', 'psv2', 'mo1', 'mo2', 'mo3', 'mz3', 'kd1', 'kd2', 'kd3', 'pi1', 'pi2', 'ba1', 'ba2', 'sj4', 'sj5', 'sj6', 'pj6', 'pk6', 'mz6', 'psv6', 'mo4', 'mo5', 'kd4', 'kd5', 'kd6', 'mz2', 'mz5']   // kod produk yang dibuka dalam rph.html
 };
 
 (function () {
