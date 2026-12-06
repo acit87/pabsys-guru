@@ -20,13 +20,18 @@ const PAB_CONFIG = {
     sn2: 'eRPH Sains Tahun 2', sn3: 'eRPH Sains Tahun 3', sn4: 'eRPH Sains Tahun 4',
     sn5: 'eRPH Sains Tahun 5', sn6: 'eRPH Sains Tahun 6',
     pra: 'eRPH Prasekolah', am1: 'eRPH Alam dan Manusia Tahun 1 (KP2027)',
+    mo1: 'eRPH Pendidikan Moral Tahun 1', mo2: 'eRPH Pendidikan Moral Tahun 2', mo3: 'eRPH Pendidikan Moral Tahun 3',
+    mz3: 'eRPH Pendidikan Muzik Tahun 3',
+    kd1: 'eRPH Bahasa Kadazandusun Tahun 1', kd2: 'eRPH Bahasa Kadazandusun Tahun 2', kd3: 'eRPH Bahasa Kadazandusun Tahun 3',
+    pi1: 'eRPH Pendidikan Islam Tahun 1', pi2: 'eRPH Pendidikan Islam Tahun 2',
+    ba1: 'eRPH Bahasa Arab Tahun 1', ba2: 'eRPH Bahasa Arab Tahun 2',
     bm1: 'eRPH Bahasa Melayu Tahun 1 (KP2027)', bm3: 'eRPH Bahasa Melayu Tahun 3',
     bm5: 'eRPH Bahasa Melayu Tahun 5', bm6: 'eRPH Bahasa Melayu Tahun 6',
     bi1: 'eRPH Bahasa Inggeris Tahun 1 (KP2027)', bi2: 'eRPH Bahasa Inggeris Tahun 2', bi3: 'eRPH Bahasa Inggeris Tahun 3',
     bi4: 'eRPH Bahasa Inggeris Tahun 4', bi5: 'eRPH Bahasa Inggeris Tahun 5', bi6: 'eRPH Bahasa Inggeris Tahun 6'
     // opr: 'Guru Satu Klik (OPR & Analisis)'   // modul tambahan, disembunyikan buat masa ini
   },
-  rph: ['pra', 'bm1', 'bm2', 'bm3', 'bm4', 'bm5', 'bm6', 'bi1', 'bi2', 'bi3', 'bi4', 'bi5', 'bi6', 'mt1', 'mt2', 'mt3', 'mt4', 'mt5', 'mt6', 'am1', 'sn2', 'sn3', 'sn4', 'sn5', 'sn6', 'psv2']   // kod produk yang dibuka dalam rph.html
+  rph: ['pra', 'bm1', 'bm2', 'bm3', 'bm4', 'bm5', 'bm6', 'bi1', 'bi2', 'bi3', 'bi4', 'bi5', 'bi6', 'mt1', 'mt2', 'mt3', 'mt4', 'mt5', 'mt6', 'am1', 'sn2', 'sn3', 'sn4', 'sn5', 'sn6', 'psv2', 'mo1', 'mo2', 'mo3', 'mz3', 'kd1', 'kd2', 'kd3', 'pi1', 'pi2', 'ba1', 'ba2']   // kod produk yang dibuka dalam rph.html
 };
 
 (function () {
