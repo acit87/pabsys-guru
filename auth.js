@@ -23,7 +23,7 @@ const PAB_CONFIG = {
     mo1: 'eRPH Pendidikan Moral Tahun 1', mo2: 'eRPH Pendidikan Moral Tahun 2', mo3: 'eRPH Pendidikan Moral Tahun 3',
     mz3: 'eRPH Pendidikan Muzik Tahun 3',
     kd1: 'eRPH Bahasa Kadazandusun Tahun 1', kd2: 'eRPH Bahasa Kadazandusun Tahun 2', kd3: 'eRPH Bahasa Kadazandusun Tahun 3',
-    pi1: 'eRPH Pendidikan Islam Tahun 1', pi2: 'eRPH Pendidikan Islam Tahun 2',
+    pi1: 'eRPH Pendidikan Islam Tahun 1', pi2: 'eRPH Pendidikan Islam Tahun 2', pi3: 'eRPH Pendidikan Islam Tahun 3', pi4: 'eRPH Pendidikan Islam Tahun 4', pi5: 'eRPH Pendidikan Islam Tahun 5', pi6: 'eRPH Pendidikan Islam Tahun 6',
     ba1: 'eRPH Bahasa Arab Tahun 1', ba2: 'eRPH Bahasa Arab Tahun 2',
     sj4: 'eRPH Sejarah Tahun 4', sj5: 'eRPH Sejarah Tahun 5', sj6: 'eRPH Sejarah Tahun 6',
     pj6: 'eRPH Pendidikan Jasmani Tahun 6', pk6: 'eRPH Pendidikan Kesihatan Tahun 6',
@@ -33,7 +33,8 @@ const PAB_CONFIG = {
     pj1: 'eRPH Pendidikan Jasmani Tahun 1', pj2: 'eRPH Pendidikan Jasmani Tahun 2', pj3: 'eRPH Pendidikan Jasmani Tahun 3', pj4: 'eRPH Pendidikan Jasmani Tahun 4',
     pk2: 'eRPH Pendidikan Kesihatan Tahun 2', pk3: 'eRPH Pendidikan Kesihatan Tahun 3', pk4: 'eRPH Pendidikan Kesihatan Tahun 4',
     psv3: 'eRPH Pendidikan Seni Visual Tahun 3', psv4: 'eRPH Pendidikan Seni Visual Tahun 4', psv5: 'eRPH Pendidikan Seni Visual Tahun 5',
-    rbt4: 'eRPH Reka Bentuk dan Teknologi Tahun 4',
+    rbt4: 'eRPH Reka Bentuk dan Teknologi Tahun 4', rbt5: 'eRPH Reka Bentuk dan Teknologi Tahun 5',
+    mo6: 'eRPH Pendidikan Moral Tahun 6', mz4: 'eRPH Pendidikan Muzik Tahun 4', pj5: 'eRPH Pendidikan Jasmani Tahun 5', pk5: 'eRPH Pendidikan Kesihatan Tahun 5',
     psv6: 'eRPH Pendidikan Seni Visual Tahun 6',
     bm1: 'eRPH Bahasa Melayu Tahun 1 (KP2027)', bm3: 'eRPH Bahasa Melayu Tahun 3',
     bm5: 'eRPH Bahasa Melayu Tahun 5', bm6: 'eRPH Bahasa Melayu Tahun 6',
@@ -42,7 +43,7 @@ const PAB_CONFIG = {
     // opr: 'Guru Satu Klik (OPR & Analisis)'   // modul tambahan, disembunyikan buat masa ini
   },
   bayar: { fpx: false, tng: true },   // FPX: tukar kepada true selepas akaun ToyyibPay disahkan
-  rph: ['pra', 'bm1', 'bm2', 'bm3', 'bm4', 'bm5', 'bm6', 'bi1', 'bi2', 'bi3', 'bi4', 'bi5', 'bi6', 'mt1', 'mt2', 'mt3', 'mt4', 'mt5', 'mt6', 'am1', 'sn2', 'sn3', 'sn4', 'sn5', 'sn6', 'psv2', 'mo1', 'mo2', 'mo3', 'mz3', 'kd1', 'kd2', 'kd3', 'pi1', 'pi2', 'ba1', 'ba2', 'sj4', 'sj5', 'sj6', 'pj6', 'pk6', 'mz6', 'psv6', 'mo4', 'mo5', 'kd4', 'kd5', 'kd6', 'mz2', 'mz5', 'pj1', 'pj2', 'pj3', 'pj4', 'pk2', 'pk3', 'pk4', 'psv3', 'psv4', 'psv5', 'rbt4']   // kod produk yang dibuka dalam rph.html
+  rph: ['pra', 'bm1', 'bm2', 'bm3', 'bm4', 'bm5', 'bm6', 'bi1', 'bi2', 'bi3', 'bi4', 'bi5', 'bi6', 'mt1', 'mt2', 'mt3', 'mt4', 'mt5', 'mt6', 'am1', 'sn2', 'sn3', 'sn4', 'sn5', 'sn6', 'psv2', 'mo1', 'mo2', 'mo3', 'mz3', 'kd1', 'kd2', 'kd3', 'pi1', 'pi2', 'pi3', 'pi4', 'pi5', 'pi6', 'ba1', 'ba2', 'sj4', 'sj5', 'sj6', 'pj6', 'pk6', 'mz6', 'psv6', 'mo4', 'mo5', 'kd4', 'kd5', 'kd6', 'mz2', 'mz5', 'pj1', 'pj2', 'pj3', 'pj4', 'pk2', 'pk3', 'pk4', 'psv3', 'psv4', 'psv5', 'rbt4', 'mo6', 'mz4', 'rbt5', 'pj5', 'pk5']   // kod produk yang dibuka dalam rph.html
 };
 
 (function () {
