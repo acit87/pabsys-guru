@@ -107,6 +107,16 @@ body.in .intro,body.in .harga{display:none}
 .duo .panel{margin-top:16px;display:flex;flex-direction:column}
 .duo .panel .btn{margin-top:auto}
 .duo .panel input{margin-bottom:12px}
+.prow{display:flex;gap:10px;margin-top:12px}.prow input{flex:1}.prow .btn{width:auto;margin:0;padding:0 20px;min-height:48px}
+.btn.tng{background:#005abb;box-shadow:0 10px 24px -12px rgba(0,90,187,.8)}
+.paybtn{display:flex;gap:10px;flex-wrap:wrap}.paybtn .btn{width:auto;margin:0;padding:0 20px}
+dialog#tngDlg{border:0;border-radius:24px;padding:24px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 40px 80px -30px rgba(0,0,0,.6);color:var(--ink)}
+dialog#tngDlg::backdrop{background:rgba(10,19,48,.7)}
+#tngDlg h2{font:800 22px "Playfair Display",serif;margin:0 30px 6px 0}
+#tngDlg .x{position:absolute;right:14px;top:14px}#tngDlg .x button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer}
+#tngDlg .steps{padding-left:20px;margin:10px 0;font-size:14px;color:var(--mut)}#tngDlg .steps li{margin:6px 0}
+#tngDlg .qr{display:block;width:min(280px,100%);height:auto;margin:6px auto;border-radius:16px}
+#tngDlg .amt{background:#eef5ff;border-radius:14px;padding:12px 14px;text-align:center;font-size:13px;color:var(--mut)}#tngDlg .amt b{display:block;font:800 28px Inter,sans-serif;color:#005abb}#tngDlg .amt small{display:block}
 .kod{background:linear-gradient(135deg,#fff8e6,#fdf0cc);border:1px solid #f0d998;border-radius:16px;padding:14px 16px;margin-top:16px;font-size:14px}
 .kod b{font:800 26px "Playfair Display",serif;letter-spacing:.06em;display:block;color:var(--navy);margin:4px 0}
 .more{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:12px 16px}
@@ -216,11 +226,17 @@ body.in .intro,body.in .harga{display:none}
         <div id="kodku"></div>
         <p class="msg" id="bmsg" role="status"></p>
 
+        <section class="panel" id="promoBox" aria-labelledby="hPro">
+          <h3 id="hPro">Ada kod promo?</h3>
+          <div class="prow"><input id="promo" placeholder="Contoh: MRZVLOGS" autocapitalize="characters" aria-label="Kod promo"><button class="btn o" type="button" id="pcek">Guna</button></div>
+          <p class="small" id="pmsg"></p>
+        </section>
+
         <section class="panel" id="buy" aria-labelledby="hBuy">
           <h3 id="hBuy"><span class="n">1</span>Tambah subjek · Pakej Basic</h3>
           <p class="small" style="margin-top:6px">Harga promosi <s>RM80</s> <b>RM35</b> setiap subjek untuk sesi 2027. Tandakan subjek yang anda ajar.</p>
           <div id="langgan" style="scroll-margin-top:20px"><div id="pk3"></div></div>
-          <div class="paybar"><p class="tot" id="tot"></p><button class="btn" type="button" id="fpx">Bayar dengan FPX</button></div>
+          <div class="paybar"><p class="tot" id="tot"></p><div class="paybtn"><button class="btn tng" type="button" id="tngB">DuitNow QR</button><button class="btn" type="button" id="fpx">Bayar dengan FPX</button></div></div>
         </section>
 
         <div class="duo">
@@ -229,6 +245,7 @@ body.in .intro,body.in .harga{display:none}
             <p class="small" style="margin:6px 0 12px">RM299 setahun: semua subjek untuk semua guru di sekolah anda. Anda akan menerima kod sekolah selepas bayaran.</p>
             <label class="f" for="sk" style="margin-top:0">Nama sekolah</label><input id="sk" placeholder="Contoh: SK Taman Bunga">
             <button class="btn gold" type="button" id="prem">Bayar RM299 dengan FPX</button>
+            <button class="btn tng" type="button" id="tngP" style="margin-top:10px">Bayar dengan DuitNow QR</button>
           </section>
           <section class="panel" id="kodBox" aria-labelledby="hKod">
             <h3 id="hKod"><span class="n">3</span>Ada kod sekolah?</h3>
@@ -293,6 +310,22 @@ body.in .intro,body.in .harga{display:none}
   <footer class="site-foot"><span>© 2027 eRPH Guru</span><a id="waFoot" target="_blank" rel="noopener">Hubungi kami di WhatsApp</a></footer>
 </div>
 
+<dialog id="tngDlg" aria-labelledby="tngH">
+  <form method="dialog" class="x"><button aria-label="Tutup">✕</button></form>
+  <h2 id="tngH">Bayar dengan DuitNow QR</h2>
+  <ol class="steps">
+    <li>Imbas kod QR ini dengan <b>Touch 'n Go eWallet</b> atau <b>mana-mana aplikasi bank / e-wallet</b> (Maybank, CIMB, Bank Islam, BSN, Boost, GrabPay dan lain-lain). Jika anda membuka laman ini di telefon, tekan lama gambar QR untuk simpan, kemudian pilih gambar itu dari galeri dalam aplikasi.</li>
+  </ol>
+  <img src="tng-qr.png" alt="DuitNow QR untuk bayaran eRPH Guru (penerima: MOHD FIRDAUS BIN MOKTAR)" class="qr">
+  <div class="amt">Jumlah perlu dibayar<b id="tngAmt">RM0.00</b><small id="tngFor"></small></div>
+  <ol class="steps" start="2">
+    <li>Masukkan jumlah <b>tepat</b> seperti di atas dan bayar. Nama penerima: <b>MOHD FIRDAUS BIN MOKTAR</b>.</li>
+    <li>Salin <b>No. Rujukan / Reference No.</b> daripada resit pembayaran dalam aplikasi anda dan tampal di bawah.</li>
+  </ol>
+  <label class="f" for="tngRuj">No. rujukan transaksi</label><input id="tngRuj" autocomplete="off" placeholder="Contoh: 20270105111212800110171234567" inputmode="text">
+  <button class="btn" type="button" id="tngSend">Saya sudah bayar — hantar</button>
+  <p class="msg" id="tngMsg" role="status"></p>
+</dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="auth.js"></script>
 <script>
@@ -302,6 +335,9 @@ const msg = (t, e) => { $('#msg').textContent = t; $('#msg').classList.toggle('e
 const next = new URLSearchParams(location.search).get('next');
 const safeNext = n => n && /^[a-z]+\.html$/.test(n) ? n : null;
 $('#pay').href = $('#waFoot').href = P.waLink('');
+const KB = P.config.bayar || { fpx: true, tng: true };
+if (!KB.fpx) { $('#fpx').hidden = $('#prem').hidden = true; $('#tngP').style.marginTop = '0'; }
+if (!KB.tng) $('#tngB').hidden = $('#tngP').hidden = true;
 document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-selected', x === b)); $('#fIn').hidden = b.dataset.t !== 'in'; $('#fUp').hidden = b.dataset.t !== 'up'; msg(''); }));
 if (!P.ready) msg('Tetapan Supabase belum diisi dalam auth.js. Rujuk PANDUAN.md.', 1);
 
@@ -331,7 +367,7 @@ const showDash = async () => {
     : `<p class="small">Belum ada subjek aktif. Pilih subjek di bawah dan bayar melalui FPX untuk mula menggunakan eRPH 2027.</p>`;
   const notOn = Object.keys(P.config.produk).filter(k => !P.access(p, k));
   chips('#pk3', notOn, p.minta || []);
-  $('#buy').hidden = all || !notOn.length; $('#premBox').hidden = $('#kodBox').hidden = all;
+  $('#buy').hidden = all || !notOn.length; $('#promoBox').hidden = all; $('#premBox').hidden = $('#kodBox').hidden = all;
   $('#premBox').parentElement.hidden = all;
   $('#buy .n').hidden = $('#premBox .n').hidden = $('#kodBox .n').hidden = false;
   $('#sk').value = $('#sk').value || p.sekolah || '';
@@ -369,9 +405,21 @@ $('#ask').addEventListener('click', async () => { const l = $('#l3').value.trim(
   $('#amsg').textContent = error ? 'Gagal menghantar permohonan.' : '✓ Permohonan dihantar. Kami akan maklumkan apabila subjek ini tersedia.'; });
 
 const H = P.config.harga, bmsg = (t, e) => { $('#bmsg').textContent = t; $('#bmsg').classList.toggle('e', !!e); };
-function total() { const n = picked('#pk3').length;
-  $('#tot').innerHTML = n ? `${n} subjek · RM${n * H.basic}<s>RM${n * H.basicAsal}</s>` : 'Tiada subjek dipilih';
-  $('#fpx').disabled = !n; $('#fpx').textContent = n ? `Bayar RM${n * H.basic} dengan FPX` : 'Bayar dengan FPX'; }
+let PROMO = '', DISK = 0;
+const lepasDiskaun = rm => Math.round(rm * (100 - DISK)) / 100;
+const rmTxt = v => 'RM' + (Number.isInteger(v) ? v : v.toFixed(2));
+function total() { const n = picked('#pk3').length, j = lepasDiskaun(n * H.basic);
+  $('#tot').innerHTML = n ? `${n} subjek · ${rmTxt(j)}<s>RM${n * H.basicAsal}</s>` : 'Tiada subjek dipilih';
+  $('#fpx').disabled = !n; $('#fpx').textContent = n ? `FPX ${rmTxt(j)}` : 'FPX'; $('#tngB').disabled = !n; $('#tngB').textContent = n ? `DuitNow QR ${rmTxt(j)}` : 'DuitNow QR';
+  $('#prem').textContent = `Bayar ${rmTxt(lepasDiskaun(H.premium))} dengan FPX`; $('#tngP').textContent = `Bayar ${rmTxt(lepasDiskaun(H.premium))} dengan DuitNow QR`; }
+async function gunaPromo(k, senyap) { k = (k || '').trim().toUpperCase(); $('#promo').value = k;
+  if (!k) { PROMO = ''; DISK = 0; $('#pmsg').textContent = ''; total(); return; }
+  const { data, error } = await P.sb.rpc('semak_promo', { k });
+  if (error || data === null) { PROMO = ''; DISK = 0; if (!senyap) { $('#pmsg').textContent = 'Kod promo tidak sah atau sudah tamat.'; $('#pmsg').style.color = 'var(--err)'; } total(); return; }
+  PROMO = k; DISK = data; $('#pmsg').style.color = 'var(--ok)';
+  $('#pmsg').textContent = DISK ? `✓ Kod ${k} diterima: potongan ${DISK}%.` : `✓ Kod ${k} diterima.`; total(); }
+$('#pcek').addEventListener('click', () => gunaPromo($('#promo').value));
+$('#promo').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); gunaPromo($('#promo').value); } });
 $('#pk3').addEventListener('change', total);
 async function bayar(body, btn) { btn.disabled = true; bmsg('Menyediakan bil FPX…');
   try { const { data, error } = await P.sb.functions.invoke('bayar', { body: { action: 'cipta', ...body } });
@@ -379,8 +427,27 @@ async function bayar(body, btn) { btn.disabled = true; bmsg('Menyediakan bil FPX
     if (!data || !data.url) throw new Error(m || 'Tidak dapat menyediakan bil.');
     bmsg('Membawa anda ke halaman FPX…'); location.href = data.url;
   } catch (e) { bmsg('Pembayaran tidak dapat dimulakan: ' + e.message, 1); btn.disabled = false; total(); } }
-$('#fpx').addEventListener('click', () => bayar({ pakej: 'basic', produk: picked('#pk3') }, $('#fpx')));
-$('#prem').addEventListener('click', () => { const s = $('#sk').value.trim(); if (!s) { bmsg('Sila isi nama sekolah.', 1); $('#sk').focus(); return; } bayar({ pakej: 'premium', sekolah: s }, $('#prem')); });
+$('#fpx').addEventListener('click', () => bayar({ pakej: 'basic', produk: picked('#pk3'), promo: PROMO }, $('#fpx')));
+// Touch 'n Go (QR): rekod bayaran → pembeli bayar & hantar no. rujukan → admin sahkan
+let TNG = null;
+async function tngMula(body, btn, ket) { btn.disabled = true; bmsg('Menyediakan bayaran DuitNow QR…');
+  try { const { data, error } = await P.sb.functions.invoke('bayar', { body: { action: 'cipta', kaedah: 'tng', ...body } });
+    let m = data && data.error; if (error) { try { m = (await error.context.json()).error; } catch (_) { m = m || error.message; } }
+    if (!data || !data.id) throw new Error(m || 'Tidak dapat menyediakan bayaran.');
+    TNG = data; bmsg(''); $('#tngAmt').textContent = 'RM' + (data.amaun / 100).toFixed(2);
+    $('#tngFor').textContent = ket + (data.promo ? ' · kod ' + data.promo : ''); $('#tngRuj').value = ''; $('#tngMsg').textContent = '';
+    $('#tngSend').disabled = false; $('#tngDlg').showModal();
+  } catch (e) { bmsg('Bayaran tidak dapat dimulakan: ' + e.message, 1); }
+  btn.disabled = false; total(); }
+$('#tngB').addEventListener('click', () => { const p = picked('#pk3'); if (!p.length) { bmsg('Sila pilih sekurang-kurangnya satu subjek.', 1); return; } tngMula({ pakej: 'basic', produk: p, promo: PROMO }, $('#tngB'), p.length + ' subjek Basic'); });
+$('#tngP').addEventListener('click', () => { const s = $('#sk').value.trim(); if (!s) { bmsg('Sila isi nama sekolah.', 1); $('#sk').focus(); return; } tngMula({ pakej: 'premium', sekolah: s, promo: PROMO }, $('#tngP'), 'Premium Sekolah — ' + s); });
+$('#tngSend').addEventListener('click', async () => { const ruj = $('#tngRuj').value.trim(), m = $('#tngMsg');
+  if (ruj.replace(/\W/g, '').length < 6) { m.textContent = 'Sila tampal no. rujukan daripada resit pembayaran anda.'; m.className = 'msg e'; return; }
+  $('#tngSend').disabled = true; m.className = 'msg'; m.textContent = 'Menghantar…';
+  const { data, error } = await P.sb.functions.invoke('bayar', { body: { action: 'tng_hantar', id: TNG.id, ruj } });
+  if (error || !data || data.error) { let e = data && data.error; try { e = e || (await error.context.json()).error; } catch (_) {} m.className = 'msg e'; m.textContent = e || 'Gagal menghantar. Cuba lagi.'; $('#tngSend').disabled = false; return; }
+  $('#tngDlg').close(); bmsg('✓ Terima kasih! Bayaran DuitNow QR anda sedang disemak. Akaun akan diaktifkan sebaik sahaja disahkan (biasanya dalam beberapa jam) dan resit dihantar ke email anda.'); });
+$('#prem').addEventListener('click', () => { const s = $('#sk').value.trim(); if (!s) { bmsg('Sila isi nama sekolah.', 1); $('#sk').focus(); return; } bayar({ pakej: 'premium', sekolah: s, promo: PROMO }, $('#prem')); });
 $('#gk').addEventListener('click', async () => { const k = $('#kd').value.trim(); if (!k) return;
   const { data, error } = await P.sb.rpc('guna_kod', { k });
   if (error || data !== 'ok') { bmsg(error ? 'Kod tidak dapat disemak.' : data, 1); return; }

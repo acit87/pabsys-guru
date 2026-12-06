@@ -31,6 +31,7 @@ const PAB_CONFIG = {
     bi4: 'eRPH Bahasa Inggeris Tahun 4', bi5: 'eRPH Bahasa Inggeris Tahun 5', bi6: 'eRPH Bahasa Inggeris Tahun 6'
     // opr: 'Guru Satu Klik (OPR & Analisis)'   // modul tambahan, disembunyikan buat masa ini
   },
+  bayar: { fpx: false, tng: true },   // FPX: tukar kepada true selepas akaun ToyyibPay disahkan
   rph: ['pra', 'bm1', 'bm2', 'bm3', 'bm4', 'bm5', 'bm6', 'bi1', 'bi2', 'bi3', 'bi4', 'bi5', 'bi6', 'mt1', 'mt2', 'mt3', 'mt4', 'mt5', 'mt6', 'am1', 'sn2', 'sn3', 'sn4', 'sn5', 'sn6', 'psv2', 'mo1', 'mo2', 'mo3', 'mz3', 'kd1', 'kd2', 'kd3', 'pi1', 'pi2', 'ba1', 'ba2']   // kod produk yang dibuka dalam rph.html
 };
 
@@ -89,6 +90,13 @@ const PAB_CONFIG = {
     watch();
     return p;
   }
+
+  // Statistik pelawat: satu rekod setiap kali laman dibuka. Identiti hanya jika pelawat sudah log masuk.
+  (async () => { if (!sb) return;
+    let sesi = ''; try { sesi = sessionStorage.getItem('pab-v') || ''; if (!sesi) { sesi = Math.random().toString(36).slice(2, 12); sessionStorage.setItem('pab-v', sesi); } } catch (e) {}
+    let sumber = ''; try { const h = document.referrer ? new URL(document.referrer).hostname : ''; sumber = h && h !== location.hostname ? h.replace(/^www\./, '') : ''; } catch (e) {}
+    try { await sb.auth.getSession(); await sb.rpc('catat_lawatan', { laman: location.pathname.split('/').pop() || 'index.html', ref: '', sumber, peranti: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'telefon' : 'komputer', sesi }); } catch (e) {}
+  })();
 
   window.PAB = { sb, ready, user, profile, access, claim, logout, gate, overlay, unlock, esc, waLink, today, config: PAB_CONFIG };
 })();
