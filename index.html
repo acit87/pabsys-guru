@@ -215,7 +215,7 @@ dialog#okDlg::backdrop{background:rgba(10,19,48,.7)}
       <h1>RPH 2027 anda, <em>siap dalam beberapa saat.</em></h1>
       <p class="lead">RPH harian, RPH setahun dalam Word dan RPT 2027 — disusun mengikut DSKP dan Kurikulum Persekolahan 2027. Daftar, bayar melalui FPX, dan mula guna serta-merta.</p>
       <div class="stats">
-        <div><b>37</b>subjek, Prasekolah hingga Tahun 6</div>
+        <div><b>44</b>subjek, Prasekolah hingga Tahun 6</div>
         <div><b>DSKP</b>dan Dokumen Kurikulum KP2027</div>
         <div><b>Word</b>PDF dan Google Classroom</div>
       </div>
@@ -392,9 +392,12 @@ const IKON = {
   'Bahasa Kadazandusun': '<path d="M9 12h30v18H24l-8 7v-7H9z" fill="#fff2" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M15 19h18M15 24h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
   'Pendidikan Muzik': '<path d="M19 33V13l18-4v20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="15" cy="34" rx="5" ry="4" fill="#fff"/><ellipse cx="33" cy="30" rx="5" ry="4" fill="#fff"/>',
   'Pendidikan Seni Visual': '<path d="M24 9a15 15 0 1 0 0 30c3 0 3-3 1-5s0-5 3-5h5a6 6 0 0 0 6-6c0-8-7-14-15-14z" fill="#fff2" stroke="#fff" stroke-width="2.2"/><circle cx="16" cy="22" r="2.4" fill="#fff"/><circle cx="21" cy="15" r="2.4" fill="#fff"/><circle cx="29" cy="15" r="2.4" fill="#fff"/>',
+  'Sejarah': '<path d="M10 40V18l14-9 14 9v22" fill="#fff2" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 40V22M21 40V22M27 40V22M33 40V22M8 40h32M12 18h24" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+  'Pendidikan Jasmani': '<circle cx="24" cy="24" r="14" fill="#fff2" stroke="#fff" stroke-width="2.4"/><path d="M10 24h28M24 10c-6 6-6 22 0 28M24 10c6 6 6 22 0 28" stroke="#fff" stroke-width="2" fill="none"/>',
+  'Pendidikan Kesihatan': '<path d="M24 39s-13-8-13-17a7 7 0 0 1 13-3 7 7 0 0 1 13 3c0 9-13 17-13 17z" fill="#fff2" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 24h5l3-5 4 9 3-4h5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   'Prasekolah': '<rect x="8" y="26" width="13" height="13" rx="2" fill="#fff2" stroke="#fff" stroke-width="2"/><rect x="27" y="26" width="13" height="13" rx="2" fill="#fff2" stroke="#fff" stroke-width="2"/><rect x="17.5" y="10" width="13" height="13" rx="2" fill="#fff2" stroke="#fff" stroke-width="2"/><text x="14.5" y="36" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">A</text><text x="33.5" y="36" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">C</text><text x="24" y="20" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">B</text>'
 };
-const WARNA = { 'Prasekolah': ['#f59e0b', '#b45309'], 'Bahasa Melayu': ['#c2410c', '#7c2d12'], 'Bahasa Inggeris': ['#2563eb', '#1e3a8a'], 'Matematik': ['#0d9488', '#134e4a'], 'Alam dan Manusia': ['#65a30d', '#365314'], 'Sains': ['#16a34a', '#14532d'], 'Pendidikan Islam': ['#047857', '#022c22'], 'Bahasa Arab': ['#0891b2', '#164e63'], 'Pendidikan Moral': ['#d97706', '#78350f'], 'Bahasa Kadazandusun': ['#7c3aed', '#3b0764'], 'Pendidikan Muzik': ['#c026d3', '#581c87'], 'Pendidikan Seni Visual': ['#e11d48', '#881337'] };
+const WARNA = { 'Prasekolah': ['#f59e0b', '#b45309'], 'Bahasa Melayu': ['#c2410c', '#7c2d12'], 'Bahasa Inggeris': ['#2563eb', '#1e3a8a'], 'Matematik': ['#0d9488', '#134e4a'], 'Alam dan Manusia': ['#65a30d', '#365314'], 'Sains': ['#16a34a', '#14532d'], 'Pendidikan Islam': ['#047857', '#022c22'], 'Bahasa Arab': ['#0891b2', '#164e63'], 'Pendidikan Moral': ['#d97706', '#78350f'], 'Bahasa Kadazandusun': ['#7c3aed', '#3b0764'], 'Pendidikan Muzik': ['#c026d3', '#581c87'], 'Pendidikan Seni Visual': ['#e11d48', '#881337'], 'Sejarah': ['#a16207', '#451a03'], 'Pendidikan Jasmani': ['#0284c7', '#0c4a6e'], 'Pendidikan Kesihatan': ['#e11d48', '#4c0519'] };
 // Corak latar kulit buku (grafik hiasan), ikut mata pelajaran
 const CORAK = {
   'Matematik': '<g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.5"><path d="M0 30h120M0 60h120M0 90h120M0 120h120M30 0v160M60 0v160M90 0v160"/><circle cx="96" cy="30" r="22"/><path d="M10 150l40-40 40 40z"/></g>',
@@ -408,6 +411,9 @@ const CORAK = {
   'Alam dan Manusia': '<g fill="#fff" fill-opacity=".14"><path d="M0 160c20-40 50-40 70-10s40 10 50-10v20z"/><circle cx="96" cy="26" r="16"/><path d="M20 60c10-20 30-20 40 0-10 6-30 6-40 0z"/></g>',
   'Bahasa Inggeris': '<g fill="#fff" fill-opacity=".1" font-family="Georgia,serif" font-weight="700"><text x="-6" y="56" font-size="64">A</text><text x="64" y="150" font-size="70">b</text></g>',
   'Bahasa Melayu': '<g fill="#fff" fill-opacity=".1" font-family="Georgia,serif" font-weight="700"><text x="-4" y="58" font-size="62">B</text><text x="62" y="152" font-size="66">m</text></g>',
+  'Sejarah': '<g fill="none" stroke="#f3dc9b" stroke-opacity=".25" stroke-width="1.4"><circle cx="96" cy="26" r="20"/><path d="M96 10v16l10 6"/><path d="M0 130h120M10 130v-24h20v24M44 130v-36h20v36M78 130v-28h20v28"/></g>',
+  'Pendidikan Jasmani': '<g fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.6"><path d="M0 120h120M0 140h120M60 120v40"/><circle cx="60" cy="140" r="14"/><circle cx="96" cy="30" r="18"/></g>',
+  'Pendidikan Kesihatan': '<g fill="#fff" fill-opacity=".12"><path d="M90 14h12v12h12v12h-12v12H90V38H78V26h12z"/><circle cx="20" cy="130" r="22"/></g>',
   'Bahasa Kadazandusun': '<g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2"><path d="M0 20l15 15 15-15 15 15 15-15 15 15 15-15 15 15 15-15M0 140l15 15 15-15 15 15 15-15 15 15 15-15 15 15 15-15"/></g>'
 };
 const chips = (id, keys, sel = []) => { const g = new Map();

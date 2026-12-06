@@ -25,6 +25,9 @@ const PAB_CONFIG = {
     kd1: 'eRPH Bahasa Kadazandusun Tahun 1', kd2: 'eRPH Bahasa Kadazandusun Tahun 2', kd3: 'eRPH Bahasa Kadazandusun Tahun 3',
     pi1: 'eRPH Pendidikan Islam Tahun 1', pi2: 'eRPH Pendidikan Islam Tahun 2',
     ba1: 'eRPH Bahasa Arab Tahun 1', ba2: 'eRPH Bahasa Arab Tahun 2',
+    sj4: 'eRPH Sejarah Tahun 4', sj5: 'eRPH Sejarah Tahun 5', sj6: 'eRPH Sejarah Tahun 6',
+    pj6: 'eRPH Pendidikan Jasmani Tahun 6', pk6: 'eRPH Pendidikan Kesihatan Tahun 6',
+    mz6: 'eRPH Pendidikan Muzik Tahun 6', psv6: 'eRPH Pendidikan Seni Visual Tahun 6',
     bm1: 'eRPH Bahasa Melayu Tahun 1 (KP2027)', bm3: 'eRPH Bahasa Melayu Tahun 3',
     bm5: 'eRPH Bahasa Melayu Tahun 5', bm6: 'eRPH Bahasa Melayu Tahun 6',
     bi1: 'eRPH Bahasa Inggeris Tahun 1 (KP2027)', bi2: 'eRPH Bahasa Inggeris Tahun 2', bi3: 'eRPH Bahasa Inggeris Tahun 3',
@@ -32,7 +35,7 @@ const PAB_CONFIG = {
     // opr: 'Guru Satu Klik (OPR & Analisis)'   // modul tambahan, disembunyikan buat masa ini
   },
   bayar: { fpx: false, tng: true },   // FPX: tukar kepada true selepas akaun ToyyibPay disahkan
-  rph: ['pra', 'bm1', 'bm2', 'bm3', 'bm4', 'bm5', 'bm6', 'bi1', 'bi2', 'bi3', 'bi4', 'bi5', 'bi6', 'mt1', 'mt2', 'mt3', 'mt4', 'mt5', 'mt6', 'am1', 'sn2', 'sn3', 'sn4', 'sn5', 'sn6', 'psv2', 'mo1', 'mo2', 'mo3', 'mz3', 'kd1', 'kd2', 'kd3', 'pi1', 'pi2', 'ba1', 'ba2']   // kod produk yang dibuka dalam rph.html
+  rph: ['pra', 'bm1', 'bm2', 'bm3', 'bm4', 'bm5', 'bm6', 'bi1', 'bi2', 'bi3', 'bi4', 'bi5', 'bi6', 'mt1', 'mt2', 'mt3', 'mt4', 'mt5', 'mt6', 'am1', 'sn2', 'sn3', 'sn4', 'sn5', 'sn6', 'psv2', 'mo1', 'mo2', 'mo3', 'mz3', 'kd1', 'kd2', 'kd3', 'pi1', 'pi2', 'ba1', 'ba2', 'sj4', 'sj5', 'sj6', 'pj6', 'pk6', 'mz6', 'psv6']   // kod produk yang dibuka dalam rph.html
 };
 
 (function () {
@@ -66,8 +69,10 @@ const PAB_CONFIG = {
   function watch() {
     setInterval(async () => { const p = await profile(); let mine = null; try { mine = localStorage.getItem(SID); } catch (e) {}
       if (!p) return logout();
-      if (!p.is_admin && p.sesi && mine && p.sesi !== mine) { await sb.auth.signOut(); document.documentElement.classList.add('pab-lock');
-        overlay(`<h2>Akaun digunakan di peranti lain</h2><p>Akaun ini baru sahaja log masuk di peranti lain. Satu akaun hanya boleh digunakan di satu peranti pada satu masa.</p><a class="b" href="index.html">Log masuk semula</a>`); }
+      // Individu: 2 peranti serentak (2 sesi terkini). Premium sekolah ('*') dan admin: tiada had.
+      const list = (p.sesi_list && p.sesi_list.length) ? p.sesi_list : (p.sesi ? [p.sesi] : []);
+      if (!p.is_admin && !(p.produk || []).includes('*') && list.length && mine && !list.includes(mine)) { await sb.auth.signOut(); document.documentElement.classList.add('pab-lock');
+        overlay(`<h2>Akaun digunakan di peranti lain</h2><p>Akaun ini telah log masuk di peranti lain, jadi sesi di peranti ini ditamatkan. Sila log masuk semula untuk meneruskan.</p><a class="b" href="index.html">Log masuk semula</a>`); }
     }, 60000);
   }
 
