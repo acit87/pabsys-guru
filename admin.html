@@ -14,6 +14,7 @@ h1{font:900 30px Nunito,sans-serif;margin:0}
 .top{background:var(--ink);color:#fff;padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .top a{color:#fff;font-weight:700}
 main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 60px}
+.rs{display:inline-block;margin-top:6px;font-weight:700;color:#005abb}
 .tngAct{display:flex;gap:6px;margin-top:6px}.tngAct button{min-height:36px;border:0;border-radius:10px;padding:0 12px;font-weight:700;cursor:pointer;background:#0f7a5f;color:#fff}.tngAct button.no{background:#fff;color:#c2412d;border:1px solid #f0c9c0}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
 .kpi div{background:#fff;border-radius:16px;padding:14px 16px}.kpi b{display:block;font:900 28px Nunito,sans-serif}
@@ -78,7 +79,7 @@ const loadPay = async () => {
     <td><b>${esc(b.nama || '—')}</b><small>${esc(b.email || '')}</small>${b.sekolah ? `<small>${esc(b.sekolah)}</small>` : ''}</td>
     <td>${b.pakej === 'premium' ? 'Premium sekolah' : 'Basic'}<small>${b.pakej === 'premium' ? (b.kod_sekolah ? `Kod ${esc(b.kod_sekolah)} · ${guru(b.kod_sekolah)} guru` : '') : esc((b.produk || []).map(k => k.toUpperCase()).join(', '))}</small></td>
     <td><b>${rm(b.amaun)}</b>${b.promo ? `<small>Promo ${esc(b.promo)}${b.diskaun_sen ? ' (−' + rm(b.diskaun_sen) + ')' : ''}</small>` : ''}</td>
-    <td><span class="st ${b.status === 'berjaya' ? 'on' : 'off'}">${esc(b.status === 'semakan' ? 'perlu disemak' : b.status)}</span><small>${b.kaedah === 'tng' ? 'DuitNow QR' : 'FPX'}</small>${b.kaedah === 'tng' && b.status === 'semakan' ? `<div class="tngAct"><button type="button" data-tng="${esc(b.id)}" data-ok="1">Sahkan</button><button type="button" data-tng="${esc(b.id)}" data-ok="" class="no">Tolak</button></div>` : ''}</td>
+    <td><span class="st ${b.status === 'berjaya' ? 'on' : 'off'}">${esc(b.status === 'semakan' ? 'menunggu kelulusan' : b.status)}</span><small>${b.kaedah === 'tng' ? 'DuitNow QR' : 'FPX'}</small>${b.resit ? `<a href="#" data-resit="${esc(b.resit)}" class="rs">Lihat resit</a>` : ''}${b.kaedah === 'tng' && b.status === 'semakan' ? `<div class="tngAct"><button type="button" data-tng="${esc(b.id)}" data-ok="1">Sahkan</button><button type="button" data-tng="${esc(b.id)}" data-ok="" class="no">Tolak</button></div>` : ''}</td>
     <td><small>${esc(b.billcode || '')}</small><small>${esc(b.refno || '')}</small></td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">Belum ada bayaran.</td></tr>';
 };
 const loadStat = async (bay) => {
@@ -100,13 +101,15 @@ const loadStat = async (bay) => {
   const seen = new Set(), li = lw.filter(l => l.email && !seen.has(l.email) && seen.add(l.email)).slice(0, 50);
   $('#tb5').innerHTML = li.map(l => `<tr><td style="white-space:nowrap">${esc(new Date(l.masa).toLocaleString('ms-MY'))}</td><td>${esc(l.email)}</td><td>${esc(l.laman)}</td><td>${esc(l.peranti)}</td></tr>`).join('') || t(4, 'Belum ada.');
 };
-document.addEventListener('click', async e => { const b = e.target.closest('[data-tng]'); if (!b) return;
+document.addEventListener('click', async e => { const r = e.target.closest('[data-resit]');
+  if (r) { e.preventDefault(); const { data, error } = await P.sb.storage.from('resit').createSignedUrl(r.dataset.resit, 600); if (data) window.open(data.signedUrl, '_blank', 'noopener'); else r.textContent = 'Resit tidak dapat dibuka'; return; }
+  const b = e.target.closest('[data-tng]'); if (!b) return;
   const lulus = !!b.dataset.ok;
   if (!confirmTng(b, lulus)) return;
   b.parentElement.querySelectorAll('button').forEach(x => x.disabled = true);
   const { data, error } = await P.sb.functions.invoke('bayar', { body: { action: 'tng_sahkan', id: b.dataset.tng, lulus } });
   let m = data && data.error; if (error) { try { m = (await error.context.json()).error; } catch (_) { m = error.message; } }
-  b.parentElement.textContent = m ? 'Ralat: ' + m : lulus ? '✓ Disahkan, akaun diaktifkan' + (data.kod ? ' · kod ' + data.kod : '') : 'Ditolak';
+  b.parentElement.textContent = m ? 'Ralat: ' + m : lulus ? '✓ Diluluskan, akaun diaktifkan' + (data.kod ? ' · kod ' + data.kod : '') : 'Ditolak';
   if (!m) setTimeout(loadPay, 1200);
 });
 // Pengesahan dua langkah tanpa dialog pelayar: tekan sekali untuk "Pasti?", tekan lagi untuk teruskan.
