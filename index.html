@@ -200,6 +200,7 @@ dialog#okDlg::backdrop{background:rgba(10,19,48,.7)}
   .pkc{padding:24px}
   .rm{font-size:42px}
 }
+.bk.on .bkc .tick{background:#0f7a5f}.bk.on .bkc .tick::before{content:"✓";color:#fff;background:none}
 </style>
 </head>
 <body>
@@ -215,7 +216,7 @@ dialog#okDlg::backdrop{background:rgba(10,19,48,.7)}
       <h1>RPH 2027 anda, <em>siap dalam beberapa saat.</em></h1>
       <p class="lead">RPH harian, RPH setahun dalam Word dan RPT 2027 — disusun mengikut DSKP dan Kurikulum Persekolahan 2027. Daftar, bayar melalui FPX, dan mula guna serta-merta.</p>
       <div class="stats">
-        <div><b>71</b>subjek, Prasekolah hingga Tahun 6</div>
+        <div><b>72</b>subjek, Prasekolah hingga Tahun 6</div>
         <div><b>DSKP</b>dan Dokumen Kurikulum KP2027</div>
         <div><b>Word</b>PDF dan Google Classroom</div>
       </div>
@@ -420,6 +421,7 @@ const CORAK = {
 };
 const chips = (id, keys, sel = []) => { const g = new Map();
   [...keys].sort((a, b) => ORD(a) - ORD(b)).forEach(k => { const [s, l] = nameOf(k); if (!g.has(s)) g.set(s, []); g.get(s).push([k, l]); });
+  g.forEach(a => a.sort((x, y) => (parseInt(x[1].replace(/\D/g, '')) || 0) - (parseInt(y[1].replace(/\D/g, '')) || 0)));
   $(id).innerHTML = '<div class="shelves">' + [...g].map(([s, a]) => { const [c1, c2] = WARNA[s] || ['#475569', '#1e293b'];
     return `<section class="shelf"><h4>${P.esc(s)}<span class="hint">${a.length > 1 ? 'tekan buku tahun yang anda ajar' : 'tekan buku untuk pilih'}</span></h4><div class="rak">${a.map(([k, l]) => `
       <label class="bk" style="--c1:${c1};--c2:${c2}"><input type="checkbox" value="${k}" ${sel.includes(k) ? 'checked' : ''} aria-label="${P.esc(s + (l === s ? '' : ' ' + l))}">
@@ -429,6 +431,14 @@ const chips = (id, keys, sel = []) => { const g = new Map();
           <b>${P.esc(s)}</b>
           <span class="top">eRPH 2027</span>
           <span class="tick"></span></span></label>`).join('')}</div></section>`; }).join('') + '</div>'; };
+const shelfOpen = keys => { const g = new Map();
+  [...keys].sort((a, b) => ORD(a) - ORD(b)).forEach(k => { const [s, l] = nameOf(k); if (!g.has(s)) g.set(s, []); g.get(s).push([k, l]); });
+  g.forEach(a => a.sort((x, y) => (parseInt(x[1].replace(/\D/g, '')) || 0) - (parseInt(y[1].replace(/\D/g, '')) || 0)));
+  return '<div class="shelves">' + [...g].map(([s, a]) => { const [c1, c2] = WARNA[s] || ['#475569', '#1e293b'];
+    return `<section class="shelf"><h4>${P.esc(s)}<span class="hint">tekan untuk buka</span></h4><div class="rak">${a.map(([k, l]) => `
+      <a class="bk on" href="rph.html#${k}" style="--c1:${c1};--c2:${c2};text-decoration:none;color:inherit"><span class="bkc"><svg class="cr" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice">${CORAK[s] || ''}</svg>
+        <span class="rb">${P.esc(l === s ? (s === 'Prasekolah' ? '4–6 tahun' : l) : l)}</span><span class="ic"><svg viewBox="0 0 48 48" width="34" height="34">${IKON[s] || ''}</svg></span>
+        <b>${P.esc(s)}</b><span class="top">Buka eRPH</span><span class="tick"></span></span></a>`).join('')}</div></section>`; }).join('') + '</div>'; };
 const picked = id => [...document.querySelectorAll(id + ' input:checked')].map(x => x.value);
 chips('#pk2', Object.keys(P.config.produk));
 
@@ -445,7 +455,7 @@ const showDash = async () => {
   $('#st').className = 'st ' + (on ? 'on' : 'off');
   const rphOn = P.config.rph.filter(k => P.access(p, k));
   $('#prod').innerHTML = rphOn.length
-    ? `<p class="small">${all ? 'Semua subjek dibuka.' : rphOn.length + ' subjek aktif:'}</p>${all ? '' : `<div class="chips">${rphOn.map(k => `<span class="pill">${P.esc(nameOf(k).join(' ').replace(/^(.*) \1$/, '$1'))}</span>`).join('')}</div>`}<a class="btn gold" href="rph.html">Buka eRPH 2027 →</a>`
+    ? `<p class="small">${all ? 'Semua subjek dibuka.' : rphOn.length + ' subjek aktif:'}</p>${shelfOpen(rphOn)}<a class="btn gold" href="rph.html">Buka eRPH 2027 →</a>`
     : `<p class="small">Belum ada subjek aktif. Pilih subjek di bawah dan bayar melalui FPX untuk mula menggunakan eRPH 2027.</p>`;
   const notOn = Object.keys(P.config.produk).filter(k => !P.access(p, k));
   chips('#pk3', notOn, p.minta || []);

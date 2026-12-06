@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>eRPH 2027 · eRPH Guru</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: ceria tetapi profesional — rakan guru yang menjimatkan masa
    IDEA: buku rekod mengajar yang terisi sendiri — pilih minggu, RPH siap
@@ -119,6 +119,37 @@ footer{font-size:14px}
 @media(max-width:760px){.hero .in,.subs{grid-template-columns:minmax(0,1fr)}.book{height:250px}nav .lk{display:none}.sc{min-height:0}}
 @media(max-width:480px){.feat{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.pen{animation:wr 2.4s ease-in-out infinite alternate}@keyframes wr{to{transform:translate(-18px,6px) rotate(-4deg)}}}
+.shelves{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:6px 22px}
+.shelf{margin-top:10px;min-width:0}
+.shelf h4{margin:0 0 8px;font:800 15px Inter,sans-serif;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.shelf .hint{font-weight:500;font-size:12px;color:var(--mut)}
+.rak{display:flex;gap:14px;overflow-x:auto;padding:6px 4px 16px;scroll-snap-type:x proximity;position:relative;
+  background:linear-gradient(#0000 calc(100% - 12px),#c9a35a calc(100% - 12px),#e8c98a calc(100% - 9px),#9c7a3c calc(100% - 4px),#0000 calc(100% - 4px)) no-repeat;background-size:max(100%,var(--w,100%)) 100%}
+.bk{position:relative;flex:none;width:104px;scroll-snap-align:start;cursor:pointer;perspective:600px}
+.bk input{position:absolute;opacity:0;width:1px;height:1px}
+.bkc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;aspect-ratio:3/4.3;border-radius:3px 10px 10px 3px;overflow:hidden;color:#fff;padding:8px 8px 8px 14px;
+  background:linear-gradient(155deg,var(--c1),var(--c2));
+  box-shadow:inset 6px 0 0 rgba(0,0,0,.25),inset 8px 0 0 rgba(255,255,255,.15),inset -1px 0 0 rgba(255,255,255,.25),3px 0 0 #f3efe4,4px 0 0 #d8d2c2,5px 1px 0 #f3efe4,6px 2px 0 #cfc8b6,0 12px 16px -10px rgba(10,19,48,.65);
+  transform-origin:left center;transition:transform .25s,box-shadow .25s}
+.bkc::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,255,255,.28),rgba(255,255,255,0) 38%),radial-gradient(90px 60px at 80% 0,rgba(255,255,255,.25),transparent 70%);pointer-events:none}
+.bkc .cr{position:absolute;inset:0;width:100%;height:100%}
+.bkc .top{position:relative;margin-top:auto;font-size:8px;letter-spacing:.16em;font-weight:700;opacity:.8;border-top:1px solid rgba(255,255,255,.35);padding:5px 22px 0 0;width:100%;text-align:left}
+.bkc .ic{position:relative;margin:10px 0 6px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);box-shadow:0 0 0 1px rgba(255,255,255,.35),0 6px 12px -6px rgba(0,0,0,.5)}
+.bkc b{position:relative;font:700 12.5px/1.15 "Playfair Display",Georgia,serif;text-wrap:balance;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.bkc .rb{position:relative;margin-top:14px;background:linear-gradient(135deg,#f3dc9b,#d8b25a);color:#0a1330;font:800 11px Inter,sans-serif;padding:4px 10px;border-radius:999px;box-shadow:0 3px 6px -3px rgba(0,0,0,.5)}
+.bkc .tick{position:absolute;bottom:4px;right:5px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.bkc .tick::before{content:"+";position:absolute;inset:0;display:grid;place-items:center;color:#0a1330;font:700 18px/1 Inter,sans-serif}
+.bk:hover .bkc{transform:rotateY(-14deg)}
+.bk.on .bkc{transform:translateY(-6px);box-shadow:inset 6px 0 0 rgba(0,0,0,.25),3px 0 0 #f3efe4,4px 0 0 #d8d2c2,0 0 0 3px #d8b25a,0 18px 22px -12px rgba(10,19,48,.75)}
+.bk.on .bkc .tick{background:#0f7a5f}.bk.on .bkc .tick::before{content:"";background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.bk:focus-visible .bkc{outline:3px solid #d8b25a;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.bkc{transition:none}.bk:hover .bkc{transform:none}}
+
+#subs.subs{display:block}
+.bk{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:center}
+.bkc .tick::before{content:"→"}
+.req2{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px dashed var(--line);font-size:14px;color:var(--mut)}
+
 </style>
 </head>
 <body>
@@ -885,6 +916,9 @@ const JAWI_PI6 = {"1.1": "ممباچ دان مڠعملکن سورة الشرح �
 const JAWI_PI1K = {"1.1.1": "مڽبوت حروف هجائية توڠݢل (ا هيڠݢ ى) دڠن سبوتن مخرج حروف يڠ بتول", "1.1.2": "ممباچ حروف هجائية يڠ برباريس ساتو دان برتندا تنوين دڠن بتول دان برتجويد", "1.1.3": "ممباچ حروف برباريس يڠ برسامبوڠ دڠن حروف مد (ا، و، ي) دڠن بتول دان برتجويد", "1.1.4": "ممباچ کلمة يڠ مڠاندوڠي تندا سکون تمسوق باچاءن قلقلة دڠن بتول دان برتجويد", "1.1.5": "ممباچ کلمة يڠ مڠاندوڠي تندا شدة، شدة ڤد نون دان ميم سرتا لفظ الجلالة دڠن بتول دان برتجويد", "1.1.6": "ممباچ کلمة يڠ مڠاندوڠي ڤلباݢاي باريس دان تندا دڠن بتول دان برتجويد", "1.2.1": "ممباچ دان مڠحفظ سورة الفاتحة دڠن بتول دان برتجويد", "1.2.2": "ممباچ دان مڠحفظ سورة الإخلاص دڠن بتول دان برتجويد", "2.1.1": "ملقساناکن تونتوتن سنة ممبري سلام", "3.1.1": "مياقيني رکن ايمان", "3.1.2": "مياقيني رکن إسلام", "3.1.3": "برايمان کڤد الله", "4.1.1": "ملقساناکن عملن برسوچي", "4.1.2": "ملقساناکن عملن بروضوء", "4.2.1": "ملقساناکن عملي صلاة", "5.1.1": "مڽايڠي ديري سنديري برداسرکن سنة رسول الله ﷺ", "5.1.2": "منطاعتي الله ملالوءي عملن ذکر الله برداسرکن سنة رسول الله ﷺ", "5.1.3": "کسوڤنن ماکن دان مينوم برداسرکن سنة رسول الله ﷺ", "5.1.4": "برتڠݢوڠجواب ترهادڤ اهلي کلوارݢ برداسرکن سنة رسول الله ﷺ", "6.1.1": "منلادني ڤريستيوا کلاهيرن نبي محمد ﷺ دان کهيدوڤن کانق٢ بݢيندا", "7.1.1": "مڽبوت دان منوليس حروف جاوي توڠݢل", "7.1.2": "منوليس حروف جاوي تيدق برسامبوڠ دان برسامبوڠ", "7.1.3": "مڽبوت دان منوليس ڤادنن حروف رومي-جاوي", "7.1.4": "ممباچ دان منوليس ڤرکاتاءن يڠ ترديري درڤد ݢابوڠن دوا سوکو کات تربوک"};
 const JAWI_KPI1K = {"1.1": "اساس باچاءن القرءان", "1.2": "باچاءن دان حفظن: سورة الفاتحة دان سورة الإخلاص", "2.1": "باچاءن دان کفهمن حديث ڤيليهن", "3.1": "کأيمانن اساس کهيدوڤن مؤمن", "4.1": "کونسيڤ برسوچي", "4.2": "کسمڤورناءن صلاة", "5.1": "ڤمبنتوقن کارکتر ڤريبادي مؤمن", "6.1": "ڤرجالنن هيدوڤ نبي محمد ﷺ", "7.1": "اساس ممباچ دان منوليس جاوي"};
 const ARAB_BA1K = {"1.1.1": "القدرة على الاستماع إلى الأصوات القريبة المناسبة من أصوات الحروف (م/ب/ت/ا/ج/د/ك/ن) ومحاكاتها محاكاة صحيحة", "1.1.2": "القدرة على الاستماع إلى أصوات الحروف المركزة في الكلمات والاستجابة لها", "1.2.1": "القدرة على الاستماع إلى الكلمات في المحاور المدروسة والاستجابة لها", "1.3.1": "القدرة على الاستماع إلى العبارات المتداولة وفهمها", "1.3.2": "القدرة على الاستجابة للأسئلة والتحيات والترحيبات المسموعة استجابة صحيحة", "1.4.1": "القدرة على الاستماع إلى الأرقام والاستجابة لها", "2.1.1": "القدرة على نطق الأصوات القريبة المناسبة من أصوات الحروف (م/ب/ت/ا/ج/د/ك/ن) نطقا صحيحا", "2.1.2": "القدرة على نطق أصوات الحروف المركزة في الكلمات نطقا صحيحا", "2.2.1": "القدرة على نطق الكلمات في المحاور المدروسة نطقا صحيحا", "2.3.1": "القدرة على نطق العبارات المتداولة وفهمها", "2.3.2": "القدرة على الاستجابة للأسئلة والتحيات والترحيبات استجابة صحيحة", "2.4.1": "القدرة على نطق الأرقام نطقا صحيحا", "3.1.1": "القدرة على قراءة الحروف (م/ب/ت/ا/ج/د/ك/ن) في الكلمات قراءة صحيحة", "3.2.1": "القدرة على قراءة الكلمات في المحاور المدروسة قراءة صحيحة", "3.3.1": "القدرة على قراءة العبارات المتداولة وفهمها", "3.4.1": "القدرة على قراءة الأرقام قراءة صحيحة", "4.1.1": "القدرة على تقليد رسم أشكال الحروف تقليدا صحيحا", "4.1.2": "القدرة على نسخ الحروف نسخا صحيحا", "4.2.1": "القدرة على نسخ الكلمات نسخا صحيحا", "4.3.1": "القدرة على نسخ الأرقام نسخا صحيحا"};
+// ===== RBT TAHUN 6 (DSKP KSSR SEMAKAN 2017) =====
+const KAND_RBT6 = {"5.2": "Reka Bentuk Produk Elektromekanikal", "6.5": "Pengenalan Asas Sistem Robotik", "8.1": "Penghasilan Produk"};
+const RBT6 = [[5, "Reka Bentuk Produk Elektromekanikal", "Aplikasi Reka Bentuk Teknologi Kejuruteraan", [["5.2.1, 5.2.2", "Menyatakan elemen elektromekanikal; menerangkan elemen elektromekanikal", 1], ["5.2.3, 5.2.4", "Melakar reka bentuk produk elektromekanikal yang akan dihasilkan; menilai lakaran yang dipilih untuk membuat penambahbaikan", 1], ["5.2.5", "Membuat produk elektromekanikal berdasarkan lakaran dengan menggunakan bahan dan peralatan yang sesuai (mengukur, menanda, memotong, mencantum, membina, menguji kefungsian dan membuat kemasan)", 1], ["5.2.6", "Membentangkan produk elektromekanikal yang dihasilkan", 1]], "Bengkel, alatan, bahan maujud, komputer/tablet, kit mikropengawal"], [6, "Pengenalan Asas Sistem Robotik", "Reka Bentuk Pengaturcaraan", [["6.5.1–6.5.3", "Menyatakan elemen sistem robotik (sensor, kuasa, kawalan, pergerakan); menghuraikan elemen sistem robotik yang terdapat pada robot; menjelaskan pemasangan perkakasan pada reka bentuk sebuah robot", 1], ["6.5.4, 6.5.5", "Melakar reka bentuk produk yang mempunyai elemen sistem robotik; menilai lakaran yang dipilih untuk membuat penambahbaikan", 1], ["6.5.6, 6.5.7", "Menghasilkan carta alir sebuah robot yang akan dibina; menghasilkan atur cara yang dikehendaki berpandukan carta alir yang dibuat", 1], ["6.5.8, 6.5.9", "Membina reka bentuk produk dan penyambungan perkakasan berdasarkan lakaran menggunakan peralatan yang sesuai; memindahkan atur cara pada perkakasan dan menguji kefungsiannya", 1], ["6.5.10", "Membuat rumusan dan membentangkan produk robotik yang telah dibina", 1]], "Bengkel, alatan, bahan maujud, komputer/tablet, kit mikropengawal"], [8, "Penghasilan Produk", "Pembangunan Produk", [["8.1.1, 8.1.2", "Menyatakan produk yang hendak dibina berdasarkan situasi; menghuraikan gabungan asas teknologi yang sesuai digunakan dengan reka bentuk produk yang akan dibina", 1], ["8.1.3, 8.1.4", "Melakar reka bentuk produk yang hendak dibina; menilai dan membuat penambahbaikan pada lakaran yang dipilih", 1], ["8.1.5", "Menyediakan senarai peralatan, bahan, anggaran kos dan jadual kerja", 1], ["8.1.6", "Membina produk berfungsi berdasarkan lakaran yang dibuat (contoh: sistem penggera kebakaran, lampu kereta automatik, tabung duit automatik, bekas penyiram automatik)", 1], ["8.1.7", "Membuat dokumentasi mudah proses penghasilan produk dan pembentangan secara kreatif menggunakan pelbagai media", 1]], "Bengkel, alatan, bahan maujud, komputer/tablet, kit mikropengawal"]];
 const SUBJ = {
  mt1:{nama:'Matematik', tahun:1, kur:'KP2027', jenis:'sp', tp:3, kand:KAND_MT1, units:MT1, warna:'#6b3fd1', tag:'7 tajuk · KP2027', desc:'Kurikulum baharu Tahun 1: nombor, operasi asas, wang, ruang, masa, ukuran panjang dan data.', transisi:true},
  pra:{nama:'Prasekolah', tahun:0, lbl:'Prasekolah', kur:'Kurikulum Prasekolah 2026', jenis:'sp', tp:3, pra:true, kand:KAND_PRA, units:PRA, warna:'#e08a00', tag:'19 tema · KP2026', desc:'Pembelajaran bersepadu bertema merangkumi enam bidang: sosioemosi, fizikal, nilai, bahasa, kognitif dan kreativiti.'},
@@ -955,6 +989,7 @@ const SUBJ = {
  mo6:{nama:'Pendidikan Moral', tahun:6, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'moral', sk1:true, kand:KAND_MO6, units:regang(MO6, 36), warna:'#b7791f', tag:'14 nilai · Saya dan Negara', desc:'Tema Saya dan Negara: Rukun Negara, warganegara bertanggungjawab, identiti negara, cinta akan negara, keadilan, kerjasama dan perpaduan.'},
  mz4:{nama:'Pendidikan Muzik', tahun:4, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'muzik', kand:KAND_MZ4, units:regang(MZ4, 36), warna:'#9333ea', tag:'5 modul', desc:'Notasi muzik, lagu pusingan, legato dan staccato, perkusi, bentuk lagu, rekoder, mencipta irama dan melodi serta muzik masyarakat Malaysia.'},
  rbt5:{nama:'Reka Bentuk dan Teknologi', tahun:5, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'rbt', kand:KAND_RBT5, units:regang(RBT5, 36), warna:'#334155', tag:'Reka bentuk & pengaturcaraan', desc:'Artikel jahitan, produk tenaga boleh baharu, struktur kawalan pilihan dan ulangan, atur cara perkakasan serta pertanian bandar.'},
+ rbt6:{nama:'Reka Bentuk dan Teknologi', tahun:6, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'rbt', kand:KAND_RBT6, units:regang(RBT6, 36), warna:'#334155', tag:'Elektromekanikal & robotik', desc:'Produk elektromekanikal, pengenalan asas sistem robotik (sensor, kuasa, kawalan, pergerakan) serta penghasilan produk gabungan teknologi.'},
  pj5:{nama:'Pendidikan Jasmani', tahun:5, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'pj', kand:KAND_PJ5, units:regang(PJ5, 36), warna:'#0369a1', tag:'Kemahiran & kecergasan', desc:'Gimnastik, pergerakan berirama, permainan serangan, jaring, pukul dan memadang, olahraga, akuatik, rekreasi dan kecergasan.'},
  pk5:{nama:'Pendidikan Kesihatan', tahun:5, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'pk', kand:KAND_PK5, units:regang(PK5, 36), warna:'#be123c', tag:'Kesihatan fizikal, mental & sosial', desc:'Akil baligh, Piramid Makanan Malaysia, bahaya alkohol, penyakit tidak berjangkit, rakan sebaya, bantu mula, emosi dan keluarga.'}
 };
@@ -1154,12 +1189,55 @@ const GRP = ['Prasekolah','Bahasa Melayu','Bahasa Inggeris','Matematik','Sains',
 const grp = k => { const s = SUBJ[k]; return s.pra ? 'Prasekolah' : s.nama === 'Alam dan Manusia' ? 'Sains' : GRP.includes(s.nama) ? s.nama : 'Lain-lain'; };
 const ord = a => [...a].sort((x, y) => GRP.indexOf(grp(x)) - GRP.indexOf(grp(y)) || SUBJ[x].tahun - SUBJ[y].tahun);
 let FG = '';
+const IKON = {
+  'Bahasa Melayu': '<path d="M8 14h32v20H8z" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M14 22h20M14 28h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><text x="24" y="47" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">BM</text>',
+  'Bahasa Inggeris': '<path d="M8 10h26l6 6v18H18l-8 7v-7H8z" fill="#fff2" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><text x="24" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">ABC</text>',
+  'Matematik': '<g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M10 15h10M15 10v10M28 15h10M11 29l8 8M19 29l-8 8M28 33h10"/></g><circle cx="33" cy="29" r="1.6" fill="#fff"/><circle cx="33" cy="37" r="1.6" fill="#fff"/>',
+  'Sains': '<path d="M19 8h10M21 8v12L11 38a3 3 0 0 0 3 4h20a3 3 0 0 0 3-4L27 20V8" fill="#fff2" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 32h18" stroke="#fff" stroke-width="2"/><circle cx="21" cy="36" r="1.8" fill="#fff"/><circle cx="27" cy="34" r="1.4" fill="#fff"/>',
+  'Alam dan Manusia': '<circle cx="24" cy="24" r="15" fill="#fff2" stroke="#fff" stroke-width="2.4"/><path d="M14 20c5 1 6 5 10 4s3-7 9-6M16 33c3-3 7-2 9 0s6 1 8-2" stroke="#fff" stroke-width="2" fill="none"/>',
+  'Pendidikan Islam': '<path d="M24 9a15 15 0 1 0 14 21 12 12 0 1 1-14-21z" fill="#fff"/><path d="M33 14l1.4 3 3.3.4-2.4 2.3.6 3.3-2.9-1.6-2.9 1.6.6-3.3-2.4-2.3 3.3-.4z" fill="#fff"/>',
+  'Bahasa Arab': '<rect x="9" y="9" width="30" height="30" rx="8" fill="#fff2" stroke="#fff" stroke-width="2"/><text x="24" y="33" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">ض</text>',
+  'Pendidikan Moral': '<path d="M24 38s-13-8-13-17a7 7 0 0 1 13-3 7 7 0 0 1 13 3c0 9-13 17-13 17z" fill="#fff2" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M19 23l4 4 7-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  'Bahasa Kadazandusun': '<path d="M9 12h30v18H24l-8 7v-7H9z" fill="#fff2" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M15 19h18M15 24h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
+  'Pendidikan Muzik': '<path d="M19 33V13l18-4v20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="15" cy="34" rx="5" ry="4" fill="#fff"/><ellipse cx="33" cy="30" rx="5" ry="4" fill="#fff"/>',
+  'Pendidikan Seni Visual': '<path d="M24 9a15 15 0 1 0 0 30c3 0 3-3 1-5s0-5 3-5h5a6 6 0 0 0 6-6c0-8-7-14-15-14z" fill="#fff2" stroke="#fff" stroke-width="2.2"/><circle cx="16" cy="22" r="2.4" fill="#fff"/><circle cx="21" cy="15" r="2.4" fill="#fff"/><circle cx="29" cy="15" r="2.4" fill="#fff"/>',
+  'Sejarah': '<path d="M10 40V18l14-9 14 9v22" fill="#fff2" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 40V22M21 40V22M27 40V22M33 40V22M8 40h32M12 18h24" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+  'Pendidikan Jasmani': '<circle cx="24" cy="24" r="14" fill="#fff2" stroke="#fff" stroke-width="2.4"/><path d="M10 24h28M24 10c-6 6-6 22 0 28M24 10c6 6 6 22 0 28" stroke="#fff" stroke-width="2" fill="none"/>',
+  'Pendidikan Kesihatan': '<path d="M24 39s-13-8-13-17a7 7 0 0 1 13-3 7 7 0 0 1 13 3c0 9-13 17-13 17z" fill="#fff2" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 24h5l3-5 4 9 3-4h5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  'Reka Bentuk dan Teknologi': '<path d="M10 36l20-20 6 6-20 20H10z" fill="#fff2" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M28 14l6-6 6 6-6 6M14 30l4 4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  'Prasekolah': '<rect x="8" y="26" width="13" height="13" rx="2" fill="#fff2" stroke="#fff" stroke-width="2"/><rect x="27" y="26" width="13" height="13" rx="2" fill="#fff2" stroke="#fff" stroke-width="2"/><rect x="17.5" y="10" width="13" height="13" rx="2" fill="#fff2" stroke="#fff" stroke-width="2"/><text x="14.5" y="36" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">A</text><text x="33.5" y="36" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">C</text><text x="24" y="20" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">B</text>'
+};
+const WARNA = { 'Prasekolah': ['#f59e0b', '#b45309'], 'Bahasa Melayu': ['#c2410c', '#7c2d12'], 'Bahasa Inggeris': ['#2563eb', '#1e3a8a'], 'Matematik': ['#0d9488', '#134e4a'], 'Alam dan Manusia': ['#65a30d', '#365314'], 'Sains': ['#16a34a', '#14532d'], 'Pendidikan Islam': ['#047857', '#022c22'], 'Bahasa Arab': ['#0891b2', '#164e63'], 'Pendidikan Moral': ['#d97706', '#78350f'], 'Bahasa Kadazandusun': ['#7c3aed', '#3b0764'], 'Pendidikan Muzik': ['#c026d3', '#581c87'], 'Pendidikan Seni Visual': ['#e11d48', '#881337'], 'Sejarah': ['#a16207', '#451a03'], 'Pendidikan Jasmani': ['#0284c7', '#0c4a6e'], 'Pendidikan Kesihatan': ['#e11d48', '#4c0519'], 'Reka Bentuk dan Teknologi': ['#475569', '#0f172a'] };
+// Corak latar kulit buku (grafik hiasan), ikut mata pelajaran
+const CORAK = {
+  'Matematik': '<g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.5"><path d="M0 30h120M0 60h120M0 90h120M0 120h120M30 0v160M60 0v160M90 0v160"/><circle cx="96" cy="30" r="22"/><path d="M10 150l40-40 40 40z"/></g>',
+  'Sains': '<g fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.6"><ellipse cx="80" cy="40" rx="34" ry="12"/><ellipse cx="80" cy="40" rx="34" ry="12" transform="rotate(60 80 40)"/><ellipse cx="80" cy="40" rx="34" ry="12" transform="rotate(120 80 40)"/><path d="M0 130c20-20 40 20 60 0s40 20 60 0"/></g>',
+  'Pendidikan Islam': '<g fill="none" stroke="#f3dc9b" stroke-opacity=".28" stroke-width="1.4"><path d="M60 12l10 18 20 3-14 14 3 20-19-9-19 9 3-20-14-14 20-3z"/><path d="M0 160V120a60 60 0 0 1 120 0v40"/><path d="M20 160v-36a40 40 0 0 1 80 0v36"/></g>',
+  'Bahasa Arab': '<g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.4"><path d="M60 8l52 30v60l-52 30-52-30V38z"/><path d="M60 28l34 20v40l-34 20-34-20V48z"/></g>',
+  'Pendidikan Moral': '<g fill="#fff" fill-opacity=".1"><circle cx="20" cy="30" r="26"/><circle cx="104" cy="120" r="34"/><circle cx="90" cy="20" r="10"/></g>',
+  'Pendidikan Muzik': '<g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"><path d="M0 40h120M0 48h120M0 56h120M0 64h120M0 72h120"/><path d="M0 120c30-30 60 30 120 0" stroke-width="2"/></g>',
+  'Pendidikan Seni Visual': '<g fill="#fff" fill-opacity=".14"><circle cx="18" cy="20" r="14"/><rect x="70" y="100" width="40" height="40" rx="6" transform="rotate(18 90 120)"/><path d="M90 10l20 34H70z"/></g>',
+  'Prasekolah': '<g fill="#fff" fill-opacity=".18"><circle cx="16" cy="18" r="8"/><circle cx="100" cy="30" r="12"/><circle cx="30" cy="130" r="14"/><circle cx="104" cy="136" r="6"/><path d="M60 140l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z"/></g>',
+  'Alam dan Manusia': '<g fill="#fff" fill-opacity=".14"><path d="M0 160c20-40 50-40 70-10s40 10 50-10v20z"/><circle cx="96" cy="26" r="16"/><path d="M20 60c10-20 30-20 40 0-10 6-30 6-40 0z"/></g>',
+  'Bahasa Inggeris': '<g fill="#fff" fill-opacity=".1" font-family="Georgia,serif" font-weight="700"><text x="-6" y="56" font-size="64">A</text><text x="64" y="150" font-size="70">b</text></g>',
+  'Bahasa Melayu': '<g fill="#fff" fill-opacity=".1" font-family="Georgia,serif" font-weight="700"><text x="-4" y="58" font-size="62">B</text><text x="62" y="152" font-size="66">m</text></g>',
+  'Sejarah': '<g fill="none" stroke="#f3dc9b" stroke-opacity=".25" stroke-width="1.4"><circle cx="96" cy="26" r="20"/><path d="M96 10v16l10 6"/><path d="M0 130h120M10 130v-24h20v24M44 130v-36h20v36M78 130v-28h20v28"/></g>',
+  'Pendidikan Jasmani': '<g fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.6"><path d="M0 120h120M0 140h120M60 120v40"/><circle cx="60" cy="140" r="14"/><circle cx="96" cy="30" r="18"/></g>',
+  'Pendidikan Kesihatan': '<g fill="#fff" fill-opacity=".12"><path d="M90 14h12v12h12v12h-12v12H90V38H78V26h12z"/><circle cx="20" cy="130" r="22"/></g>',
+  'Reka Bentuk dan Teknologi': '<g fill="none" stroke="#7dd3fc" stroke-opacity=".25" stroke-width="1"><path d="M0 20h120M0 40h120M0 60h120M0 80h120M0 100h120M0 120h120M0 140h120M20 0v160M40 0v160M60 0v160M80 0v160M100 0v160"/><circle cx="90" cy="124" r="18" stroke-width="2"/></g>',
+  'Bahasa Kadazandusun': '<g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2"><path d="M0 20l15 15 15-15 15 15 15-15 15 15 15-15 15 15 15-15M0 140l15 15 15-15 15 15 15-15 15 15 15-15 15 15 15-15"/></g>'
+};
 const drawCards = () => { ALLOW = ord(ALLOW); const gs = GRP.filter(g => ALLOW.some(k => grp(k) === g));
   $('#chips').hidden = ALLOW.length <= 6 || gs.length < 2;
   $('#chips').innerHTML = ['', ...gs].map(g => `<button type="button" data-fg="${g}" aria-pressed="${FG === g}">${g || 'Semua'}</button>`).join('');
-  $('#subs').innerHTML = ALLOW.filter(k => !FG || grp(k) === FG).map(k => { const s = SUBJ[k];
-  return `<button class="sc" type="button" data-pick="${k}" style="background:${s.warna}"><span class="tg">${esc(s.tag)}</span><h3>${esc(label(k))}</h3><p>${esc(s.desc)}</p><span class="go">Buat RPH →</span></button>`; }).join('') +
-  `<div class="sc req"><span class="tg">Atas permintaan</span><h3>Subjek lain?</h3><p>Subjek dan tahun lain ditambah mengikut permintaan. Mohon melalui halaman "Akaun saya".</p></div>`; };
+  const ks = ALLOW.filter(k => !FG || grp(k) === FG), g = new Map();
+  ks.forEach(k => { const n = SUBJ[k].pra ? 'Prasekolah' : SUBJ[k].nama; if (!g.has(n)) g.set(n, []); g.get(n).push(k); });
+  $('#subs').innerHTML = '<div class="shelves">' + [...g].map(([n, a]) => { const [c1, c2] = WARNA[n] || ['#475569', '#1e293b'];
+    return `<section class="shelf"><h4>${esc(SUBJ[a[0]].kd ? 'Boros Kadazandusun' : n)}<span class="hint">${a.length > 1 ? 'pilih tahun' : 'tekan buku'}</span></h4><div class="rak">${a.map(k => { const s = SUBJ[k];
+      return `<button class="bk" type="button" data-pick="${k}" style="--c1:${c1};--c2:${c2}" title="${esc(label(k))} · ${esc(s.desc)}"><span class="bkc"><svg class="cr" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice">${CORAK[n] || ''}</svg>
+        <span class="rb">${s.pra ? '4–6 tahun' : (s.kd ? 'Toun ' : 'Tahun ') + s.tahun}</span><span class="ic"><svg viewBox="0 0 48 48" width="34" height="34">${IKON[n] || ''}</svg></span>
+        <b>${esc(s.kd ? 'Boros Kadazandusun' : n)}</b><span class="top">${s.kur === 'KP2027' ? 'KP2027' : s.pra ? 'Prasekolah' : 'KSSR'}</span><span class="tick"></span></span></button>`; }).join('')}</div></section>`; }).join('') + '</div>' +
+    `<div class="req2"><b>Subjek lain?</b> Subjek dan tahun lain ditambah mengikut permintaan. Mohon melalui halaman "Akaun saya".</div>`; };
 const drawSubj = () => { $('#subj').innerHTML = GRP.filter(g => ALLOW.some(k => grp(k) === g)).map(g => `<optgroup label="${g}">` + ALLOW.filter(k => grp(k) === g).map(k => `<option value="${k}">${esc(label(k))} · ${esc(SUBJ[k].kur)}</option>`).join('') + '</optgroup>').join(''); $('#subj').value = S.k; };
 document.addEventListener('click', e => { const b = e.target.closest('[data-fg]'); if (!b) return; FG = b.dataset.fg; drawCards(); });
 const drawWeeks = () => { const mp = plan(S.k);
@@ -1369,7 +1447,7 @@ document.querySelectorAll('.tabs [data-v]').forEach(b => b.addEventListener('cli
 $('#rptTbl').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; S.w = +b.dataset.go; S.ov = null; document.querySelector('.tabs [data-v="rph"]').click(); refresh(); $('#app').scrollIntoView({behavior:'smooth'}); });
 new ResizeObserver(fit).observe(document.body);
 // Untuk versi berlangganan: hadkan subjek kepada yang dibeli
-window.RPHAPP = { subjek:Object.keys(SUBJ).map(k => ({kod:k, nama:label(k), kur:SUBJ[k].kur})), allow(list) { const a = Object.keys(SUBJ).filter(k => list.includes(k)); if (!a.length) return; ALLOW = a; drawCards(); drawSubj(); if (!ALLOW.includes(S.k)) setSubj(ALLOW[0]); },
+window.RPHAPP = { subjek:Object.keys(SUBJ).map(k => ({kod:k, nama:label(k), kur:SUBJ[k].kur})), allow(list) { const a = Object.keys(SUBJ).filter(k => list.includes(k)); if (!a.length) return; ALLOW = a; drawCards(); drawSubj(); const h = location.hash.slice(1); if (ALLOW.includes(h)) { setSubj(h); setTimeout(() => $('#app').scrollIntoView({behavior:'smooth'}), 300); } else if (!ALLOW.includes(S.k)) setSubj(ALLOW[0]); },
   setShare(fn) { SHARE = fn; },
   setMeta(m) { if (m.guru && !P.guru) { P.guru = m.guru; $('#guru').value = m.guru; } if (m.sek && !P.sek) { P.sek = m.sek; $('#sek').value = m.sek; } saveP(); render(); } };
 drawCards(); drawSubj(); refresh(); drawRpt();
