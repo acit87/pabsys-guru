@@ -16,6 +16,7 @@ h1{font:900 30px Nunito,sans-serif;margin:0}
 main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 60px}
 .rs{display:inline-block;margin-top:6px;font-weight:700;color:#005abb}
 .pd{margin-top:6px;min-height:32px;border:1px solid #f0c9c0;border-radius:10px;padding:0 12px;font-weight:700;cursor:pointer;background:#fff;color:#c2412d}.pdAll{margin:4px 0 10px;min-height:40px;border:1px solid #f0c9c0;border-radius:12px;padding:0 16px;font-weight:700;cursor:pointer;background:#fff;color:#c2412d}
+.bulk{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff7ed;border:1px solid #f0c9c0;border-radius:14px;padding:8px 12px;margin:8px 0}.bulk .pdAll{margin:0}.bulk .o{min-height:40px;border-radius:12px;padding:0 14px;font-weight:700;cursor:pointer;background:#fff;border:1px solid var(--line,#ddd)}
 .tngAct{display:flex;gap:6px;margin-top:6px}.tngAct button{min-height:36px;border:0;border-radius:10px;padding:0 12px;font-weight:700;cursor:pointer;background:#0f7a5f;color:#fff}.tngAct button.no{background:#fff;color:#c2412d;border:1px solid #f0c9c0}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
 .kpi div{background:#fff;border-radius:16px;padding:14px 16px}.kpi b{display:block;font:900 28px Nunito,sans-serif}
@@ -44,7 +45,8 @@ button.o{background:transparent;color:var(--ink);border:1px solid var(--line)}bu
   <p class="msg" id="msg"></p>
   <div class="kpi" id="kpi"></div>
   <div class="tools"><input id="q" type="search" placeholder="Cari nama, email, sekolah atau telefon…" aria-label="Cari pengguna"><select id="f" aria-label="Tapis status"><option value="">Semua</option><option value="off">Menunggu pembayaran</option><option value="on">Aktif</option></select><button class="o" type="button" id="re">Muat semula</button></div>
-  <div class="scroll"><table><thead><tr><th>Pengguna</th><th>Daftar</th><th>Status</th><th>Produk</th><th>Tamat</th><th>Tindakan</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="bulk" id="bulk" hidden><b id="nSel">0 dipilih</b><button type="button" class="pdAll" id="padamPilih">Padam pengguna dipilih</button><button type="button" class="o" id="batalPilih">Batal pilihan</button></div>
+  <div class="scroll"><table><thead><tr><th style="width:34px"><input type="checkbox" id="selAll" aria-label="Pilih semua" style="min-height:0;width:18px;height:18px"></th><th>Pengguna</th><th>Daftar</th><th>Status</th><th>Produk</th><th>Tamat</th><th>Tindakan</th></tr></thead><tbody id="tb"></tbody></table></div>
   <h2 style="font:900 22px Nunito,sans-serif;margin:28px 0 10px">Bayaran FPX</h2>
   <div class="kpi" id="kpi2"></div>
   <button type="button" class="pdAll" id="padamSemua" hidden>Padam semua rekod yang belum berjaya</button>
@@ -138,12 +140,13 @@ const draw = () => {
   $('#kpi').innerHTML = [[rows.length, 'jumlah akaun'], [rows.filter(on).length, 'aktif'], [rows.filter(r => !on(r)).length, 'menunggu / tamat'], [rows.filter(r => (r.minta || []).some(k => !(r.produk || []).includes(k)) || r.minta_lain).length, 'ada permohonan']].map(k => `<div><b>${esc(k[0])}</b>${k[1]}</div>`).join('');
   const list = rows.filter(r => (!q || [r.nama, r.email, r.sekolah, r.telefon].join(' ').toLowerCase().includes(q)) && (!f || (f === 'on') === on(r)));
   $('#tb').innerHTML = list.length ? list.map(r => `<tr data-id="${esc(r.id)}">
+    <td>${r.is_admin || r.id === ME ? '' : `<input type="checkbox" data-sel="${esc(r.id)}" ${SEL.has(r.id) ? 'checked' : ''} aria-label="Pilih ${esc(r.email)}" style="min-height:0;width:18px;height:18px">`}</td>
     <td><b>${esc(r.nama || '—')}</b>${r.is_admin ? ' <span class="st on">admin</span>' : ''}<small>${esc(r.email)}</small><small>${esc(r.telefon || '')}${r.sekolah ? ' · ' + esc(r.sekolah) : ''}</small>${r.kod_sekolah ? `<small>Kod sekolah: <b>${esc(r.kod_sekolah)}</b></small>` : ''}${(r.minta || []).length || r.minta_lain ? `<small style="color:#8a5a00"><b>Minta:</b> ${esc([...(r.minta || []).map(k => k.toUpperCase()), r.minta_lain].filter(Boolean).join(', '))}</small>` : ''}</td>
     <td style="white-space:nowrap">${esc((r.dicipta || '').slice(0, 10))}</td>
     <td><label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" data-k="aktif" ${r.aktif ? 'checked' : ''} style="min-height:0;width:18px;height:18px"> Aktif</label><span class="st ${on(r) ? 'on' : 'off'}">${on(r) ? 'Boleh guna' : 'Tiada akses'}</span></td>
     <td><div class="chk">${[['*', 'Premium: semua subjek'], ...Object.entries(P.config.produk)].map(([k, v]) => `<label title="${esc(v)}"><input type="checkbox" data-p="${k}" ${(r.produk || []).includes(k) ? 'checked' : ''}>${k === '*' ? 'SEMUA' : k.toUpperCase()}</label>`).join('')}</div></td>
     <td><input type="date" data-k="tamat" value="${esc(r.tamat || '')}" aria-label="Tarikh tamat"></td>
-    <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="y" type="button" data-a="minta">Aktifkan seperti diminta</button><button type="button" data-a="simpan">Simpan</button><button class="o" type="button" data-a="sesi" title="Benarkan log masuk semula di peranti baharu">Reset sesi</button></div></td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">Tiada pengguna.</td></tr>';
+    <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="y" type="button" data-a="minta">Aktifkan seperti diminta</button><button type="button" data-a="simpan">Simpan</button><button class="o" type="button" data-a="sesi" title="Benarkan log masuk semula di peranti baharu">Reset sesi</button>${r.is_admin || r.id === ME ? '' : '<button class="pd" type="button" data-a="padam" style="margin:0">Padam</button>'}</div></td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:24px">Tiada pengguna.</td></tr>';
 };
 const save = async (id, patch) => {
   const { error } = await P.sb.from('profiles').update(patch).eq('id', id);
@@ -154,8 +157,24 @@ $('#tb').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const tr = b.closest('tr'), id = tr.dataset.id;
   if (b.dataset.a === 'minta') { const r = rows.find(z => z.id === id), add = (r.minta || []).filter(k => P.config.produk[k]); if (!add.length) { msg('Pengguna ini tiada permohonan subjek yang tersenarai. Tandakan produk secara manual.', 1); return; } return save(id, { aktif: true, produk: [...new Set([...(r.produk || []), ...add])], tamat: r.tamat && r.tamat > yearEnd() ? r.tamat : yearEnd() }); }
   if (b.dataset.a === 'sesi') return save(id, { sesi: null });
+  if (b.dataset.a === 'padam') { if (!arm(b, 'Pasti padam?')) return; return padamUser([id], b); }
   save(id, { aktif: tr.querySelector('[data-k=aktif]').checked, produk: [...tr.querySelectorAll('[data-p]:checked')].map(x => x.dataset.p), tamat: tr.querySelector('[data-k=tamat]').value || null });
 });
+// ---- Padam pengguna (satu / pukal). Akaun admin dan akaun sendiri tidak boleh dipadam.
+const SEL = new Set(); let ME = null;
+const selUI = () => { $('#bulk').hidden = !SEL.size; $('#nSel').textContent = SEL.size + ' dipilih'; $('#padamPilih').textContent = `Padam ${SEL.size} pengguna dipilih`; };
+const padamUser = async (ids, btn) => {
+  if (btn) btn.disabled = true;
+  const { data, error } = await P.sb.rpc('padam_pengguna', { ids });
+  if (btn) btn.disabled = false;
+  if (error) { msg('Gagal memadam: ' + error.message + ' — jalankan bahagian 16 setup.sql.', 1); return; }
+  ids.forEach(i => SEL.delete(i)); rows = rows.filter(r => !ids.includes(r.id) || r.is_admin || r.id === ME);
+  msg(`✓ ${data} pengguna dipadam`); draw(); selUI(); loadPay();
+};
+$('#tb').addEventListener('change', e => { const c = e.target.closest('[data-sel]'); if (!c) return; c.checked ? SEL.add(c.dataset.sel) : SEL.delete(c.dataset.sel); selUI(); });
+$('#selAll').addEventListener('change', e => { document.querySelectorAll('#tb [data-sel]').forEach(c => { c.checked = e.target.checked; c.checked ? SEL.add(c.dataset.sel) : SEL.delete(c.dataset.sel); }); selUI(); });
+$('#batalPilih').addEventListener('click', () => { SEL.clear(); $('#selAll').checked = false; draw(); selUI(); });
+$('#padamPilih').addEventListener('click', e => { if (!arm(e.target, `Pasti padam ${SEL.size} pengguna? Tidak boleh dibatalkan`)) return; padamUser([...SEL], e.target); });
 $('#q').addEventListener('input', draw); $('#f').addEventListener('change', draw); $('#re').addEventListener('click', load);
 $('#out').addEventListener('click', e => { e.preventDefault(); P.logout(); });
 (async () => {
@@ -163,6 +182,7 @@ $('#out').addEventListener('click', e => { e.preventDefault(); P.logout(); });
   const p = await P.profile();
   if (!p) { location.href = 'index.html'; return; }
   if (!p.is_admin) { msg('Halaman ini untuk admin sahaja.', 1); return; }
+  ME = p.id;
   load();
 })();
 }
