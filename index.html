@@ -375,6 +375,7 @@ const KB = P.config.bayar || { fpx: true, tng: true };
 if (!KB.fpx) { $('#fpx').hidden = $('#prem').hidden = true; $('#tngP').style.marginTop = '0'; }
 if (!KB.tng) $('#tngB').hidden = $('#tngP').hidden = true;
 document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-selected', x === b)); $('#fIn').hidden = b.dataset.t !== 'in'; $('#fUp').hidden = b.dataset.t !== 'up'; msg(''); }));
+if (next === 'rpt') setTimeout(() => { msg('Daftar akaun percuma (atau log masuk) untuk memuat turun RPT 2027.'); const t = document.querySelector('[data-t="up"]'); if (t) t.click(); $('#auth') && $('#auth').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 400);
 if (!P.ready) msg('Tetapan Supabase belum diisi dalam auth.js. Rujuk PANDUAN.md.', 1);
 
 // Subjek dikumpulkan ikut mata pelajaran: Matematik → [Tahun 1] [Tahun 2] …
@@ -472,6 +473,7 @@ const showDash = async () => {
   $('#tunggu').innerHTML = (tunggu || []).map(t => `<div class="wait"><b>Bayaran RM${(t.amaun / 100).toFixed(2)} sedang disahkan</b>Akaun anda akan diaktifkan sebaik sahaja bayaran disahkan, biasanya dalam masa 1 jam. Anda akan menerima email apabila akaun aktif.</div>`).join('');
   $('#adm').hidden = !p.is_admin;
   if (location.hash === '#langgan') setTimeout(() => $('#buy').scrollIntoView({ behavior: 'smooth' }), 100);
+  if (next === 'rpt') { location.href = 'rph.html?rpt=1'; return; }
   const n = safeNext(next); if (n && P.access(p, n === 'rph.html' ? P.config.rph : n.replace('.html', ''))) location.href = n;
 };
 

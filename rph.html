@@ -151,6 +151,11 @@ footer{font-size:14px}
 .req2{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px dashed var(--line);font-size:14px;color:var(--mut)}
 
 .rtl{font-family:'Noto Naskh Arabic',Inter,sans-serif}.rtl td,.rtl th{text-align:right}.rtl .pre{font-size:1.05em;line-height:1.75}
+.rptmode .tabs,.rptmode #v-rph,.rptmode #cara,.rptmode .panel.year,.rptmode #rptTbl [data-go],.rptmode .hero .row{display:none!important}
+.rptmode #v-rpt{display:block!important}
+.upsell{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#0b1f4a,#163a85);color:#fff;border-radius:18px;padding:16px 18px;margin:6px 0 18px}
+.upsell b{color:#ffcf3f}.upsell p{margin:4px 0 0;opacity:.9;font-size:14px}.upsell a{background:#ffcf3f;color:#141b2d;font-weight:800;border-radius:12px;padding:10px 16px;text-decoration:none;white-space:nowrap}
+.upsell #grp{margin-top:10px}.upsell #grp button{background:#ffffff22;color:#fff;border-color:#ffffff44}.upsell #grp button[aria-pressed=true]{background:#ffcf3f;color:#141b2d}
 </style>
 </head>
 <body>
@@ -1503,7 +1508,25 @@ drawCards(); drawSubj(); refresh(); drawRpt();
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="auth.js"></script>
 <script>
-PAB.gate(PAB.config.rph).then(p => { if (!p) return;
+const RPT_FREE = new URLSearchParams(location.search).has('rpt');
+if (RPT_FREE) (async () => {
+  // Mod RPT 2027 percuma: hanya perlu akaun (log masuk), semua subjek, RPT sahaja.
+  const p = PAB.ready ? await PAB.profile() : null;
+  if (!p) { location.href = 'index.html?next=rpt'; return; }
+  PAB.unlock(); document.body.classList.add('rptmode'); document.title = 'RPT 2027 Percuma · eRPH Guru';
+  document.querySelector('.hero h1').textContent = 'RPT 2027 percuma untuk semua subjek';
+  document.querySelector('.hero .lead').textContent = 'Pilih buku subjek di bawah. RPT 2027 mengikut takwim KPM, cuti sekolah dan minggu transisi Tahun 1 terus dijana. Muat turun dalam PDF.';
+  document.querySelector('#app h2').textContent = 'RPT 2027';
+  const up = document.createElement('div'); up.className = 'upsell';
+  up.innerHTML = '<div><b>RPT ini percuma.</b><p>Mahu RPH harian siap diisi untuk setiap hari, atau RPH setahun dalam Word? Langgan dari RM35 satu subjek.</p></div><a href="index.html#langgan">Langgan eRPH</a>';
+  up.firstChild.appendChild(document.getElementById('grp'));
+  document.querySelector('#v-rpt').before(up);
+  document.querySelector('.tabs [data-v="rpt"]').click();
+  const hint = document.querySelector('#v-rpt .bar .mut'); if (hint) hint.textContent = 'Takwim 2027 mengikut kumpulan negeri yang dipilih. Tekan buku subjek di atas untuk menukar subjek.';
+  const dl = document.getElementById('dlRpt'); if (dl) { dl.classList.add('y'); dl.classList.remove('o'); dl.textContent = 'Muat turun RPT (PDF)'; }
+  window.RPHAPP.allow(PAB.config.rph); window.RPHAPP.setMeta({guru:p.nama, sek:p.sekolah});
+})();
+else PAB.gate(PAB.config.rph).then(p => { if (!p) return;
   window.RPHAPP.allow(p.is_admin || (p.produk || []).includes('*') ? PAB.config.rph : (p.produk || []));
   window.RPHAPP.setMeta({guru:p.nama, sek:p.sekolah});
   window.RPHAPP.setShare(async pages => {
