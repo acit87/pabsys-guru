@@ -150,6 +150,7 @@ footer{font-size:14px}
 .bkc .tick::before{content:"→"}
 .req2{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px dashed var(--line);font-size:14px;color:var(--mut)}
 
+.rtl{font-family:'Noto Naskh Arabic',Inter,sans-serif}.rtl td,.rtl th{text-align:right}.rtl .pre{font-size:1.05em;line-height:1.75}
 </style>
 </head>
 <body>
@@ -361,8 +362,10 @@ const D = (m, d) => new Date(2027, m - 1, d);
 const add = (dt, n) => { const x = new Date(dt); x.setDate(x.getDate() + n); return x; };
 const BUL = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'];
 const HARI = ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
-const fd = dt => dt.getDate() + ' ' + BUL[dt.getMonth()];
-const fdy = dt => dt.getDate() + ' ' + BUL[dt.getMonth()] + ' 2027';
+const BUL_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const BULX = () => (typeof S !== 'undefined' && SUBJ[S.k] && SUBJ[S.k].ar) ? BUL_AR : BUL;
+const fd = dt => dt.getDate() + ' ' + BULX()[dt.getMonth()];
+const fdy = dt => dt.getDate() + ' ' + BULX()[dt.getMonth()] + ' 2027';
 const HOL = {B:[[D(3,6),D(3,14),'Cuti Penggal 1'],[D(5,22),D(6,6),'Cuti Pertengahan Tahun'],[D(8,28),D(9,5),'Cuti Penggal 2']], A:[[D(3,5),D(3,13),'Cuti Penggal 1'],[D(5,21),D(6,5),'Cuti Pertengahan Tahun'],[D(8,27),D(9,4),'Cuti Penggal 2']]};
 const WEEKS = (() => { const out = []; let n = 0; for (let m = D(1,4); m <= D(11,29); m = add(m, 7)) {
   const h = HOL.B.find(x => m >= x[0] && m <= x[1]);
@@ -959,8 +962,8 @@ const SUBJ = {
  pi4:{spo:JAWI_PI4, kando:JAWI_PI4, nama:'Pendidikan Islam', tahun:4, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'pai', kand:KAND_PI4, units:regang(PI4, 36), warna:'#15803d', tag:'7 bidang · 27 SK', desc:'Surah at-Takathur dan al-Qari\'ah, mim sakinah dan qalqalah, beriman kepada rasul, najis, azan dan iqamah, puasa Ramadan, Perjanjian Aqabah dan perkataan pinjaman Jawi.'},
  pi5:{spo:JAWI_PI5, kando:JAWI_PI5, nama:'Pendidikan Islam', tahun:5, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'pai', kand:KAND_PI5, units:regang(PI5, 36), warna:'#15803d', tag:'7 bidang · 24 SK', desc:'Surah al-Qadr dan at-Tin, mad dua harakat, Hari Akhirat, syirik dan sihir, tayammum, solat berjemaah, Jumaat dan hari raya, hijrah dan khat Nasakh.'},
  pi6:{spo:JAWI_PI6, kando:JAWI_PI6, nama:'Pendidikan Islam', tahun:6, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'pai', kand:KAND_PI6, units:regang(PI6, 36), warna:'#15803d', tag:'7 bidang · 25 SK', desc:'Surah al-Insyirah dan ad-Duha, hukum mad, qada dan qadar, khurafat dan riddah, hukum Islam, solat ketika sakit dan jenazah, negara Madinah dan khat Riq\'ah.'},
- ba1:{spo:ARAB_BA1K, nama:'Bahasa Arab', tahun:1, kur:'KP2027', jenis:'sp', tp:3, gaya:'bahasa', kmod:{1:'kemahiran mendengar',2:'kemahiran bertutur',3:'kemahiran membaca',4:'kemahiran menulis'}, kand:KAND_BA1K, units:regang(BA1K, 37), warna:'#1d4ed8', tag:'4 kemahiran · KP2027', desc:'Kurikulum baharu Tahun 1: huruf fokus, perkataan tema keluarga, kelas, alat tulis dan sekolah, ibarat harian, nombor 1–10 serta menyalin huruf dan perkataan.', transisi:true},
- ba2:{spo:KAND_BA2, nama:'Bahasa Arab', tahun:2, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'bahasa', kmod:{1:'kemahiran mendengar dan bertutur',2:'kemahiran membaca',3:'kemahiran menulis'}, kand:KAND_BA2, units:regang(BA2, 36), warna:'#1d4ed8', tag:'4 tema · 15 SK', desc:'Tema perkenalan, keluarga, alat tulis dan anggota badan; nombor 11–20; mendengar, membaca dan menyalin perkataan serta struktur ayat.'},
+ ba1:{spo:ARAB_BA1K, nama:'Bahasa Arab', ar:true, lbl:'اللغة العربية - السنة الأولى', tahun:1, kur:'KP2027', jenis:'sp', tp:3, gaya:'bahasa', kmod:{1:'kemahiran mendengar',2:'kemahiran bertutur',3:'kemahiran membaca',4:'kemahiran menulis'}, kand:KAND_BA1K, units:regang(BA1K, 37), warna:'#1d4ed8', tag:'4 kemahiran · KP2027', desc:'Kurikulum baharu Tahun 1: huruf fokus, perkataan tema keluarga, kelas, alat tulis dan sekolah, ibarat harian, nombor 1–10 serta menyalin huruf dan perkataan.', transisi:true},
+ ba2:{spo:KAND_BA2, nama:'Bahasa Arab', ar:true, lbl:'اللغة العربية - السنة الثانية', tahun:2, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'bahasa', kmod:{1:'kemahiran mendengar dan bertutur',2:'kemahiran membaca',3:'kemahiran menulis'}, kand:KAND_BA2, units:regang(BA2, 36), warna:'#1d4ed8', tag:'4 tema · 15 SK', desc:'Tema perkenalan, keluarga, alat tulis dan anggota badan; nombor 11–20; mendengar, membaca dan menyalin perkataan serta struktur ayat.'},
  sj4:{nama:'Sejarah', tahun:4, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'sejarah', kand:KAND_SJ4, units:regang(SJ4, 36), warna:'#92400e', tag:'Sejarah Awal Negara', desc:'Mari belajar sejarah, Zaman Air Batu, Zaman Prasejarah, Kerajaan Melayu Awal dan tokoh terbilang Kesultanan Melayu Melaka.'},
  sj5:{nama:'Sejarah', tahun:5, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'sejarah', kand:KAND_SJ5, units:regang(SJ5, 36), warna:'#92400e', tag:'Kedaulatan Negara', desc:'Warisan negara, perjuangan kemerdekaan, Yang di-Pertuan Agong serta lambang dan identiti negara.'},
  sj6:{nama:'Sejarah', tahun:6, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'sejarah', kand:KAND_SJ6, units:regang(SJ6, 36), warna:'#92400e', tag:'Kemakmuran Negara Kita', desc:'Pembentukan Malaysia, negeri-negeri, Rukun Negara, kaum dan perayaan, pemimpin, ekonomi, sukan serta Malaysia dan dunia.'},
@@ -1000,11 +1003,14 @@ const FOK = {1:'Mendengar dan bertutur',2:'Membaca',3:'Menulis',4:'Aspek seni ba
 const FOK_EN = {1:'Listening',2:'Speaking',3:'Reading',4:'Writing',5:'Language Arts'};
 const EN = {'RANCANGAN PENGAJARAN HARIAN':'DAILY LESSON PLAN','RANCANGAN PENGAJARAN TAHUNAN 2027':'YEARLY SCHEME OF WORK 2027','Minggu':'Week','Hari / Tarikh':'Day / Date','Kelas':'Class','Masa':'Time','Tema':'Theme','Unit / tajuk':'Unit / Topic','Fokus':'Focus','Standard kandungan':'Content standard','Standard pembelajaran':'Learning standard','Objektif':'Learning objectives','Kriteria kejayaan':'Success criteria','Aktiviti':'Activities','BBM':'Teaching aids','EMK':'Cross-curricular elements','PAK21 / KBAT / i-THINK':'21st CL / HOTS / i-THINK','Nilai murni':'Moral values','Pentaksiran':'Assessment','Refleksi':'Reflection','Disediakan oleh':'Prepared by','Rujukan':'Reference','Sesi':'Session','murid':'pupils','Tarikh':'Date','Mata pelajaran':'Subject','Nama guru':'Teacher','Sekolah':'School'};
 const KDL = {'RANCANGAN PENGAJARAN HARIAN':'RANCANGAN PENGAJARAN HARIAN (RPH)','RANCANGAN PENGAJARAN TAHUNAN 2027':'RANCANGAN PENGAJARAN TAHUNAN (RPT) 2027','Minggu':'Minggu','Hari / Tarikh':'Tadau / Tarikh','Tarikh':'Tarikh','Kelas':'Kalas','Masa':'Timpu','Fokus':'Fokus','Standard kandungan':'Standard Ponuangan','Standard pembelajaran':'Standard Pambalajalan','Objektif':'Hizab Pambalajalan','Kriteria kejayaan':'Kriteria Kejayaan','Aktiviti':'Aktiviti','BBM':'BBM','EMK':'EMK','PAK21 / KBAT / i-THINK':'PAK21 / KBAT / i-THINK','Nilai murni':"Woyo' Tolinuud",'Pentaksiran':'Pontaksiran','Refleksi':'Refleksi','Disediakan oleh':'Nowonsoi do','Rujukan':'Tadon','Sesi':'Sesi','murid':'tangaanak','Kumpulan':'Kumpulan','Muka':'Muka','Kandungan':'Ponuangan Pambalajalan','Mata pelajaran':'Mato Palajalan','Nama guru':"Ngaran Mongingia'",'Sekolah':'Sikul'};
-const tl = (k, x) => SUBJ[k] && (SUBJ[k].en && EN[x] || SUBJ[k].kd && KDL[x]) || x;
+const ARL = {'RANCANGAN PENGAJARAN HARIAN':'خطة التدريس اليومية','RANCANGAN PENGAJARAN TAHUNAN 2027':'خطة التدريس السنوية حسب المنهج المعياري للغة العربية ٢٠٢٧','Minggu':'الأسبوع','Hari / Tarikh':'اليوم / التاريخ','Tarikh':'التاريخ','Kelas':'الفصل','Masa':'الوقت','Fokus':'التركيز','Standard kandungan':'معيار المحتوى','Kandungan':'معيار المحتوى','Standard pembelajaran':'معيار التعلم','Objektif':'أهداف التعلم','Kriteria kejayaan':'معايير النجاح','Aktiviti':'الأنشطة','BBM':'الوسائل التعليمية','EMK':'العناصر المشتركة','PAK21 / KBAT / i-THINK':'تعلم القرن ٢١ / مهارات التفكير العليا / خرائط التفكير','Nilai murni':'القيم','Pentaksiran':'التقويم','Refleksi':'التأمل','Disediakan oleh':'إعداد','Rujukan':'المرجع','Sesi':'العام الدراسي','murid':'تلميذا','Kumpulan':'المجموعة','Muka':'الصفحة','Mata pelajaran':'المادة','Nama guru':'اسم المعلم','Sekolah':'المدرسة','Tandatangan & tarikh:':'التوقيع والتاريخ:','SESI':'العام الدراسي','Kurikulum':'المنهج','Kumpulan negeri':'مجموعة الولاية','Bilangan RPH':'عدد الخطط اليومية','Guru mata pelajaran':'معلم المادة','Ketua panitia':'رئيس لجنة المادة','Guru besar':'مدير المدرسة'};
+const tl = (k, x) => SUBJ[k] && (SUBJ[k].en && EN[x] || SUBJ[k].kd && KDL[x] || SUBJ[k].ar && ARL[x]) || x;
 const HARI_EN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const HARI_KD = ['Tadau Minggu','Tadau Koiso','Tadau Koduo','Tadau Kotolu','Tadau Kaapat','Tadau Kolimo','Tadau Koonom'];
-const hari = (k, dt) => (SUBJ[k] && SUBJ[k].en ? HARI_EN : SUBJ[k] && SUBJ[k].kd ? HARI_KD : HARI)[dt.getDay()];
+const HARI_AR = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const hari = (k, dt) => (SUBJ[k] && SUBJ[k].en ? HARI_EN : SUBJ[k] && SUBJ[k].kd ? HARI_KD : SUBJ[k] && SUBJ[k].ar ? HARI_AR : HARI)[dt.getDay()];
 const PHASE = {bsv:'Bahasa seni visual & kemahiran',karya:'Penghasilan karya kreatif',hayat:'Penghayatan & pameran',projek:'Projek kesenian'};
+const STAGE_AR = {1:'تقديم المفهوم',2:'التدريب الموجه',3:'النشاط الجماعي',4:'التطبيق في الحياة اليومية',5:'العلاج والتقويم'};
 const STAGE_KD = {1:"Pongia'an konsep",2:'Latihan miampai ponontudukan',3:'Aktiviti kumpulan',4:'Pomogunaan id koposion tikid tadau',5:'Ponondulian om pontaksiran'};
 const STAGE = {1:'Pengenalan konsep',2:'Latihan terbimbing',3:'Aktiviti berkumpulan',4:'Aplikasi & penyelesaian masalah',5:'Pengukuhan & pentaksiran'};
 
@@ -1030,7 +1036,7 @@ function lesson(k, wn, idx, ov) {
   else { L.sp = u[3][mp.si]; L.st = ov || Math.min(5, idx + 1); }
   return L;
 }
-const focusName = L => L.kosong ? '–' : L.fk ? (SUBJ[L.k].fok || (SUBJ[L.k].en ? FOK_EN : FOK))[L.fk] : L.ph ? PHASE[L.ph] : (SUBJ[L.k].kd ? STAGE_KD : STAGE)[L.st];
+const focusName = L => L.kosong ? '–' : L.fk ? (SUBJ[L.k].fok || (SUBJ[L.k].en ? FOK_EN : FOK))[L.fk] : L.ph ? PHASE[L.ph] : (SUBJ[L.k].kd ? STAGE_KD : SUBJ[L.k].ar ? STAGE_AR : STAGE)[L.st];
 const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
 
 function gen(L, bil) {
@@ -1046,6 +1052,7 @@ function gen(L, bil) {
     return {...base, obj:`Pada akhir PdP, murid dapat:\n1. Mempamerkan karya ${a} yang dihasilkan.\n2. Membuat apresiasi karya sendiri dan rakan berpandukan bahasa seni visual, teknik dan proses.`, kk:'Saya boleh:\n1. Mempamerkan karya saya dengan kemas.\n2. Memberikan satu pujian dan satu cadangan tentang karya rakan.', akt:`Set induksi: Guru dan murid menyusun ruang pameran mini di dalam kelas.\nLangkah 1: Murid mempamerkan karya ${a} masing-masing.\nLangkah 2: Murid bergerak secara Gallery Walk dan menilai karya rakan berdasarkan ${uns}.\nLangkah 3: Murid menceritakan karya sendiri dan mengaitkannya dengan diri serta alam sekitar.\nPenutup: Guru merumus pembelajaran unit "${tj}" dan nilai menghargai hasil karya.`, pen:'Apresiasi lisan dan borang penilaian rakan'};
   }
   if (S0.kd) return genKD(L, S0, bil);
+  if (S0.ar) return genAR(L, S0, bil);
   if (S0.jenis === 'sp') {
     const [code, stmt] = L.sp, kand = S0.gaya === 'pai' ? L.u[1] : S0.nama === 'Bahasa Arab' || S0.nama === 'Bahasa Kadazandusun' ? S0.kmod[L.u[0]] : S0.kand[code.split('.').slice(0, 2).join('.')] || L.u[1], st = L.st, bbm = L.u[4], s = lc(stmt);
     const T = {
@@ -1136,6 +1143,38 @@ function genKD(L, S0, bil) {
     pen,
     ref:`Hizab pambalajalan: ☐ Nokodimpot   ☐ Songgisom   ☐ Au' nokodimpot\n${n}/${n} tangaanak nokodimpot do hizab pambalajalan (${tkl}).\n__ tangaanak oponsol do ponguhupan; ralan tumanud: latihan om ponondulian.\n__ tangaanak nanahak aktiviti pomiatan.\nPdP au' nopoindalan: ☐ Mesyuarat  ☐ Kursus  ☐ Program sikul  ☐ Cuti  ☐ Suai: ________`};
 }
+// ===== BAHASA ARAB: RPH PENUH DALAM BAHASA ARAB =====
+function genAR(L, S0, bil) {
+  const n = bil || '__', st = L.st, sk = arSkill(L.u[1]), top = arTopic(L.u[1]);
+  const raw = ((S0.spo || {})[L.sp[0]] || L.sp[1]).replace(/^القدرة على\s*/, '').replace(/[.\s]+$/, '');
+  const mi = /الكتابة/.test(sk) ? 3 : /القراءة/.test(sk) ? 2 : 1;
+  const ind = {1:'يُسمِع المعلم التلاميذ نشيدا قصيرا أو تسجيلا صوتيا متعلقا بالموضوع.', 2:'يعرض المعلم بطاقات مصورة ويطرح أسئلة بسيطة حول الموضوع.', 3:'يعرض المعلم أشكال الحروف على السبورة ويكتبها في الهواء مع التلاميذ.'}[mi];
+  const T = {
+   1:{q:'بتوجيه المعلم', o2:'ترديد ما سمعوه من المعلم ترديدا صحيحا.', k2:'ترديد ما تعلمته أمام زملائي.',
+      akt:[ind, 'يقدم المعلم المحتوى ويقرأ الأمثلة قراءة نموذجية.', 'يردد التلاميذ وراء المعلم جماعيا ثم فرديا.', 'يشارك التلاميذ في نشاط البطاقات المصورة.', 'يلخص المعلم الدرس ويكرر التلاميذ ما تعلموه.'], pen:['الملاحظة والتقويم الشفوي', '1', '1–2']},
+   2:{q:'بشكل صحيح', o2:'الإجابة عن أسئلة المعلم إجابة صحيحة.', k2:'الإجابة عن أسئلة المعلم.',
+      akt:['يراجع المعلم الدرس السابق بطرح أسئلة شفوية.', 'يقدم المعلم أمثلة جديدة ويوجه التلاميذ.', 'يتدرب التلاميذ على المهارة بتوجيه المعلم.', 'يجيب التلاميذ عن الأسئلة في ورقة العمل.', 'يلخص المعلم والتلاميذ ما تعلموه في الدرس.'], pen:['التقويم الشفوي والكتابي', '1–2', '2–3']},
+   3:{q:'في مجموعات', o2:'عرض نتائج عمل المجموعة أمام الفصل.', k2:'المشاركة في عمل المجموعة.',
+      akt:['يقسم المعلم التلاميذ إلى مجموعات ويوزع المهام.', 'تقوم كل مجموعة بنشاط في المحطات التعليمية.', 'يتحاور التلاميذ داخل المجموعة باللغة العربية.', 'يعرض ممثل كل مجموعة نتائج عملها أمام الفصل.', 'يقدم المعلم التعزيز والتغذية الراجعة لكل مجموعة.'], pen:['الملاحظة ونتائج عمل المجموعة', '2', '3–4']},
+   4:{q:'في مواقف الحياة اليومية', o2:'استخدام المفردات المدروسة في جمل بسيطة.', k2:'استخدام المفردات في حياتي اليومية.',
+      akt:['يعرض المعلم موقفا من مواقف الحياة اليومية.', 'يستخدم التلاميذ المفردات المدروسة في الموقف المعروض.', 'يمثل التلاميذ حوارا قصيرا مع زملائهم.', 'يعرض التلاميذ أعمالهم أمام الفصل.', 'يعبر التلاميذ عما تعلموه في الدرس.'], pen:['الملاحظة والتقويم الشفوي', '2–3', '4–5']},
+   5:{q:'بشكل صحيح ومستقل', o2:'حل ورقة العمل حلا صحيحا.', k2:'حل ورقة العمل ومراجعة إجاباتي.',
+      akt:['أسئلة شفوية حول موضوع: ' + top + '.', 'يحل التلاميذ ورقة العمل فرديا.', 'يقيم المعلم أعمال التلاميذ ويقدم المساعدة.', 'أنشطة علاجية وإثرائية.', 'يلخص التلاميذ ما تعلموه في الدرس.'], pen:['ورقة العمل', '1–3', '1–6']}
+  }[st];
+  const q = /صحيح[اة]?$/.test(raw) ? T.q.replace('بشكل صحيح ومستقل', 'بشكل مستقل').replace(/^بشكل صحيح$/, '') : T.q;
+  const lb = ['التمهيد', 'الخطوة الأولى', 'الخطوة الثانية', 'الخطوة الثالثة', 'الخاتمة'];
+  const tp = S0.tp || 6, lv = tp === 3 ? T.pen[1] : T.pen[2], tpl = Array.from({length:tp}, (_, i) => `${i + 1}: __`).join('  ');
+  return {
+    obj:`في نهاية الدرس، يكون التلاميذ قادرين على:\n1. ${raw}${q ? ' ' + q : ''}.\n2. ${T.o2}`,
+    kk:`أستطيع:\n1. ${raw}.\n2. ${T.k2}`,
+    akt:T.akt.map((x, i) => lb[i] + ': ' + x).join('\n'),
+    bbm:'الكتاب المدرسي للغة العربية\nبطاقات الحروف والكلمات المصورة، تسجيل صوتي، ورقة العمل',
+    nilai:'التعاون، الاحترام، حب اللغة العربية',
+    emk:{1:'اللغة؛ القيم النبيلة',2:'اللغة؛ تكنولوجيا المعلومات والاتصالات',3:'الإبداع والابتكار؛ اللغة',4:'الإبداع والابتكار؛ القيم النبيلة',5:'اللغة؛ الاستدامة العالمية'}[st],
+    pak:{1:'فكّر - زاوج - شارك · مهارات التفكير العليا: الفهم · الخريطة الدائرية',2:'الطاولة المستديرة · مهارات التفكير العليا: التطبيق · خريطة الفقاعة',3:'جولة المعرض · مهارات التفكير العليا: الإبداع · خريطة التدفق',4:'لعب الأدوار · مهارات التفكير العليا: التطبيق · خريطة الشجرة',5:'الكرسي الساخن · مهارات التفكير العليا: التقويم · خريطة الفقاعة المزدوجة'}[st],
+    pen:`${T.pen[0]} (مستوى الأداء ${lv})`,
+    ref:`تحقيق الأهداف: ☐ تحقق   ☐ تحقق جزئيا   ☐ لم يتحقق\n${n}/${n} من التلاميذ حققوا أهداف الدرس (مستوى الأداء ${tpl}).\n__ تلميذا يحتاجون إلى مساعدة؛ المتابعة: تدريبات وأنشطة علاجية.\n__ تلميذا حصلوا على أنشطة إثرائية.\nلم يُنفَّذ الدرس بسبب: ☐ اجتماع  ☐ دورة تدريبية  ☐ برنامج مدرسي  ☐ إجازة  ☐ أخرى: ________`};
+}
 const KEYS = ['obj','kk','akt','bbm','nilai','emk','pak','pen','ref'];
 
 // Baris standard: [labelSK, teksSK, labelSP, teksSP]
@@ -1152,11 +1191,15 @@ function std(L) {
   const sp = L.u[4], code = L.fk === 5 ? sp[4][0] : sp[L.fk - 1], c2 = code.split('.').slice(0, 2).join('.');
   return [tl(L.k, 'Standard kandungan'), c2 + ' ' + ((S0.sk || SK_BM)[c2] || ''), tl(L.k, 'Standard pembelajaran'), code + ' ' + (L.fk === 5 && !S0.en && !S0.fk5sp ? `Memahami dan menggunakan ${sp[4][1]} mengikut konteks` : S0.spd[code])];
 }
-const unitText = L => { if (L.kosong) return L.off; const S0 = SUBJ[L.k], u = L.u; if (S0.pra) return (L.sp && S0.kand[L.sp[0]]) || u[1];
+const arSkill = t => /Mendengar dan Bertutur/.test(t) ? 'مهارة الاستماع والكلام' : /Mendengar/.test(t) ? 'مهارة الاستماع' : /Bertutur/.test(t) ? 'مهارة الكلام' : /Membaca/.test(t) ? 'مهارة القراءة' : /Menulis/.test(t) ? 'مهارة الكتابة' : t;
+const arTopic = t => { const m = String(t).match(/\(([^)]*[\u0600-\u06FF][^)]*)\)/); return m ? m[1] : 'اللغة العربية'; };
+const AR_FIX = [['Dokumen Kurikulum KP2027','وثيقة المنهج KP2027'],['DSKP KSSR (Semakan 2017)','وثيقة معيار المنهج والتقويم KSSR (مراجعة ٢٠١٧)'],['KSSR (Semakan 2017)','KSSR (مراجعة ٢٠١٧)'],['Cuti Hari Raya Aidiladha & Hari Wesak','عطلة عيد الأضحى ويوم ويساك'],['Cuti Penggal 1','عطلة الفصل الدراسي الأول'],['Cuti Penggal 2','عطلة الفصل الدراسي الثاني'],['Cuti Pertengahan Tahun','عطلة منتصف العام'],['Cuti Tahun Baharu Cina','عطلة رأس السنة الصينية'],['Minggu orientasi & pengurusan awal tahun','أسبوع التوجيه وإدارة بداية العام'],['Minggu transisi Tahun 1','أسبوع الانتقال للسنة الأولى'],['Ulang kaji & pengukuhan','المراجعة والتعزيز'],['Pengukuhan & pentaksiran','التعزيز والتقويم'],['Pentaksiran akhir tahun','تقويم نهاية العام'],['Pentaksiran','التقويم'],['Takwim KPM 2027','تقويم وزارة التربية ٢٠٢٧'],['Nama sekolah','اسم المدرسة']];
+const arFix = h => AR_FIX.reduce((x, [a, b]) => x.split(a).join(b), h);
+const unitText = L => { if (L.kosong) return L.off; const S0 = SUBJ[L.k], u = L.u; if (S0.ar) return arSkill(u[1]); if (S0.pra) return (L.sp && S0.kand[L.sp[0]]) || u[1];
   return S0.jenis === 'psv' ? (typeof u[0] === 'number' ? 'Unit ' + u[0] + ': ' : '') + u[1] : S0.jenis === 'sp' ? (S0.nonum || S0.gaya === 'pai' || S0.gaya === 'pj' || S0.gaya === 'seni' || S0.nama === 'Bahasa Arab' ? '' : u[0] + '.0 ') + u[1] : 'Unit ' + u[1] + ': ' + u[2]; };
-const temaText = L => { if (L.kosong) return '–'; const S0 = SUBJ[L.k], u = L.u; if (S0.pra) return u[1]; return S0.jenis === 'psv' ? u[2] + (u[3] !== 'Projek kesenian' ? ' (' + u[3] + ')' : '') : S0.kd ? 'Boros Kadazandusun' : S0.jenis === 'sp' ? u[2] : u[0]; };
-const temaLabel = k => SUBJ[k].tlab || (SUBJ[k].kd ? 'Mato Palajalan' : SUBJ[k].gaya === 'sejarah' ? 'Tema' : SUBJ[k].gaya === 'rbt' ? 'Bidang' : SUBJ[k].gaya === 'pj' || SUBJ[k].gaya === 'seni' ? 'Modul' : SUBJ[k].gaya === 'pk' ? 'Bidang' : SUBJ[k].gaya === 'pai' ? 'Mata pelajaran' : SUBJ[k].gaya === 'moral' ? 'Tema' : SUBJ[k].gaya === 'muzik' ? 'Modul' : SUBJ[k].gaya === 'bahasa' ? 'Bahasa' : SUBJ[k].en ? 'Theme' : SUBJ[k].jenis === 'bm' || SUBJ[k].sains || SUBJ[k].pra ? 'Tema' : 'Bidang');
-const unitLabel = k => SUBJ[k].ulab || (SUBJ[k].kd ? 'Kabaalan' : SUBJ[k].gaya === 'sejarah' || SUBJ[k].gaya === 'rbt' ? 'Tajuk' : SUBJ[k].gaya === 'pk' ? 'Tajuk' : SUBJ[k].gaya === 'pai' ? 'Bidang' : SUBJ[k].gaya === 'bahasa' ? 'Kemahiran' : SUBJ[k].gaya === 'moral' ? 'Nilai' : SUBJ[k].en ? 'Unit / Topic' : SUBJ[k].pra ? 'Subtema' : SUBJ[k].jenis === 'sp' ? 'Tajuk' : SUBJ[k].jenis === 'psv' ? 'Unit' : 'Unit / tajuk');
+const temaText = L => { if (L.kosong) return '–'; const S0 = SUBJ[L.k], u = L.u; if (S0.ar) { const t = arTopic(u[1]); return t !== 'اللغة العربية' || !L.sp ? t : (S0.kand[String(L.sp[0]).split('.').slice(0, 2).join('.')] || t); } if (S0.pra) return u[1]; return S0.jenis === 'psv' ? u[2] + (u[3] !== 'Projek kesenian' ? ' (' + u[3] + ')' : '') : S0.kd ? 'Boros Kadazandusun' : S0.jenis === 'sp' ? u[2] : u[0]; };
+const temaLabel = k => SUBJ[k].ar ? 'الموضوع' : SUBJ[k].tlab || (SUBJ[k].kd ? 'Mato Palajalan' : SUBJ[k].gaya === 'sejarah' ? 'Tema' : SUBJ[k].gaya === 'rbt' ? 'Bidang' : SUBJ[k].gaya === 'pj' || SUBJ[k].gaya === 'seni' ? 'Modul' : SUBJ[k].gaya === 'pk' ? 'Bidang' : SUBJ[k].gaya === 'pai' ? 'Mata pelajaran' : SUBJ[k].gaya === 'moral' ? 'Tema' : SUBJ[k].gaya === 'muzik' ? 'Modul' : SUBJ[k].gaya === 'bahasa' ? 'Bahasa' : SUBJ[k].en ? 'Theme' : SUBJ[k].jenis === 'bm' || SUBJ[k].sains || SUBJ[k].pra ? 'Tema' : 'Bidang');
+const unitLabel = k => SUBJ[k].ar ? 'المهارة' : SUBJ[k].ulab || (SUBJ[k].kd ? 'Kabaalan' : SUBJ[k].gaya === 'sejarah' || SUBJ[k].gaya === 'rbt' ? 'Tajuk' : SUBJ[k].gaya === 'pk' ? 'Tajuk' : SUBJ[k].gaya === 'pai' ? 'Bidang' : SUBJ[k].gaya === 'bahasa' ? 'Kemahiran' : SUBJ[k].gaya === 'moral' ? 'Nilai' : SUBJ[k].en ? 'Unit / Topic' : SUBJ[k].pra ? 'Subtema' : SUBJ[k].jenis === 'sp' ? 'Tajuk' : SUBJ[k].jenis === 'psv' ? 'Unit' : 'Unit / tajuk');
 // Ringkasan SP untuk RPT
 const rptSP = (k, mp) => { const S0 = SUBJ[k], u = S0.units[mp.ui];
   if (S0.jenis === 'sp') { const sp = u[3][mp.si]; return sp[0] + ' ' + ((S0.spo || {})[sp[0]] || sp[1]); }
@@ -1260,7 +1303,8 @@ const refresh = (regen = true) => { drawWeeks(); drawDays(); drawUnit(); drawFoc
 
 // ================= RPH A4 =================
 const meta = () => ({guru:P.guru, sek:P.sek, g:P.g, kelas:S.kelas, bil:S.bil, m1:S.m1, m2:S.m2});
-function pageHTML(L, T, dt, M) {
+function pageHTML(L, T, dt, M) { const h = pageHTML0(L, T, dt, M); return SUBJ[L.k].ar ? `<div dir="rtl" class="rtl">${arFix(h)}</div>` : h; }
+function pageHTML0(L, T, dt, M) {
   const s = std(L), S0 = SUBJ[L.k];
   const akt = esc(T.akt).split('\n').map(l => { const m = l.match(/^([^:]{3,22}):\s*(.*)$/); return m ? `<div><b>${m[1]}:</b> ${m[2]}</div>` : `<div>${l}</div>`; }).join('');
   return `<div class="hd"><div><h4>${tl(L.k, 'RANCANGAN PENGAJARAN HARIAN')}</h4><small>${esc(M.sek || 'Nama sekolah')} · ${tl(L.k, 'Sesi')} 2027 · ${esc(S0.kur)}</small></div><span class="tag">${esc(label(L.k))}</span></div>
@@ -1291,8 +1335,9 @@ function fit() { const box = $('#sc').parentElement; if (box.clientWidth < 60) r
 const drawRpt = () => { $('#rptT').textContent = 'RPT 2027 · ' + label(S.k) + ' · Kumpulan ' + P.g;
   $('#rptTbl').innerHTML = `<thead><tr><th>${tl(S.k, 'Minggu')}</th><th>${tl(S.k, 'Tarikh')}</th><th>${unitLabel(S.k)}</th><th>${temaLabel(S.k)}</th><th>${tl(S.k, 'Standard pembelajaran')}</th><th></th></tr></thead><tbody>${rptRows(S.k, P.g).map(r => r.cuti ? `<tr class="cuti"><td colspan="6">${esc(r.cuti)}</td></tr>` : r.off ? `<tr><td class="w">M${r.n}</td><td style="white-space:nowrap">${r.d}</td><td colspan="4"><b>${esc(r.off)}</b></td></tr>` : `<tr><td class="w">M${r.n}</td><td style="white-space:nowrap">${r.d}</td><td><b>${esc(r.a)}</b></td><td>${esc(r.b)}</td><td>${esc(r.sp)}</td><td><button type="button" data-go="${r.n}">Buat RPH</button></td></tr>`).join('')}</tbody>`;
   drawYear(); };
-const rptPages = () => { const rows = rptRows(S.k, P.g), pages = []; for (let i = 0; i < rows.length; i += 22) pages.push(rows.slice(i, i + 22));
-  return pages.map((pg, pi) => `<div class="hd"><div><h4>${tl(S.k, 'RANCANGAN PENGAJARAN TAHUNAN 2027')}</h4><small>${esc(P.sek || 'Nama sekolah')} · ${esc(label(S.k))} · ${esc(SUBJ[S.k].kur)} · Kumpulan ${P.g}</small></div><span class="tag">Muka ${pi + 1}/${pages.length}</span></div>
+const rptPages = () => { const p = rptPages0(); return SUBJ[S.k].ar ? p.map(h => `<div dir="rtl" class="rtl">${arFix(h)}</div>`) : p; };
+const rptPages0 = () => { const rows = rptRows(S.k, P.g), pages = []; for (let i = 0; i < rows.length; i += 22) pages.push(rows.slice(i, i + 22));
+  return pages.map((pg, pi) => `<div class="hd"><div><h4>${tl(S.k, 'RANCANGAN PENGAJARAN TAHUNAN 2027')}</h4><small>${esc(P.sek || 'Nama sekolah')} · ${esc(label(S.k))} · ${esc(SUBJ[S.k].kur)} · ${tl(S.k, 'Kumpulan')} ${P.g}</small></div><span class="tag">${tl(S.k, 'Muka')} ${pi + 1}/${pages.length}</span></div>
   <table class="rt"><tr><th>${tl(S.k, 'Minggu')}</th><th>${tl(S.k, 'Tarikh')}</th><th>${unitLabel(S.k)}</th><th>${temaLabel(S.k)}</th><th>${tl(S.k, 'Standard pembelajaran')}</th></tr>${pg.map(r => r.cuti ? `<tr class="cuti"><td colspan="5">${esc(r.cuti)}</td></tr>` : r.off ? `<tr><td>M${r.n}</td><td>${r.d}</td><td colspan="3"><b>${esc(r.off)}</b></td></tr>` : `<tr><td>M${r.n}</td><td style="white-space:nowrap">${r.d}</td><td><b>${esc(r.a)}</b></td><td>${esc(r.b)}</td><td>${esc(r.sp)}</td></tr>`).join('')}</table>
   <div class="ft"><div>${esc(SUBJ[S.k].kur)} · Takwim KPM 2027</div><div>${esc(P.guru || '')}</div></div>`); };
 
@@ -1330,16 +1375,17 @@ async function zip(files) {
   const all = [...parts, ...cen, new Uint8Array(e.buffer)], out = new Uint8Array(all.reduce((a, b) => a + b.length, 0)); let p = 0; for (const a of all) { out.set(a, p); p += a.length; } return out;
 }
 const X = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
-const run = (t, o = {}) => `<w:r><w:rPr>${o.b ? '<w:b/>' : ''}${o.c ? `<w:color w:val="${o.c}"/>` : ''}${o.sz ? `<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>` : ''}</w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
-const para = (inner, o = {}) => `<w:p><w:pPr>${o.pb ? '<w:pageBreakBefore/>' : ''}${o.keep ? '<w:keepNext/>' : ''}${o.al ? `<w:jc w:val="${o.al}"/>` : ''}<w:spacing w:before="${o.before || 0}" w:after="${o.after ?? 40}"/></w:pPr>${inner}</w:p>`;
+let RTL = false;
+const run = (t, o = {}) => `<w:r><w:rPr>${RTL ? '<w:rtl/>' : ''}${o.b ? '<w:b/>' : ''}${o.c ? `<w:color w:val="${o.c}"/>` : ''}${o.sz ? `<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>` : ''}</w:rPr><w:t xml:space="preserve">${X(RTL ? arFix(String(t)) : t)}</w:t></w:r>`;
+const para = (inner, o = {}) => `<w:p><w:pPr>${RTL ? '<w:bidi/>' : ''}${o.pb ? '<w:pageBreakBefore/>' : ''}${o.keep ? '<w:keepNext/>' : ''}${o.al ? `<w:jc w:val="${o.al}"/>` : ''}<w:spacing w:before="${o.before || 0}" w:after="${o.after ?? 40}"/></w:pPr>${inner}</w:p>`;
 const lines = (t, o = {}) => String(t || '–').split('\n').map(l => { const m = o.lab && l.match(/^([^:]{3,22}):\s*(.*)$/); return para(m ? run(m[1] + ': ', {b:true, c:'1F4FD1'}) + run(m[2]) : run(l, o)); }).join('');
 const BRD = ['top','left','bottom','right','insideH','insideV'].map(b => `<w:${b} w:val="single" w:sz="4" w:space="0" w:color="C9D2E6"/>`).join('');
 const tcell = (inner, w, fill) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` : ''}</w:tcPr>${inner}</w:tc>`;
-const table = (rows, widths) => `<w:tbl><w:tblPr><w:tblW w:w="${widths.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:tblBorders>${BRD}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="50" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="50" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>`;
+const table = (rows, widths) => `<w:tbl><w:tblPr>${RTL ? '<w:bidiVisual/>' : ''}<w:tblW w:w="${widths.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:tblBorders>${BRD}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="50" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="50" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>`;
 const trow = (cells, head) => `<w:tr><w:trPr><w:cantSplit/>${head ? '<w:tblHeader/>' : ''}</w:trPr>${cells.join('')}</w:tr>`;
 const KW = [2300, 7906];
 const kv = (k, v, lab) => trow([tcell(para(run(k, {b:true, c:'1B2A55'})), KW[0], 'EEF2FC'), tcell(lines(v, {lab}), KW[1])]);
-function docxRPH(L, T, dt, M, first) {
+function docxRPH(L, T, dt, M, first) { RTL = !!SUBJ[L.k].ar;
   const s = std(L);
   return para(run(tl(L.k, 'RANCANGAN PENGAJARAN HARIAN'), {b:true, c:'1F4FD1', sz:28}), {pb:!first, after:0}) +
     para(run(`${M.sek || 'Nama sekolah'} · ${label(L.k)} · ${SUBJ[L.k].kur}`, {sz:18, c:'555555'}), {after:120}) +
@@ -1349,13 +1395,13 @@ function docxRPH(L, T, dt, M, first) {
     table([kv(temaLabel(L.k), temaText(L)), kv(unitLabel(L.k), unitText(L)), kv(tl(L.k, 'Fokus'), focusName(L)), kv(s[0], s[1]), kv(s[2], s[3]), kv(tl(L.k, 'Objektif'), T.obj), kv(tl(L.k, 'Kriteria kejayaan'), T.kk), kv(tl(L.k, 'Aktiviti'), T.akt, true), kv(tl(L.k, 'BBM'), T.bbm), kv(tl(L.k, 'EMK'), T.emk), kv(tl(L.k, 'PAK21 / KBAT / i-THINK'), T.pak), kv(tl(L.k, 'Nilai murni'), T.nilai), kv(tl(L.k, 'Pentaksiran'), T.pen), kv(tl(L.k, 'Refleksi'), T.ref)], KW) +
     para(run(tl(L.k, 'Disediakan oleh') + ': ' + (M.guru || '________________'), {sz:18}), {before:160, al:'right'});
 }
-function docxCover(k, M, n) {
-  const sig = r => trow([tcell(para(run(r, {b:true})), 3400, 'EEF2FC'), tcell(para('') + para(run('Tandatangan & tarikh: ______________________', {sz:18, c:'666666'})), 6806)]);
-  return para(run(tl(k, 'RANCANGAN PENGAJARAN HARIAN'), {b:true, c:'1F4FD1', sz:44}), {al:'center', before:1600, after:80}) + para(run('SESI 2027', {b:true, sz:32}), {al:'center', after:600}) +
-    table([kv(tl(k, 'Mata pelajaran'), label(k)), kv('Kurikulum', SUBJ[k].kur), kv(tl(k, 'Kelas'), M.kelas || '–'), kv(tl(k, 'Nama guru'), M.guru || '–'), kv(tl(k, 'Sekolah'), M.sek || '–'), kv('Kumpulan negeri', 'Kumpulan ' + M.g), kv('Bilangan RPH', String(n))], KW) +
-    para('', {after:400}) + table([sig('Guru mata pelajaran'), sig('Ketua panitia'), sig('Guru besar')], [3400, 6806]) ;
+function docxCover(k, M, n) { RTL = !!SUBJ[k].ar;
+  const sig = r => trow([tcell(para(run(r, {b:true})), 3400, 'EEF2FC'), tcell(para('') + para(run(tl(k, 'Tandatangan & tarikh:') + ' ______________________', {sz:18, c:'666666'})), 6806)]);
+  return para(run(tl(k, 'RANCANGAN PENGAJARAN HARIAN'), {b:true, c:'1F4FD1', sz:44}), {al:'center', before:1600, after:80}) + para(run(tl(k, 'SESI') + ' 2027', {b:true, sz:32}), {al:'center', after:600}) +
+    table([kv(tl(k, 'Mata pelajaran'), label(k)), kv(tl(k, 'Kurikulum'), SUBJ[k].kur), kv(tl(k, 'Kelas'), M.kelas || '–'), kv(tl(k, 'Nama guru'), M.guru || '–'), kv(tl(k, 'Sekolah'), M.sek || '–'), kv(tl(k, 'Kumpulan negeri'), tl(k, 'Kumpulan') + ' ' + M.g), kv(tl(k, 'Bilangan RPH'), String(n))], KW) +
+    para('', {after:400}) + table([sig(tl(k, 'Guru mata pelajaran')), sig(tl(k, 'Ketua panitia')), sig(tl(k, 'Guru besar'))], [3400, 6806]) ;
 }
-function docxRPT(k, g) {
+function docxRPT(k, g) { RTL = !!SUBJ[k].ar;
   const W = [900, 1700, 2500, 1900, 3206], h = [tl(k, 'Minggu'), tl(k, 'Tarikh'), unitLabel(k), temaLabel(k), tl(k, 'Standard pembelajaran')];
   const rows = [trow(h.map((t, i) => tcell(para(run(t, {b:true, c:'FFFFFF'})), W[i], '1F4FD1')), true)];
   rptRows(k, g).forEach(r => { if (r.cuti) rows.push(`<w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="10206" w:type="dxa"/><w:gridSpan w:val="5"/><w:shd w:val="clear" w:color="auto" w:fill="FFF3D6"/></w:tcPr>${para(run(r.cuti, {b:true}), {al:'center'})}</w:tc></w:tr>`);
