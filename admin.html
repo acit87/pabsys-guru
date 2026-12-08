@@ -158,8 +158,8 @@ const msgReset = (nama, email, pw) => `Salam sejahtera Cikgu ${nama || ''},\n\nP
 const msgIngat = (r, pakej, amaun) => `Salam sejahtera Cikgu ${r.nama || ''},\n\nTerima kasih kerana mendaftar dengan eRPH Guru. Kami dapati pembayaran untuk ${pakej}${amaun ? ' (' + amaun + ')' : ''} masih belum diterima.\n\nUntuk mengaktifkan akaun:\n1. Log masuk di https://pabsys.my\n2. Tekan "Bayar dengan DuitNow QR"\n3. Imbas QR dan buat pembayaran\n4. Muat naik gambar resit pembayaran\n\nAkaun akan diaktifkan sebaik sahaja bayaran disahkan. Abaikan mesej ini jika anda sudah membuat bayaran.\n\n— eRPH Guru`;
 const loadMohon = async () => {
   const { data, error } = await P.sb.from('permohonan').select('*').eq('status', 'baru').order('dicipta', { ascending: false });
-  MOHON = error ? null : data;
-  const w = await P.sb.from('wa_log').select('*').order('dicipta', { ascending: false }).limit(15); WALOG = w.error ? null : w.data;
+  MOHON = error ? null : data; window.E17 = error && error.message;
+  const w = await P.sb.from('wa_log').select('*').order('dicipta', { ascending: false }).limit(15); WALOG = w.error ? null : w.data; window.E18 = w.error && w.error.message;
   drawInbox();
 };
 const resetPw = async (uid, btn, box) => {
@@ -177,7 +177,7 @@ const drawInbox = () => {
   if (BAY === null) return;
   const on = r => P.access(r), out = [];
   // 1. Lupa kata laluan
-  if (MOHON === null) out.push(sec('Lupa kata laluan', 0, '<p class="empty">Jalankan bahagian 17 setup.sql untuk mengaktifkan fungsi ini.</p>'));
+  if (MOHON === null) out.push(sec('Lupa kata laluan', 0, `<p class="empty">Jalankan bahagian 17 setup.sql untuk mengaktifkan fungsi ini. <small>(${esc(window.E17 || '')})</small></p>`));
   else out.push(sec('Lupa kata laluan', MOHON.length, MOHON.length ? MOHON.map(m => { const r = rows.find(x => x.id === m.pengguna);
     const sama = r && waNo(r.telefon) && waNo(r.telefon) === waNo(m.telefon);
     return `<div class="it" data-m="${esc(m.id)}"><div class="who"><b>${esc(m.nama || '—')}</b><small>${esc(m.email)} · ${esc(new Date(m.dicipta).toLocaleString('ms-MY'))}</small>
@@ -194,7 +194,7 @@ const drawInbox = () => {
   const nm = id => { const r = rows.find(x => x.id === id); return r ? (r.nama || r.email) : ''; };
   const auto = `<div class="auto"><p>🤖 <b>WhatsApp automatik:</b> peringatan dihantar sendiri pada hari ke-1, ke-3 dan ke-7 selepas daftar, jam 8:47 pagi (maksimum 3 kali, akaun 30 hari terakhir).</p>
     <div class="act"><button type="button" data-auto="jalan">Hantar peringatan auto sekarang</button><input id="ujiNo" type="tel" placeholder="No. telefon ujian" style="min-height:40px;width:170px"><button type="button" class="o" data-auto="uji">Uji WhatsApp</button><span class="msg" id="autoMsg"></span></div>
-    ${WALOG === null ? '<p class="empty">Jalankan sql-18 dan deploy fungsi "peringatan" untuk mengaktifkan.</p>' : WALOG.length ? `<details><summary>Log WhatsApp terkini (${WALOG.length})</summary>${WALOG.map(l => `<small class="lg">${esc(new Date(l.dicipta).toLocaleString('ms-MY'))} · ${esc(l.jenis)} · ${esc(nm(l.pengguna) || l.telefon)} · <span class="tag ${l.status === 'dihantar' ? 'ok' : 'no'}">${esc(l.status)}</span>${l.ralat ? ' ' + esc(l.ralat) : ''}</small>`).join('')}</details>` : ''}</div>`;
+    ${WALOG === null ? `<p class="empty">Log belum boleh dibaca. <small>(${esc(window.E18 || '')})</small></p>` : WALOG.length ? `<details><summary>Log WhatsApp terkini (${WALOG.length})</summary>${WALOG.map(l => `<small class="lg">${esc(new Date(l.dicipta).toLocaleString('ms-MY'))} · ${esc(l.jenis)} · ${esc(nm(l.pengguna) || l.telefon)} · <span class="tag ${l.status === 'dihantar' ? 'ok' : 'no'}">${esc(l.status)}</span>${l.ralat ? ' ' + esc(l.ralat) : ''}</small>`).join('')}</details>` : ''}</div>`;
   out.push(sec('Belum bayar / belum muat naik resit', belum.length, auto + (belum.length ? belum.map(r => {
     const bil = BAY.find(b => b.pengguna === r.id && b.status === 'menunggu');
     const prod = bil ? (bil.pakej === 'premium' ? ['Premium sekolah'] : (bil.produk || [])) : (r.minta || []);
