@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>eJadual Waktu Sekolah</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: kemas & mesra guru — aplikasi skrin penuh, bukan laman web
    IDEA: papan jadual induk di bilik PK1 — kad subjek ditampal ke petak waktu
@@ -80,6 +80,7 @@ table.t{width:100%;border-collapse:collapse}
 .mini td.x{background:repeating-linear-gradient(135deg,var(--bg) 0 5px,color-mix(in srgb,var(--mut) 14%,var(--card)) 5px 7px)}
 .mini tr.on th{box-shadow:inset 4px 0 0 var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
 .mini tr.on td.w{background:color-mix(in srgb,var(--acc) 55%,var(--card))}
+.mini td.fq{background:#0d4a3a;color:#fff;font-weight:700;font-size:11px}
 .mini .mr{width:26px;background:repeating-linear-gradient(45deg,transparent 0 5px,color-mix(in srgb,var(--acc) 30%,transparent) 5px 10px);writing-mode:vertical-rl;font-size:10px;font-weight:700;letter-spacing:2px;color:var(--mut)}
 .mini thead .mr{writing-mode:horizontal-tb;letter-spacing:0}
 /* agihan */
@@ -148,6 +149,8 @@ table.g{border-collapse:collapse;width:100%;height:100%;table-layout:fixed}
 .g td.ok{background:color-mix(in srgb,var(--ok) 24%,var(--card))!important}
 .g td.no{background:color-mix(in srgb,var(--bad) 13%,var(--card))!important;cursor:not-allowed}
 .g td.dim{opacity:.35}
+.g td.fxc{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--pri2) 16%,var(--card)) 0 8px,color-mix(in srgb,var(--pri2) 24%,var(--card)) 8px 16px);color:var(--ink);font-weight:700;font-size:12px;cursor:not-allowed}
+.g td.fxc .v{font-size:10px;line-height:1.05}
 .gi{height:auto!important}.gw.fit{overflow:hidden}.gw.fit .g{height:100%}
 .gi th,.gi td{height:40px;min-height:40px}
 .gi th.kh{width:92px;text-align:left;padding:0 8px;font-size:12px;font-weight:600;position:sticky;left:0;background:var(--card);z-index:1}
@@ -202,7 +205,7 @@ table.g{border-collapse:collapse;width:100%;height:100%;table-layout:fixed}
 .pvbar b{font-size:17px;margin-right:6px}.pvbar .sp{flex:1}
 .pvbar .btn:not(.a){background:#ffffff14;border-color:#ffffff30;color:#fff}
 .pvn{display:inline-flex;align-items:center;gap:4px;font-size:14px}.pvn button{width:38px;height:38px;border-radius:9px;border:1px solid #ffffff30;background:#ffffff14;color:#fff;cursor:pointer;font-size:20px}
-#pvSel{min-height:38px;background:#ffffff14;color:#fff;border-color:#ffffff30;max-width:240px}#pvSel option{color:#10231d}
+#pvSel,#pvStyle{min-height:38px;background:#ffffff14;color:#fff;border-color:#ffffff30;max-width:240px}#pvSel option,#pvStyle option{color:#10231d}
 .pvnote{background:#f4b400;color:#1b1400;padding:8px 16px;font-size:13px}
 .pvstage{flex:1;min-height:0;display:grid;place-items:center;overflow:auto;padding:24px}
 #pvPages{position:relative}
@@ -221,12 +224,13 @@ table.g{border-collapse:collapse;width:100%;height:100%;table-layout:fixed}
 .ppg{flex:1;min-height:0;display:flex}
 .ppx{width:100%;height:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;font-size:11px}
 .ppx th,.ppx td{text-align:center;padding:2px;border-radius:6px;vertical-align:middle;overflow:hidden}
-.ppx thead th{height:34px;background:#e7efeb;font-weight:600;color:#10231d}
-.ppx thead th b{display:block;font-size:12px}.ppx thead th span{display:block;font-size:8.5px;font-weight:400;color:#4d5f58;white-space:nowrap}
+.ppx thead th{height:38px;background:#e7efeb;font-weight:600;color:#10231d}
+.ppx thead th b{display:block;font-size:15px}.ppx thead th span{display:block;font-size:8.5px;font-weight:400;color:#4d5f58;white-space:nowrap}
 .ppx thead th.c0{background:none}
 .ppx .c0{width:84px}.ppx tbody th.c0{background:#0d4a3a;color:#fff;font-size:12px;font-weight:600;text-align:left;padding-left:10px}
 .ppx .rh{width:26px;background:#fff1c2;color:#8a6a00;font-weight:700;font-size:10px;line-height:1.15}
 .ppx td.rh span{display:block;font-size:7.5px;font-weight:500;margin-top:6px}
+.ppx td.fx{background:#0d4a3a;color:#fff;font-weight:700;font-size:9px;line-height:1.1;overflow-wrap:break-word}
 .ppx td.e{background:#f4f7f5}.ppx td.off{background:#e4e8e6}
 .ppx td.on b{display:block;font-size:15px;font-weight:700;color:#10231d}.ppx td.on small{display:block;font-size:9.5px;color:#33463f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pp.dense .ppx{border-spacing:2px}.pp.dense .ppx td.on b{font-size:11px}.pp.dense .ppx td.on small{font-size:8px}.pp.dense .ppx tbody th.c0{font-size:10px;padding-left:6px}.pp.dense .ppx td,.pp.dense .ppx th{border-radius:4px;padding:1px}.pp.dense .ppx td.on{border-top-width:3px!important}
@@ -239,6 +243,33 @@ table.g{border-collapse:collapse;width:100%;height:100%;table-layout:fixed}
 .ppsig span{color:#4d5f58}.ppsig i{display:block;border-bottom:1.2px solid #10231d;height:42px;margin-bottom:5px}
 .ppsig b{display:block;font-size:11.5px;color:#10231d}.ppsig small{display:block;color:#4d5f58;font-size:10px}.ppsig em{display:block;font-style:normal;color:#4d5f58;margin-top:6px;font-size:10px}
 .ppfoot{display:flex;justify-content:space-between;font-size:9px;color:#8a9c95;margin-top:8px;border-top:1px solid #e4ebe7;padding-top:5px}
+.ck{font-family:Fredoka,Lexend,Arial,sans-serif}
+.ckbg{position:absolute;inset:0;width:100%;height:100%}
+.ck .ckin{position:absolute;inset:0;padding:16px 26px 14px;display:flex;flex-direction:column}
+.ckh{display:flex;align-items:center;gap:14px;height:170px;flex:none}
+.ckt{font-size:62px;font-weight:700;line-height:.95;letter-spacing:1px;flex:none}
+.ckt div{white-space:nowrap}.ckt span{display:inline-block;text-shadow:3px 0 #3b2a4a,-3px 0 #3b2a4a,0 3px #3b2a4a,0 -3px #3b2a4a,2px 2px #3b2a4a,-2px -2px #3b2a4a,2px -2px #3b2a4a,-2px 2px #3b2a4a,0 7px 0 rgba(59,42,74,.25)}
+.ckkid{width:160px;height:178px;flex:none;display:flex;align-items:flex-end;justify-content:center}.ckkid svg{width:160px;height:178px}
+.ck2{display:flex;align-items:flex-end}.ck2 svg{width:118px!important;height:140px!important;margin:0 -16px}
+.ckcard{flex:1;align-self:center;background:#fff;border:4px dashed;border-radius:22px;padding:12px 18px;position:relative;box-shadow:0 6px 0 rgba(0,0,0,.06)}
+.ckcard img{position:absolute;right:14px;top:50%;transform:translateY(-50%);max-height:92px;max-width:92px;width:auto;height:auto}
+.ckl{display:flex;align-items:baseline;gap:10px;border-bottom:2px dotted #d9d2dc;padding:5px 110px 5px 0}.ckl:last-child{border-bottom:0}
+.ckl span{width:86px;flex:none;font-size:13px;font-weight:500;opacity:.75}.ckl b{font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ckg{flex:1;min-height:0;display:flex;margin-top:8px}
+.ckx{width:100%;height:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed;background:#fff;border-radius:18px;padding:4px;box-shadow:0 0 0 3px rgba(0,0,0,.06)}
+.ckx th,.ckx td{text-align:center;vertical-align:middle;border-radius:10px;padding:2px;overflow:hidden}
+.ckx thead th{background:var(--h);color:#2b1f33;font-size:11.5px;font-weight:600;line-height:1.05;height:54px}
+.ckx th.ck0{width:78px;font-size:11px;line-height:1.3}.ckx th.ck0 b{display:block;font-weight:700}.ckx th.ck0 i{display:block;height:2px;background:#2b1f33;opacity:.4;margin:2px 10px;transform:rotate(-14deg)}
+.ckx .ckd{color:#2b1f33;font-size:16px;font-weight:700}
+.ckx .ckr{width:26px;background:#fff3c4;color:#a07800;font-weight:700;font-size:11px;line-height:1.1}
+.ckx td.e{background:#fff;border:2px dashed #ece6ee}.ckx td.off{background:#f2eff3}
+.ckx td.on{border:2.5px solid}.ckx td.on b{display:block;font-size:18px;font-weight:700;color:#2b1f33}.ckx td.on small{display:block;font-size:10px;color:#4a3c50;font-weight:500}
+.ckx td.ckfx{background:#3b2a4a;color:#fff;font-size:9.5px;font-weight:600;line-height:1.05;overflow-wrap:break-word;letter-spacing:-.1px}
+.ckf{display:flex;gap:18px;margin-top:8px;align-items:flex-end;flex:none}
+.ckleg{flex:1;display:flex;flex-wrap:wrap;gap:4px;max-height:84px;overflow:hidden;align-content:flex-start}
+.ckleg div{font-size:10px;padding:2px 8px;border-radius:99px;border:2px solid;background:#fff;white-space:nowrap}.ckleg b{font-weight:700}.ckleg em{font-style:normal;opacity:.75}
+.cksig{display:flex;gap:16px;flex:none}.cksig>div{width:168px;font-size:10px;background:#ffffffcc;border-radius:12px;padding:6px 10px}
+.cksig span{opacity:.7}.cksig i{display:block;height:26px;border-bottom:1.5px solid #3b2a4a;margin-bottom:3px}.cksig b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cksig small{opacity:.7}
 @media print{
   @page{size:A4 landscape;margin:0}
   html,body{height:auto!important;overflow:visible!important;background:#fff!important}
@@ -257,7 +288,7 @@ table.g{border-collapse:collapse;width:100%;height:100%;table-layout:fixed}
 <div id="pal" role="dialog" aria-label="Pilih warna"></div>
 <div id="ctx" role="menu"></div>
 <div id="dlg"></div>
-<div id="pv" role="dialog" aria-label="Pratonton cetak"><div class="pvbar"><b id="pvT"></b><span class="pvn"><button data-a="pvPrev" aria-label="Halaman sebelum">‹</button><span id="pvI"></span><button data-a="pvNext" aria-label="Halaman seterusnya">›</button></span><select id="pvSel" aria-label="Pilih halaman"></select><span class="sp"></span>
+<div id="pv" role="dialog" aria-label="Pratonton cetak"><div class="pvbar"><b id="pvT"></b><span class="pvn"><button data-a="pvPrev" aria-label="Halaman sebelum">‹</button><span id="pvI"></span><button data-a="pvNext" aria-label="Halaman seterusnya">›</button></span><select id="pvSel" aria-label="Pilih halaman"></select><select id="pvStyle" aria-label="Gaya jadual kelas" hidden><option value="comel">🎨 Gaya comel</option><option value="rasmi">Gaya rasmi</option></select><span class="sp"></span>
 <button class="btn a" data-a="pvPrint">🖨 Cetak</button><button class="btn" data-a="pvPdf">⬇ PDF</button><button class="btn" data-a="pvJpg">⬇ <span id="pvJpgL">JPEG</span></button><button class="btn" data-a="pvClose" aria-label="Tutup">✕</button></div>
 <div class="pvnote" id="pvNote" hidden>Dalam pratonton Claude, pelayar menyekat cetak terus. Tekan <b>⬇ PDF</b> dan cetak fail itu — atau buka sistem melalui fail HTML / GitHub Pages untuk terus ke printer.</div>
 <div class="pvstage" id="pvStage"><div id="pvPages"></div></div></div>
@@ -273,7 +304,7 @@ const nextColor=list=>PAL.find(c=>!list.some(x=>x.color===c))||PAL[list.length%P
 const inkOn=hx=>{const n=parseInt(String(hx).slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>165?'#10231d':'#fff'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RULES0={spread:true,teras:true,fizikal:true,balance:true,maxRun:6};
-const blank=()=>({ver:3,colorBy:'guru',mode:'wz',step:0,reached:0,rules:{...RULES0},school:{name:'',kod:'',logo:'',tahun:String(new Date().getFullYear()+1),pk1:'',gb:''},cfg:{start:'07:30',daySlots:[12,12,12,12,10],rehatAfter:6,rehatMin:30,days:['Isnin','Selasa','Rabu','Khamis','Jumaat']},teachers:[],classes:[],subjects:[],lessons:[],place:[]});
+const blank=()=>({ver:3,colorBy:'guru',mode:'wz',step:0,reached:0,rules:{...RULES0},school:{name:'',kod:'',logo:'',tahun:String(new Date().getFullYear()+1),pk1:'',gb:''},cfg:{start:'07:30',daySlots:[12,12,12,12,10],rehatAfter:6,rehatMin:30,days:['Isnin','Selasa','Rabu','Khamis','Jumaat'],fixed:[{id:'fx1',name:'Perhimpunan',d:0,s:0,len:1}]},teachers:[],classes:[],subjects:[],lessons:[],place:[]});
 const guessKat=n=>/jasmani|\bpj\b|pjk|kesihatan|sukan/i.test(n)?'fizikal':/melayu|inggeris|english|matematik|sains|science|\bbm\b|\bbi\b|\bmt\b|cina|tamil|arab/i.test(n)?'teras':'biasa';
 let S;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
 if(!S||!S.cfg)S=blank();
@@ -281,7 +312,8 @@ function migrate(){
   if(!S.cfg.daySlots){const a=+S.cfg.slots||12,f=+S.cfg.slotsFri||10;S.cfg.daySlots=[a,a,a,a,f];delete S.cfg.slots;delete S.cfg.slotsFri}
   if((S.ver||0)<2){S.teachers.forEach(t=>{t.color??=nextColor(S.teachers.filter(x=>x.color));t.subjects??=[...new Set(S.lessons.filter(l=>l.teacherId===t.id).map(l=>l.subjectId))]});if(S.reached>=5)S.reached=6}
   if((S.ver||0)<3){S.teachers.forEach(t=>{t.done??=S.lessons.some(l=>l.teacherId===t.id)});S.subjects.forEach(m=>{m.kat??=guessKat(m.name+' '+m.code)})}
-  S.ver=3;S.colorBy??='guru';S.rules={...RULES0,...(S.rules||{})};S.school.kod??='';S.mode??='wz';S.step??=0;S.reached??=S.step;S.place.forEach(p=>p.lock??=false)}
+  if(!S.cfg.fixed){S.cfg.fixed=[{id:'fx'+uid(),name:'Perhimpunan',d:0,s:0,len:1}];S.place=S.place.filter(p=>!(p.d===0&&p.s===0))}
+  S.ver=3;S.colorBy??='guru';S.rules={...RULES0,...(S.rules||{})};S.school.kod??='';S.mode??='wz';S.step??=0;S.reached??=S.step;S.place.forEach(p=>p.lock??=false);S.teachers.forEach(t=>{if(t.jantina===undefined)t.jantina=guessJ(t.name)})}
 migrate();
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Storan pelayar penuh — cuba logo yang lebih kecil',1)}};
 let AGT='',ADDSUB=false,PALT=null,DSEL=0,VIEW='induk',VID='',INDAY=-1,DRAG=null,HIST=[],DL=null;
@@ -295,7 +327,11 @@ const tName=id=>T(id)?.name||'(belum ada guru)',tCode=id=>T(id)?.code||'—',kNa
 const daySlots=d=>+S.cfg.daySlots[d]||0,maxSlots=()=>Math.max(...S.cfg.daySlots.map(Number));
 function mins(i){const [h,m]=S.cfg.start.split(':').map(Number);return h*60+m+i*30+(i>=+S.cfg.rehatAfter?+S.cfg.rehatMin:0)}
 const hm=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
-const slotLabel=i=>hm(mins(i))+'–'+hm(mins(i)+30);
+const slotLabel=i=>hm(mins(i))+' - '+hm(mins(i)+30);
+const FX=()=>S.cfg.fixed||[];
+const fxAt=(d,s)=>FX().find(f=>+f.d===d&&s>=+f.s&&s<+f.s+ +f.len);
+const fxStart=(d,s)=>FX().find(f=>+f.d===d&&+f.s===s);
+const fxMasa=()=>FX().reduce((a,f)=>a+ +f.len,0);
 const rehatLabel=()=>{const st=mins(+S.cfg.rehatAfter-1)+30;return hm(st)+'–'+hm(st+ +S.cfg.rehatMin)};
 const sesiTxt=l=>{const u=units(l),g={};u.forEach(x=>g[x]=(g[x]||0)+1);return Object.keys(g).sort((a,b)=>b-a).map(x=>g[x]+' sesi × '+jam(+x)).join(' + ')};
 const jam=n=>{const m=n*30;return ((m>=60?Math.floor(m/60)+' jam ':'')+(m%60?m%60+' min':'')).trim()};
@@ -307,6 +343,7 @@ let CO={},TO={};
 function buildOcc(){CO={};TO={};for(const p of S.place){const l=L(p.lessonId);if(!l)continue;for(let k=0;k<p.len;k++){const key=p.d+'_'+(p.s+k);(CO[l.classId]??={})[key]=p.id;if(l.teacherId)(TO[l.teacherId]??={})[key]=p.id}}}
 function why(l,d,s,len,ign){
   const D=S.cfg.days[d];
+  for(let k=0;k<len;k++){const f=fxAt(d,s+k);if(f)return `${D} waktu ${s+k+1} ialah ${f.name} (semua kelas & guru)`}
   if(s+len>daySlots(d))return `${D} hanya ada ${daySlots(d)} waktu`;
   const r=+S.cfg.rehatAfter;if(len>1&&s<r&&s+len>r)return `Sesi ${len} masa tidak boleh merentas waktu rehat`;
   for(let k=0;k<len;k++){const key=d+'_'+(s+k);
@@ -318,7 +355,7 @@ const colOf=(l,view)=>(view!=='guru'&&S.colorBy!=='subjek'&&T(l.teacherId)?.colo
 const loadOf=tid=>S.lessons.filter(l=>l.teacherId===tid).reduce((a,l)=>a+(+l.perWeek||0),0);
 const placedOf=lid=>S.place.filter(p=>p.lessonId===lid).reduce((a,p)=>a+p.len,0);
 const snap=()=>{HIST.push(JSON.stringify(S.place));if(HIST.length>80)HIST.shift()};
-const trimPlace=()=>{const n=S.place.length;S.place=S.place.filter(p=>p.s+p.len<=daySlots(p.d));if(S.place.length<n)toast((n-S.place.length)+' slot yang melebihi waktu hari itu dikeluarkan dari jadual',1)};
+const trimPlace=()=>{const n=S.place.length;S.place=S.place.filter(p=>{if(p.s+p.len>daySlots(p.d))return false;for(let k=0;k<p.len;k++)if(fxAt(p.d,p.s+k))return false;return true});if(S.place.length<n)toast((n-S.place.length)+' petak yang bertembung dengan aktiviti tetap atau melebihi waktu hari itu dikeluarkan dari jadual',1)};
 
 /* ---------- render utama ---------- */
 const STEPS=[['Maklumat Sekolah','Nama, logo & pentadbir'],['Struktur Waktu','Masa mula, bil. waktu, rehat'],['Guru','Nama, singkatan & warna'],['Kelas','Senarai kelas & guru kelas'],['Mata Pelajaran','Nama, singkatan, warna & kategori'],['Agihan Tugas','Satu guru demi satu guru']];
@@ -360,23 +397,33 @@ return `<h2>Struktur waktu</h2><p class="lead">1 masa = 30 minit. Bilangan waktu
 <button class="btn" data-a="sameAll">Guna ${n} waktu untuk semua hari</button></div></div>
 <div class="card"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><b>Rupa jadual waktu</b><span class="pill" style="background:var(--bg)">${hm(mins(0))} mula · ${tot} waktu seminggu</span></div>
 <div class="mini"><table><thead><tr><th></th>${Array.from({length:mx},(_,s)=>(s===r?`<th class="mr" title="Rehat ${rehatLabel()}">R</th>`:'')+`<th>${s+1}<small>${hm(mins(s))}</small></th>`).join('')}</tr></thead>
-<tbody>${c.days.map((x,di)=>`<tr class="${di===d?'on':''}" data-a="dpick" data-i="${di}"><th>${x}<small>${daySlots(di)} waktu · tamat ${hm(mins(daySlots(di)-1)+30)}</small></th>${Array.from({length:mx},(_,s)=>(s===r?(di===0?`<td class="mr" rowspan="${c.days.length}">REHAT</td>`:''):'')+`<td class="${s<daySlots(di)?'w':'x'}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>
-<p class="lead" style="margin:10px 0 0;font-size:13px">Klik mana-mana hari pada jadual untuk ubah bilangan waktunya.</p></div>`}
+<tbody>${c.days.map((x,di)=>`<tr class="${di===d?'on':''}" data-a="dpick" data-i="${di}"><th>${x}<small>${daySlots(di)} waktu · tamat ${hm(mins(daySlots(di)-1)+30)}</small></th>${Array.from({length:mx},(_,s)=>(s===r?(di===0?`<td class="mr" rowspan="${c.days.length}">REHAT</td>`:''):'')+(fxAt(di,s)?`<td class="fq" title="${esc(fxAt(di,s).name)}">${fxStart(di,s)?esc(fxAt(di,s).name.slice(0,1)):''}</td>`:`<td class="${s<daySlots(di)?'w':'x'}"></td>`)).join('')}</tr>`).join('')}</tbody></table></div>
+<p class="lead" style="margin:10px 0 0;font-size:13px">Klik mana-mana hari pada jadual untuk ubah bilangan waktunya. <b>P</b> = aktiviti tetap.</p></div>
+<div class="card"><b>Aktiviti tetap (semua kelas & guru)</b><p class="lead" style="margin:2px 0 10px;font-size:13px">cth. Perhimpunan pada Isnin waktu pertama. Petak ini dikhaskan dan tidak boleh diisi mata pelajaran.</p>
+${FX().length?`<table class="t stack"><thead><tr><th>Nama aktiviti</th><th>Hari</th><th>Waktu ke-</th><th>Tempoh</th><th></th></tr></thead><tbody>${FX().map(f=>`<tr>
+<td><input data-fx="${f.id}.name" value="${esc(f.name)}" style="width:100%"></td>
+<td><select data-fx="${f.id}.d">${c.days.map((x,i)=>`<option value="${i}" ${i===+f.d?'selected':''}>${x}</option>`).join('')}</select></td>
+<td><input type="number" min="1" max="20" data-fx="${f.id}.s" value="${+f.s+1}" style="width:80px"></td>
+<td><select data-fx="${f.id}.len">${[1,2,3].map(n=>`<option value="${n}" ${n===+f.len?'selected':''}>${n} masa (${jam(n)})</option>`).join('')}</select></td>
+<td class="num"><button class="btn d" data-a="fxDel" data-id="${f.id}">Buang</button></td></tr>`).join('')}</tbody></table>`:'<p class="lead" style="margin:0">Tiada aktiviti tetap.</p>'}
+<p style="margin:10px 0 0"><button class="btn" data-a="fxAdd">+ Tambah aktiviti tetap</button></p></div>`}
 
 function w2(){const nc=nextColor(S.teachers);return `<h2>Guru</h2><p class="lead">Masukkan semua guru. Setiap guru diberi <b>warna sendiri</b> supaya mudah dikenal pasti dalam jadual kelas nanti.</p>
 <div class="card"><div class="row" data-form="guru">
 <label class="f" style="flex:2">Nama guru<input name="name" required placeholder="cth. Pn. Aminah binti Ali"></label>
 <label class="f">Singkatan<input name="code" maxlength="6" placeholder="AMN" style="width:100px"></label>
 <label class="f">Warna<input type="hidden" name="color" value="${nc}">${sw('new',nc)}</label>
+<label class="f">Jantina<select name="jantina"><option value="">Auto (ikut gelaran)</option><option value="P">Perempuan</option><option value="L">Lelaki</option></select></label>
 <label class="f">Had masa/minggu<input name="max" type="number" value="30" style="width:110px"></label>
 <button type="button" class="btn p" data-a="add">+ Tambah</button></div></div>
-<div class="card">${S.teachers.length?`<table class="t stack"><thead><tr><th>Warna</th><th>Nama</th><th>Singkatan</th><th class="num">Had masa</th><th></th></tr></thead><tbody>
+<div class="card">${S.teachers.length?`<table class="t stack"><thead><tr><th>Warna</th><th>Nama</th><th>Singkatan</th><th>Jantina</th><th class="num">Had masa</th><th></th></tr></thead><tbody>
 ${S.teachers.map(t=>`<tr><td>${sw('teachers.'+t.id,t.color)}</td><td><input data-e="teachers.${t.id}.name" value="${esc(t.name)}" style="width:100%"></td>
 <td><input data-e="teachers.${t.id}.code" value="${esc(t.code)}" style="width:90px"></td>
+<td><select data-e="teachers.${t.id}.jantina"><option value="" ${!t.jantina?'selected':''}>—</option><option value="P" ${t.jantina==='P'?'selected':''}>Perempuan</option><option value="L" ${t.jantina==='L'?'selected':''}>Lelaki</option></select></td>
 <td class="num"><input type="number" data-e="teachers.${t.id}.max" value="${t.max}" style="width:80px"></td>
 <td class="num"><button class="btn d" data-a="del" data-c="teachers" data-id="${t.id}">Padam</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Belum ada guru. Tambah di atas.</div>'}</div>`}
 
-function w3(){const cap=S.cfg.daySlots.reduce((a,x)=>a+ +x,0);return `<h2>Kelas</h2><p class="lead">cth. 1 Bestari, 2 Cemerlang, 4 Sains 1. Guru kelas dicetak pada jadual kelas.</p>
+function w3(){const cap=S.cfg.daySlots.reduce((a,x)=>a+ +x,0)-fxMasa();return `<h2>Kelas</h2><p class="lead">cth. 1 Bestari, 2 Cemerlang, 4 Sains 1. Guru kelas dicetak pada jadual kelas.</p>
 <div class="card"><div class="row" data-form="kelas">
 <label class="f" style="flex:1">Nama kelas<input name="name" required placeholder="cth. 1 Bestari"></label>
 <label class="f" style="flex:1">Guru kelas<select name="gk"><option value="">—</option>${S.teachers.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label>
@@ -484,6 +531,7 @@ function gridHTML(view,id,inter){
   days.forEach((dn,d)=>{h+=`<tr><th class="dh">${dn}</th>`;let s=0;const n=daySlots(d);
     while(s<mx){if(s===r&&d===0)h+=`<td class="rh" rowspan="${days.length}">REHAT ${rehatLabel()}</td>`;
       if(s>=n){h+='<td class="off"></td>';s++;continue}
+      const fx=fxStart(d,s);if(fx){h+=`<td colspan="${fx.len}" class="fxc" title="${esc(fx.name)} — semua kelas & guru"><div>${esc(fx.name)}</div></td>`;s+=+fx.len;continue}
       const pid=occ[d+'_'+s];
       if(pid){const p=P(pid);h+=cellTD(p,view,inter,'');s+=p.len}else{h+=`<td class="e" data-d="${d}" data-s="${s}"></td>`;s++}}
     h+='</tr>'});
@@ -497,6 +545,7 @@ function indukHTML(inter,dayList,focus){
     S.classes.forEach((k,ki)=>{h+=`<tr><th class="kh">${esc(k.name)}</th>`;const occ=CO[k.id]||{};let s=0;
       while(s<mx){if(s===r&&ki===0)h+=`<td class="rh" rowspan="${nk}">${nk>2?'REHAT':''}</td>`;
         if(s>=n){h+='<td class="off"></td>';s++;continue}
+        const fx=fxStart(d,s);if(fx){if(ki===0)h+=`<td colspan="${fx.len}" rowspan="${nk}" class="fxc" title="${esc(fx.name)} — semua kelas & guru"><div class="v">${esc(fx.name).split('').join('<br>')}</div></td>`;s+=+fx.len;continue}
         const pid=occ[d+'_'+s];
         if(pid){const p=P(pid);h+=cellTD(p,'induk',inter,focus);s+=p.len}else{h+=`<td class="e" data-k="${k.id}" data-d="${d}" data-s="${s}"></td>`;s++}}
       h+='</tr>'})});
@@ -533,6 +582,7 @@ function solve(mode,R){
       for(let d=0;d<nd;d++){const n=daySlots(d);
         for(let s=0;s+u.len<=n;s++){
           if(u.len>1&&s<r&&s+u.len>r)continue;
+          {let bad=false;for(let k=0;k<u.len;k++)if(fxAt(d,s+k)){bad=true;break}if(bad)continue}
           let ok=true;for(let k=0;k<u.len;k++){const key=d+'_'+(s+k);if(CC[key]||(TM&&TM[key])){ok=false;break}}if(!ok)continue;
           if(TM&&R.maxRun>0){let a=s,run=u.len;while(a>0&&a!==r&&TM[d+'_'+(a-1)]){run++;a--}let z=s+u.len;while(z<n&&z!==r&&TM[d+'_'+z]){run++;z++}if(run>R.maxRun)continue}
           let sc=Math.random()*3;
@@ -577,13 +627,14 @@ const tint=(hx,a)=>{const n=parseInt(String(hx).slice(1),16),f=x=>Math.round(x*a
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 let PV=null;
 function ppTable(rows,view){
-  buildOcc();const mx=maxSlots(),r=+S.cfg.rehatAfter,cv=view==='guru'?'guru':'kelas';
+  const shared=rows.length>1&&rows.every(x=>x.d===rows[0].d);buildOcc();const mx=maxSlots(),r=+S.cfg.rehatAfter,cv=view==='guru'?'guru':'kelas';
   let h='<table class="ppx"><thead><tr><th class="c0"></th>';
   for(let s=0;s<mx;s++){if(s===r)h+='<th class="rh">R</th>';h+=`<th class="hd"><b>${s+1}</b><span>${slotLabel(s)}</span></th>`}
   h+='</tr></thead><tbody>';
   rows.forEach((row,ri)=>{h+=`<tr><th class="c0">${esc(row.label)}</th>`;const n=daySlots(row.d);let s=0;
     while(s<mx){if(s===r&&ri===0)h+=`<td class="rh" rowspan="${rows.length}">${'REHAT'.split('').join('<br>')}<span>${rehatLabel().replace('–','<br>–<br>')}</span></td>`;
       if(s>=n){h+='<td class="off"></td>';s++;continue}
+      const fx=fxStart(row.d,s);if(fx){if(!shared)h+=`<td colspan="${fx.len}" class="fx">${esc(fx.name)}</td>`;else if(ri===0)h+=`<td colspan="${fx.len}" rowspan="${rows.length}" class="fx">${esc(fx.name.toUpperCase()).split('').join('<br>')}</td>`;s+=+fx.len;continue}
       const pid=row.occ[row.d+'_'+s];
       if(pid){const p=P(pid),l=L(p.lessonId),m=M(l.subjectId),c=colOf(l,cv),sub=view==='guru'?kName(l.classId):tCode(l.teacherId);
         h+=`<td colspan="${p.len}" class="on" style="background:${tint(c,.2)};border-top:4px solid ${c}"><b>${esc(m.code)}</b><small>${esc(sub)}${p.len>1?' · '+jam(p.len):''}</small></td>`;s+=p.len}
@@ -593,7 +644,7 @@ function ppTable(rows,view){
 function ppPage(title,meta,table,legend,nrows){
   const s=S.school,today=new Date().toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'});
   return `<div class="pp${nrows>7?' dense':''}"><div class="ppin">
-<header class="pph"><div class="ppt"><div class="pps">${esc(s.name||'Nama Sekolah')} · Jadual Waktu ${esc(s.tahun)}</div><h1>${title}</h1><div class="ppm">${meta}</div></div>
+<header class="pph"><div class="ppt"><div class="pps">${esc(s.name||'Nama Sekolah')} · Jadual Waktu ${esc(s.tahun)}</div><h1>${title}</h1>${meta?`<div class="ppm">${meta}</div>`:''}</div>
 <div class="ppl">${s.logo?`<img src="${s.logo}" alt="">`:`<div class="pplx">${esc((s.name||'S').replace(/^(SK|SMK|SJKC|SJKT)\s*/i,'').slice(0,2).toUpperCase())}</div>`}${s.kod?`<small>${esc(s.kod)}</small>`:''}</div></header>
 <div class="ppbar"><i></i></div>
 <div class="ppg">${table}</div>
@@ -602,24 +653,80 @@ function ppPage(title,meta,table,legend,nrows){
 <div><span>Disahkan oleh:</span><i></i><b>${esc(s.gb||'................................')}</b><small>Guru Besar</small><em>Tarikh:</em></div></div></div>
 <div class="ppfoot"><span>1 masa = 30 minit · Rehat ${rehatLabel()}</span><span>eJadual Waktu · dijana ${today}</span></div></div></div>`}
 const legItem=(c,html)=>`<div><i style="background:${c}"></i><span>${html}</span></div>`;
+/* ---------- gaya comel jadual kelas ---------- */
+const guessJ=n=>/^\s*(pn|puan|cik|ustazah|dr\.?\s*\(p\)|mrs|ms|miss)\b|\bbinti\b|\bbt\.?\s/i.test(n)?'P':/^\s*(en|encik|ustaz|tuan|tn|mr)\b|\bbin\b|\ba\/l\b/i.test(n)?'L':'';
+const KIDFACE=`<ellipse cx="84" cy="116" rx="7.5" ry="9.5" fill="#2a1d1a"/><ellipse cx="116" cy="116" rx="7.5" ry="9.5" fill="#2a1d1a"/><circle cx="87" cy="112" r="3" fill="#fff"/><circle cx="119" cy="112" r="3" fill="#fff"/><circle cx="82" cy="120" r="1.4" fill="#fff"/><circle cx="114" cy="120" r="1.4" fill="#fff"/><ellipse cx="71" cy="131" rx="7" ry="4.2" fill="#ff8fab" opacity=".75"/><ellipse cx="129" cy="131" rx="7" ry="4.2" fill="#ff8fab" opacity=".75"/><path d="M91 135 Q100 147 109 135 Q100 140 91 135Z" fill="#e0475f"/>`;
+const KIDARM=`<path d="M146 182 C164 172 172 152 170 134" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round"/><path d="M146 182 C164 172 172 152 170 134" fill="none" stroke="#d7deec" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 0"/><circle cx="170" cy="126" r="11" fill="#ffd9be"/><path d="M182 104 q8 6 6 16 M188 96 q12 9 8 24" fill="none" stroke="#ffb300" stroke-width="3" stroke-linecap="round"/>`;
+const kidGirl=(acc)=>`<svg viewBox="0 0 200 232" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="226" rx="64" ry="6" fill="#000" opacity=".1"/>
+<path d="M44 230 C46 182 70 162 100 160 C130 162 154 182 156 230Z" fill="#fff" stroke="#d7deec" stroke-width="3"/>
+<path d="M36 118 C30 54 68 26 100 26 C132 26 170 54 164 118 C168 164 150 188 100 190 C50 188 32 164 36 118Z" fill="#fff" stroke="#d7deec" stroke-width="3"/>
+<path d="M60 180 Q100 196 140 180 L136 196 Q100 208 64 196Z" fill="${acc}" opacity=".9"/>
+<ellipse cx="100" cy="116" rx="41" ry="43" fill="#ffd9be"/>
+<path d="M57 106 C60 62 140 62 143 106 C130 84 70 84 57 106Z" fill="#fff"/>
+<path d="M62 98 C74 78 126 78 138 98" fill="none" stroke="#e8edf7" stroke-width="3"/>
+${KIDFACE}<circle cx="100" cy="214" r="6" fill="${acc}"/>${KIDARM}</svg>`;
+const kidBoy=(acc)=>`<svg viewBox="0 0 200 232" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="226" rx="64" ry="6" fill="#000" opacity=".1"/>
+<path d="M44 230 C46 186 70 166 100 164 C130 166 154 186 156 230Z" fill="#fff" stroke="#d7deec" stroke-width="3"/>
+<rect x="90" y="148" width="20" height="20" rx="6" fill="#f3c7a6"/>
+<path d="M82 164 L100 182 L118 164 L112 160 L100 172 L88 160Z" fill="#fff" stroke="#d7deec" stroke-width="2"/>
+<path d="M95 178 L105 178 L108 210 L100 218 L92 210Z" fill="${acc}"/>
+<rect x="118" y="194" width="20" height="16" rx="3" fill="none" stroke="#d7deec" stroke-width="2"/><circle cx="128" cy="202" r="4" fill="#ffb300"/>
+<circle cx="57" cy="118" r="9" fill="#f3c7a6"/><circle cx="143" cy="118" r="9" fill="#f3c7a6"/>
+<ellipse cx="100" cy="114" rx="44" ry="45" fill="#ffd9be"/>
+<path d="M55 112 C48 60 80 40 104 42 C134 42 156 64 146 112 C140 94 132 84 122 80 C118 92 104 94 96 84 C90 94 74 96 64 86 C58 94 56 102 55 112Z" fill="#2a1d1a"/>
+<path d="M78 56 Q96 46 116 52" fill="none" stroke="#4a3a35" stroke-width="3" stroke-linecap="round"/>
+${KIDFACE}${KIDARM}</svg>`;
+const CK={P:{bg:'#fff0f6',dot:'#ffd0e4',acc:'#ff5fa2',head:'#ff8fc0',soft:'#ffe0ee',ink:'#5a2440'},L:{bg:'#eaf5ff',dot:'#cfe6ff',acc:'#1e88e5',head:'#6cb6f5',soft:'#dcefff',ink:'#163a5c'},X:{bg:'#effaee',dot:'#d3f0cf',acc:'#43a047',head:'#7fcf83',soft:'#e0f5de',ink:'#1e4a22'}};
+const DAYC=['#ff8a80','#ffd54f','#81c784','#64b5f6','#ba68c8','#4db6ac','#f06292'];
+const dotT=m=>Math.floor(m/60)+'.'+String(m%60).padStart(2,'0');
+function pgCute(id){
+  buildOcc();const k=K(id);if(!k)return'';const gk=T(k.gk),g=gk?(gk.jantina||guessJ(gk.name)||'X'):'X',th=CK[g],occ=CO[id]||{},s0=S.school;
+  const mx=maxSlots(),r=+S.cfg.rehatAfter,days=S.cfg.days;
+  const title=['JADUAL','WAKTU'].map((w,wi)=>`<div>${w.split('').map((ch,i)=>`<span style="color:${['#ffca28','#ff7043','#66bb6a','#42a5f5','#ab47bc','#ec407a'][(i+wi*3)%6]};transform:rotate(${(i%2?4:-4)}deg)">${ch}</span>`).join('')}</div>`).join('');
+  const kid=g==='P'?kidGirl(th.acc):g==='L'?kidBoy(th.acc):`<div class="ck2">${kidGirl('#ff5fa2')}${kidBoy('#1e88e5')}</div>`;
+  let t=`<table class="ckx" style="--h:${th.head}"><thead><tr><th class="ck0"><b>MASA</b><i></i><b>HARI</b></th>`;
+  for(let s=0;s<mx;s++){if(s===r)t+='<th class="ckr"></th>';t+=`<th>${dotT(mins(s))}<br>-<br>${dotT(mins(s)+30)}</th>`}
+  t+='</tr></thead><tbody>';
+  days.forEach((dn,d)=>{t+=`<tr><th class="ckd" style="background:${DAYC[d%DAYC.length]}">${dn}</th>`;let s=0;const n=daySlots(d);
+    while(s<mx){if(s===r&&d===0)t+=`<td class="ckr" rowspan="${days.length}">${'REHAT'.split('').join('<br>')}</td>`;
+      if(s>=n){t+='<td class="off"></td>';s++;continue}
+      const fx=fxStart(d,s);if(fx){t+=`<td colspan="${fx.len}" class="ckfx">${esc(fx.name)}</td>`;s+=+fx.len;continue}
+      const pid=occ[d+'_'+s];
+      if(pid){const p=P(pid),l=L(p.lessonId),m=M(l.subjectId),c=colOf(l,'kelas');t+=`<td colspan="${p.len}" class="on" style="background:${tint(c,.28)};border-color:${c}"><b>${esc(m.code)}</b><small>${esc(tCode(l.teacherId))}</small></td>`;s+=p.len}
+      else{t+='<td class="e"></td>';s++}}
+    t+='</tr>'});
+  t+='</tbody></table>';
+  const leg=S.lessons.filter(l=>l.classId===id).map(l=>{const m=M(l.subjectId),c=colOf(l,'kelas');return `<div style="background:${tint(c,.22)};border-color:${c}"><b>${esc(m.code)}</b> ${esc(m.name)} <em>· ${esc(tName(l.teacherId))}</em></div>`}).join('');
+  return `<div class="pp ck" style="background:${th.bg}"><svg class="ckbg" viewBox="0 0 1120 790" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+${Array.from({length:46},(_,i)=>`<circle cx="${(i*197)%1120}" cy="${(i*131)%790}" r="${4+(i%4)*3}" fill="${th.dot}"/>`).join('')}
+<path d="M0 760 Q140 730 280 758 T560 756 T840 754 T1120 750 L1120 790 L0 790Z" fill="${th.soft}"/></svg>
+<div class="ckin" style="color:${th.ink}">
+<header class="ckh"><div class="ckt">${title}</div><div class="ckkid">${kid}</div>
+<div class="ckcard" style="border-color:${th.acc}">${s0.logo?`<img src="${s0.logo}" alt="">`:''}
+<div class="ckl"><span>Kelas</span><b>${esc(k.name)}</b></div><div class="ckl"><span>Guru kelas</span><b>${gk?esc(gk.name):'—'}</b></div><div class="ckl"><span>Sekolah</span><b>${esc(s0.name||'')}${s0.tahun?' · '+esc(s0.tahun):''}</b></div></div></header>
+<div class="ckg">${t}</div>
+<div class="ckf"><div class="ckleg">${leg}</div><div class="cksig"><div><span>Disemak oleh</span><i></i><b>${esc(s0.pk1||'')}</b><small>Penolong Kanan Pentadbiran</small></div><div><span>Disahkan oleh</span><i></i><b>${esc(s0.gb||'')}</b><small>Guru Besar</small></div></div></div>
+</div></div>`}
+
 function pgEntity(view,id){
+  if(view==='kelas'&&S.printStyle!=='rasmi')return pgCute(id);
   buildOcc();const e=view==='kelas'?K(id):T(id);if(!e)return'';const occ=(view==='kelas'?CO:TO)[id]||{},cv=view==='guru'?'guru':'kelas';
   const ls=S.lessons.filter(l=>view==='kelas'?l.classId===id:l.teacherId===id),tot=ls.reduce((a,l)=>a+(+l.perWeek||0),0);
   const title=view==='kelas'?'Kelas '+esc(e.name):esc(e.name);
-  const meta=view==='kelas'?`${e.gk&&T(e.gk)?'Guru kelas: <b>'+esc(T(e.gk).name)+'</b> · ':''}${tot} masa seminggu (${jam(tot)})`:`Singkatan <b>${esc(e.code)}</b> · ${tot} masa seminggu (${jam(tot)}) · ${new Set(ls.map(l=>l.classId)).size} kelas`;
+  const meta=view==='kelas'&&e.gk&&T(e.gk)?'Guru kelas: <b>'+esc(T(e.gk).name)+'</b>':'';
   const leg=ls.map(l=>{const m=M(l.subjectId);return legItem(colOf(l,cv),`<b>${esc(m.code)}</b> ${esc(m.name)} — ${view==='kelas'?esc(tName(l.teacherId)):esc(kName(l.classId))} <em>(${l.perWeek} masa)</em>`)}).join('');
   return ppPage(title,meta,ppTable(S.cfg.days.map((dn,d)=>({label:dn,d,occ})),view),leg,5)}
 function pgInduk(d){
   buildOcc();const byT=S.colorBy!=='subjek';
   const leg=byT?S.teachers.filter(t=>S.lessons.some(l=>l.teacherId===t.id)).map(t=>legItem(t.color,`<b>${esc(t.code)}</b> ${esc(t.name)}`)).join(''):S.subjects.map(m=>legItem(m.color,`<b>${esc(m.code)}</b> ${esc(m.name)}`)).join('');
-  return ppPage('Jadual Induk · '+S.cfg.days[d],`Semua kelas (${S.classes.length}) · ${daySlots(d)} waktu · warna ikut ${byT?'guru':'mata pelajaran'}`,ppTable(S.classes.map(k=>({label:k.name,d,occ:CO[k.id]||{}})),'kelas'),leg,S.classes.length)}
+  return ppPage('Jadual Induk · '+S.cfg.days[d],'',ppTable(S.classes.map(k=>({label:k.name,d,occ:CO[k.id]||{}})),'kelas'),leg,S.classes.length)}
 function openPV(kind){
   let pages=[],title,file;
   if(kind==='induk'||(kind==='one'&&VIEW==='induk')){pages=S.cfg.days.map((dn,d)=>({name:'Induk · '+dn,html:pgInduk(d)}));title='Jadual induk';file='Jadual-Induk-'+fbase()}
   else if(kind==='one'){const e=VIEW==='kelas'?K(VID):T(VID);if(!e)return;pages=[{name:e.name,html:pgEntity(VIEW,VID)}];title=(VIEW==='kelas'?'Kelas ':'')+e.name;file='Jadual-'+e.name.replace(/[^\w]+/g,'-')}
   else{const list=kind==='kelas'?S.classes:S.teachers;pages=list.map(x=>({name:x.name,html:pgEntity(kind,x.id)}));title='Semua jadual '+kind;file='Jadual-Semua-'+(kind==='kelas'?'Kelas':'Guru')+'-'+fbase()}
   if(!pages.length){toast('Tiada jadual untuk dicetak',1);return}
-  PV={pages,i:0,title,file};
+  PV={pages,i:0,title,file,kind};$('pvStyle').hidden=!(kind==='kelas'||(kind==='one'&&VIEW==='kelas'));$('pvStyle').value=S.printStyle==='rasmi'?'rasmi':'comel';
   $('pvT').textContent=title;$('pvPages').innerHTML=pages.map(p=>p.html).join('');
   $('pvSel').innerHTML=pages.map((p,i)=>`<option value="${i}">${i+1}. ${esc(p.name)}</option>`).join('');
   $('pvNote').hidden=!inFrame;$('pv').classList.add('show');pvShow()}
@@ -647,7 +754,7 @@ function pvPrint(){if(inFrame){toast('Pratonton Claude menyekat cetak terus. Tek
 function loadXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 const cellText=(pid,view)=>{const l=L(P(pid).lessonId);return M(l.subjectId).code+' ('+(view==='guru'?kName(l.classId):tCode(l.teacherId))+')'};
 function hdrRow(first){const mx=maxSlots(),r=+S.cfg.rehatAfter,h=[first];for(let s=0;s<mx;s++){if(s===r)h.push('REHAT');h.push(`${s+1} (${slotLabel(s)})`)}return h}
-function lineFor(occ,d,view){const mx=maxSlots(),r=+S.cfg.rehatAfter,row=[];for(let s=0;s<mx;s++){if(s===r)row.push('');if(s>=daySlots(d)){row.push('');continue}const pid=occ[d+'_'+s];row.push(pid?cellText(pid,view):'')}return row}
+function lineFor(occ,d,view){const mx=maxSlots(),r=+S.cfg.rehatAfter,row=[];for(let s=0;s<mx;s++){if(s===r)row.push('');if(s>=daySlots(d)){row.push('');continue}const f=fxAt(d,s);if(f){row.push(f.name.toUpperCase());continue}const pid=occ[d+'_'+s];row.push(pid?cellText(pid,view):'')}return row}
 function rowsFor(view,e){
   buildOcc();const occ=(view==='kelas'?CO:TO)[e.id]||{};
   const rows=[[S.school.name+(S.school.kod?' ('+S.school.kod+')':'')],[`JADUAL WAKTU ${S.school.tahun} — ${view==='kelas'?'Kelas':'Guru'}: ${e.name}`],[],hdrRow('Hari')];
@@ -699,15 +806,22 @@ document.addEventListener('change',e=>{
   if(t.id==='fLogo'){const f=t.files[0];t.value='';if(!f)return;const r=new FileReader();r.onload=ev=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,260/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);S.school.logo=c.toDataURL('image/png');save();render();toast('✓ Logo dimuat naik')};img.onerror=()=>toast('Imej tidak dapat dibaca',1);img.src=ev.target.result};r.readAsDataURL(f);return}
   if(t.id==='fImport'){const f=t.files[0];t.value='';if(!f)return;f.text().then(x=>{try{const d=JSON.parse(x);if(!d.cfg||!d.lessons)throw 0;S=Object.assign(blank(),d);migrate();S.reached=Math.max(S.reached||0,6);HIST=[];save();render();toast('✓ Sandaran diimport')}catch(_){toast('Fail sandaran tidak sah',1)}});return}
   if(t.dataset.per){const l=L(t.dataset.per);if(!l)return;let v=Math.round(+t.value);if(!(v>=1)){v=1;toast('Jumlah masa minimum ialah 1',1)}if(v>40){v=40;toast('Jumlah masa maksimum ialah 40',1)}l.perWeek=v;while(placedOf(l.id)>v){const ps=S.place.filter(p=>p.lessonId===l.id);S.place.splice(S.place.indexOf(ps[ps.length-1]),1)}save();render();return}
+  if(t.dataset.fx){const [id,k]=t.dataset.fx.split('.'),f=FX().find(x=>x.id===id);if(!f)return;let v=t.value;
+    if(k==='name')f.name=v.trim()||'Aktiviti';else{v=+v;if(k==='s')v=v-1;const nf={...f,[k]:v};const n=daySlots(+nf.d),r=+S.cfg.rehatAfter;
+      if(nf.s<0||nf.s+ +nf.len>n){toast(`${S.cfg.days[nf.d]} hanya ada ${n} waktu`,1);render();return}
+      if(+nf.len>1&&nf.s<r&&nf.s+ +nf.len>r){toast('Aktiviti tidak boleh merentas waktu rehat',1);render();return}
+      if(FX().some(x=>x.id!==id&&+x.d===+nf.d&&nf.s<+x.s+ +x.len&&+x.s<nf.s+ +nf.len)){toast('Bertindih dengan aktiviti tetap lain',1);render();return}
+      f[k]=v}
+    trimPlace();save();render();return}
   if(t.id==='dSel'){DSEL=+t.value;render();return}
   if(t.dataset.r){const R=S.rules;if(t.dataset.r==='runOn')R.maxRun=t.checked?(+document.querySelector('#dlg [data-r=maxRun]').value||6):0;else if(t.dataset.r==='maxRun'){R.maxRun=Math.max(2,Math.min(12,+t.value||6));const cb=document.querySelector('#dlg [data-r=runOn]');if(cb)cb.checked=true}else R[t.dataset.r]=t.checked;save();return}
   if(t.dataset.day!==undefined){const d=+t.dataset.day,v=Math.max(1,Math.min(20,Math.round(+t.value)||1));S.cfg.daySlots[d]=v;trimPlace();save();render();return}
   if(t.dataset.k){setPath(t.dataset.k,t.type==='number'?+t.value:t.value);save();render();return}
   if(t.dataset.e){const [c,id,f]=t.dataset.e.split('.'),o=S[c].find(x=>x.id===id);if(!o)return;o[f]=t.type==='number'?Math.max(0,+t.value):t.value;save();render()}});
-document.addEventListener('input',e=>{if(e.target.id==='pvSel'){PV.i=+e.target.value;pvShow();return}if(e.target.id==='q'){const q=e.target.value.toLowerCase();document.querySelectorAll('.wl .it').forEach(b=>b.style.display=b.dataset.n.includes(q)?'':'none')}});
+document.addEventListener('input',e=>{if(e.target.id==='pvSel'){PV.i=+e.target.value;pvShow();return}if(e.target.id==='pvStyle'){S.printStyle=e.target.value;save();const i=PV.i;openPV(PV.kind);PV.i=i;pvShow();return}if(e.target.id==='q'){const q=e.target.value.toLowerCase();document.querySelectorAll('.wl .it').forEach(b=>b.style.display=b.dataset.n.includes(q)?'':'none')}});
 function addItem(box){const k=box.dataset.form,fd={};box.querySelectorAll('[name]').forEach(i=>fd[i.name]=i.value);
   const req=[...box.querySelectorAll('[required]')].find(i=>!i.value.trim());if(req){toast('Sila isi: '+req.closest('label').firstChild.textContent.trim(),1);req.focus();return}
-  if(k==='guru')S.teachers.push({id:uid(),name:fd.name.trim(),code:(fd.code||fd.name.replace(/^(Pn|En|Cik|Ustaz|Ustazah|Dr|Tn)\.?\s*/i,'').slice(0,3)).toUpperCase(),max:+fd.max||30,color:fd.color,subjects:[],done:false});
+  if(k==='guru')S.teachers.push({id:uid(),name:fd.name.trim(),code:(fd.code||fd.name.replace(/^(Pn|En|Cik|Ustaz|Ustazah|Dr|Tn)\.?\s*/i,'').slice(0,3)).toUpperCase(),max:+fd.max||30,color:fd.color,subjects:[],done:false,jantina:fd.jantina||guessJ(fd.name)});
   if(k==='kelas')S.classes.push({id:uid(),name:fd.name.trim(),gk:fd.gk});
   if(k==='subjek')S.subjects.push({id:uid(),name:fd.name.trim(),code:fd.code.trim().toUpperCase(),color:fd.color,kat:fd.kat||guessKat(fd.name+' '+fd.code)});
   save();render();document.querySelector(`[data-form="${k}"] input`)?.focus()}
@@ -726,6 +840,8 @@ document.addEventListener('click',e=>{
   const a=b.dataset.a,id=b.dataset.id;b.closest('details')?.removeAttribute('open');
   if(a==='go'){S.step=+b.dataset.i;save();render();scrollTopWz()}
   else if(a==='dpick'){DSEL=+b.dataset.i;render()}
+  else if(a==='fxAdd'){const d=DSEL,n=daySlots(d);let s=0;while(s<n&&fxAt(d,s))s++;if(s>=n){toast('Tiada ruang kosong pada hari ini',1);return}S.cfg.fixed=[...FX(),{id:'fx'+uid(),name:'Aktiviti',d,s,len:1}];trimPlace();save();render()}
+  else if(a==='fxDel'){S.cfg.fixed=FX().filter(f=>f.id!==id);save();render()}
   else if(a==='sameAll'){const v=daySlots(DSEL);S.cfg.daySlots=S.cfg.daySlots.map(()=>v);trimPlace();save();render();toast('✓ Semua hari kini '+v+' waktu')}
   else if(a==='add')addItem(b.closest('[data-form]'));
   else if(a==='back'){S.step=Math.max(0,S.step-1);save();render();scrollTopWz()}
