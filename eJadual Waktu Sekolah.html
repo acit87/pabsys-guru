@@ -305,6 +305,7 @@ const inkOn=hx=>{const n=parseInt(String(hx).slice(1),16),r=n>>16,g=n>>8&255,b=n
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RULES0={spread:true,teras:true,fizikal:true,balance:true,maxRun:6};
 const blank=()=>({ver:3,colorBy:'guru',mode:'wz',step:0,reached:0,rules:{...RULES0},school:{name:'',kod:'',logo:'',tahun:String(new Date().getFullYear()+1),pk1:'',gb:''},cfg:{start:'07:30',daySlots:[12,12,12,12,10],rehatAfter:6,rehatMin:30,days:['Isnin','Selasa','Rabu','Khamis','Jumaat'],fixed:[{id:'fx1',name:'Perhimpunan',d:0,s:0,len:1}]},teachers:[],classes:[],subjects:[],lessons:[],place:[]});
+const guessJ=n=>/^\s*(pn|puan|cik|ustazah|dr\.?\s*\(p\)|mrs|ms|miss)\b|\bbinti\b|\bbt\.?\s/i.test(n)?'P':/^\s*(en|encik|ustaz|tuan|tn|mr)\b|\bbin\b|\ba\/l\b/i.test(n)?'L':'';
 const guessKat=n=>/jasmani|\bpj\b|pjk|kesihatan|sukan/i.test(n)?'fizikal':/melayu|inggeris|english|matematik|sains|science|\bbm\b|\bbi\b|\bmt\b|cina|tamil|arab/i.test(n)?'teras':'biasa';
 let S;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
 if(!S||!S.cfg)S=blank();
@@ -314,7 +315,7 @@ function migrate(){
   if((S.ver||0)<3){S.teachers.forEach(t=>{t.done??=S.lessons.some(l=>l.teacherId===t.id)});S.subjects.forEach(m=>{m.kat??=guessKat(m.name+' '+m.code)})}
   if(!S.cfg.fixed){S.cfg.fixed=[{id:'fx'+uid(),name:'Perhimpunan',d:0,s:0,len:1}];S.place=S.place.filter(p=>!(p.d===0&&p.s===0))}
   S.ver=3;S.colorBy??='guru';S.rules={...RULES0,...(S.rules||{})};S.school.kod??='';S.mode??='wz';S.step??=0;S.reached??=S.step;S.place.forEach(p=>p.lock??=false);S.teachers.forEach(t=>{if(t.jantina===undefined)t.jantina=guessJ(t.name)})}
-migrate();
+try{migrate()}catch(err){console.error(err)}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Storan pelayar penuh — cuba logo yang lebih kecil',1)}};
 let AGT='',ADDSUB=false,PALT=null,DSEL=0,VIEW='induk',VID='',INDAY=-1,DRAG=null,HIST=[],DL=null;
 (async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){}})();
@@ -654,7 +655,6 @@ function ppPage(title,meta,table,legend,nrows){
 <div class="ppfoot"><span>1 masa = 30 minit · Rehat ${rehatLabel()}</span><span>eJadual Waktu · dijana ${today}</span></div></div></div>`}
 const legItem=(c,html)=>`<div><i style="background:${c}"></i><span>${html}</span></div>`;
 /* ---------- gaya comel jadual kelas ---------- */
-const guessJ=n=>/^\s*(pn|puan|cik|ustazah|dr\.?\s*\(p\)|mrs|ms|miss)\b|\bbinti\b|\bbt\.?\s/i.test(n)?'P':/^\s*(en|encik|ustaz|tuan|tn|mr)\b|\bbin\b|\ba\/l\b/i.test(n)?'L':'';
 const KIDFACE=`<ellipse cx="84" cy="116" rx="7.5" ry="9.5" fill="#2a1d1a"/><ellipse cx="116" cy="116" rx="7.5" ry="9.5" fill="#2a1d1a"/><circle cx="87" cy="112" r="3" fill="#fff"/><circle cx="119" cy="112" r="3" fill="#fff"/><circle cx="82" cy="120" r="1.4" fill="#fff"/><circle cx="114" cy="120" r="1.4" fill="#fff"/><ellipse cx="71" cy="131" rx="7" ry="4.2" fill="#ff8fab" opacity=".75"/><ellipse cx="129" cy="131" rx="7" ry="4.2" fill="#ff8fab" opacity=".75"/><path d="M91 135 Q100 147 109 135 Q100 140 91 135Z" fill="#e0475f"/>`;
 const KIDARM=`<path d="M146 182 C164 172 172 152 170 134" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round"/><path d="M146 182 C164 172 172 152 170 134" fill="none" stroke="#d7deec" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 0"/><circle cx="170" cy="126" r="11" fill="#ffd9be"/><path d="M182 104 q8 6 6 16 M188 96 q12 9 8 24" fill="none" stroke="#ffb300" stroke-width="3" stroke-linecap="round"/>`;
 const kidGirl=(acc)=>`<svg viewBox="0 0 200 232" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="226" rx="64" ry="6" fill="#000" opacity=".1"/>
@@ -917,7 +917,9 @@ document.addEventListener('drop',e=>{if(!DRAG)return;e.preventDefault();
   if(e.target.closest('.wr')&&DRAG.pid){snap();S.place=S.place.filter(p=>p.id!==DRAG.pid);DRAG=null;save();render();return}
   const td=e.target.closest('.g td[data-d]');if(td)dropAt(+td.dataset.d,+td.dataset.s,td.dataset.k)});
 document.addEventListener('dragend',()=>{$('tray')?.classList.remove('over');if(DRAG){DRAG=null;markCells()}});
-render();
+window.addEventListener('error',ev=>{if(!$('app').children.length)showCrash(ev.message)});
+function showCrash(msg){$('app').innerHTML=`<div style="max-width:560px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px"><h2 style="margin:0 0 8px">Maaf, paparan gagal dimuatkan</h2><p class="lead" style="margin:0 0 12px">Data cikgu masih selamat dalam pelayar ini. Simpan sandaran dahulu, kemudian hubungi pembangun dengan mesej di bawah.</p><pre style="background:var(--bg);padding:10px;border-radius:8px;white-space:pre-wrap;font-size:12px">${esc(msg)}</pre><div class="row"><button class="btn p" data-a="export">⬇ Simpan sandaran (.json)</button><button class="btn" onclick="location.reload()">Cuba lagi</button></div></div>`}
+try{render()}catch(err){console.error(err);showCrash(err&&err.message||String(err))}
 }
 </script>
 </body>
