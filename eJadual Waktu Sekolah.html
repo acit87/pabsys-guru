@@ -95,7 +95,7 @@ table.t{width:100%;border-collapse:collapse}
 .tg button{min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid color-mix(in srgb,var(--c) 55%,var(--line));background:color-mix(in srgb,var(--c) 8%,var(--card));cursor:pointer;font-weight:500}
 .tg button.on{background:var(--c);border-color:var(--c)}.tg button small{opacity:.75;font-size:11px}
 .lrow{display:grid;grid-template-columns:130px auto auto 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.stp{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden}.stp button{width:40px;height:40px;border:0;background:var(--bg);cursor:pointer;font-size:18px}.stp b{min-width:44px;text-align:center}
+.stp{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden}.stp button{width:40px;height:40px;border:0;background:var(--bg);cursor:pointer;font-size:18px}.stp input{width:58px;min-height:40px;border:0;border-radius:0;text-align:center;font-weight:700;padding:0 4px;-moz-appearance:textfield}.stp input::-webkit-inner-spin-button,.stp input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .bseg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.bseg button{border:0;background:var(--card);padding:8px 12px;cursor:pointer;min-height:40px;white-space:nowrap}.bseg button.on{background:var(--pri2);color:#fff}
 .more{width:100%;min-height:54px;border:2px dashed var(--line);border-radius:14px;background:none;cursor:pointer;color:var(--pri2);font-weight:600;margin-bottom:16px}
 .more:hover{background:var(--card)}
@@ -258,7 +258,9 @@ const trimPlace=()=>{const n=S.place.length;S.place=S.place.filter(p=>p.s+p.len<
 
 /* ---------- render utama ---------- */
 const STEPS=[['Maklumat Sekolah','Nama, logo & pentadbir'],['Struktur Waktu','Masa mula, bil. waktu, rehat'],['Guru','Nama, singkatan & warna'],['Kelas','Senarai kelas & guru kelas'],['Mata Pelajaran','Nama, singkatan, warna & kategori'],['Agihan Tugas','Satu guru demi satu guru']];
-function render(){$('app').innerHTML=S.mode==='ws'?vWS():vWZ();if(S.mode==='ws')markCells()}
+function render(){const keep=['.wzc','.agl','.wl','.wr','.gw'].map(s=>{const el=document.querySelector(s);return el?[s,el.scrollTop,el.scrollLeft]:null}).filter(Boolean);
+  $('app').innerHTML=S.mode==='ws'?vWS():vWZ();if(S.mode==='ws')markCells();
+  keep.forEach(([s,t,l])=>{const el=document.querySelector(s);if(el){el.scrollTop=t;el.scrollLeft=l}})}
 const logoBox=()=>`<div class="lg">${S.school.logo?`<img src="${S.school.logo}" alt="Logo">`:esc((S.school.name||'eJ').replace(/^(SK|SMK|SJKC|SJKT)\s*/i,'').slice(0,2).toUpperCase())}</div>`;
 const sw=(t,c)=>`<button type="button" class="sw" data-a="pal" data-t="${t}" style="background:${c}" title="Pilih warna" aria-label="Pilih warna"></button>`;
 
@@ -352,7 +354,7 @@ ${subs.map((sid,i)=>{const m=M(sid),ls=S.lessons.filter(l=>l.teacherId===t.id&&l
 <p class="lead" style="margin:12px 0 8px;font-size:13px">Kelas yang diajar <small>(tekan untuk pilih — boleh pilih kelas Tahap 1 dan Tahap 2 sekali gus)</small></p>
 <div class="tg">${S.classes.map(k=>{const on=ls.some(l=>l.classId===k.id),oth=S.lessons.filter(l=>l.subjectId===sid&&l.classId===k.id&&l.teacherId!==t.id).map(l=>tCode(l.teacherId));return `<button class="${on?'on':''}" data-a="agKls" data-s="${sid}" data-id="${k.id}" style="--c:${t.color};${on?'color:'+inkOn(t.color):''}" ${oth.length?`title="Juga diajar oleh ${esc(oth.join(', '))}"`:''}>${on?'✓ ':''}${esc(k.name)}${oth.length?` <small>· ${esc(oth.join(', '))}</small>`:''}</button>`}).join('')}</div>
 ${ls.length?`<p class="lead" style="margin:14px 0 0;font-size:13px">Bilangan masa seminggu & susunan setiap sesi</p>`+ls.map(l=>`<div class="lrow"><b>${esc(kName(l.classId))}</b>
-<span class="stp"><button data-a="agPer" data-id="${l.id}" data-d="-1" aria-label="Kurang">−</button><b>${l.perWeek}</b><button data-a="agPer" data-id="${l.id}" data-d="1" aria-label="Tambah">+</button></span>
+<span class="stp"><button data-a="agPer" data-id="${l.id}" data-d="-1" aria-label="Kurang">−</button><input type="number" min="1" max="40" inputmode="numeric" data-per="${l.id}" value="${l.perWeek}" aria-label="Jumlah masa seminggu ${esc(kName(l.classId))}"><button data-a="agPer" data-id="${l.id}" data-d="1" aria-label="Tambah">+</button></span>
 <span class="bseg">${[1,2,3].map(n=>`<button class="${(+l.block||1)===n?'on':''}" data-a="agBlk" data-id="${l.id}" data-b="${n}">${n} masa</button>`).join('')}</span>
 <small style="color:var(--mut)">${l.perWeek} masa = ${jam(+l.perWeek)} seminggu · ${units(l).length} sesi</small></div>`).join(''):'<p class="lead" style="margin:10px 0 0;font-size:13px;color:var(--bad)">Pilih sekurang-kurangnya satu kelas.</p>'}</div>`}).join('')}
 ${pick?`<div class="card"><b>${subs.length?'Tambah mata pelajaran lain':'Pilih mata pelajaran yang diajar'}</b><p class="lead" style="margin:2px 0 12px;font-size:13px">Tekan satu mata pelajaran.</p>
@@ -588,6 +590,7 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='fLogo'){const f=t.files[0];t.value='';if(!f)return;const r=new FileReader();r.onload=ev=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,260/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);S.school.logo=c.toDataURL('image/png');save();render();toast('✓ Logo dimuat naik')};img.onerror=()=>toast('Imej tidak dapat dibaca',1);img.src=ev.target.result};r.readAsDataURL(f);return}
   if(t.id==='fImport'){const f=t.files[0];t.value='';if(!f)return;f.text().then(x=>{try{const d=JSON.parse(x);if(!d.cfg||!d.lessons)throw 0;S=Object.assign(blank(),d);migrate();S.reached=Math.max(S.reached||0,6);HIST=[];save();render();toast('✓ Sandaran diimport')}catch(_){toast('Fail sandaran tidak sah',1)}});return}
+  if(t.dataset.per){const l=L(t.dataset.per);if(!l)return;let v=Math.round(+t.value);if(!(v>=1)){v=1;toast('Jumlah masa minimum ialah 1',1)}if(v>40){v=40;toast('Jumlah masa maksimum ialah 40',1)}l.perWeek=v;while(placedOf(l.id)>v){const ps=S.place.filter(p=>p.lessonId===l.id);S.place.splice(S.place.indexOf(ps[ps.length-1]),1)}save();render();return}
   if(t.id==='dSel'){DSEL=+t.value;render();return}
   if(t.dataset.r){const R=S.rules;if(t.dataset.r==='runOn')R.maxRun=t.checked?(+document.querySelector('#dlg [data-r=maxRun]').value||6):0;else if(t.dataset.r==='maxRun'){R.maxRun=Math.max(2,Math.min(12,+t.value||6));const cb=document.querySelector('#dlg [data-r=runOn]');if(cb)cb.checked=true}else R[t.dataset.r]=t.checked;save();return}
   if(t.dataset.day!==undefined){const d=+t.dataset.day,v=Math.max(1,Math.min(20,Math.round(+t.value)||1));S.cfg.daySlots[d]=v;trimPlace();save();render();return}
