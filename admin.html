@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--b:#1f4fd1;--y:#ffcf3f;--ink:#141b2d;--mut:#57607a;--line:#dde3f0;--card:#f3f6fd;--g:#12866b;--r:#e2553f}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--card)}
 h1{font:900 30px Nunito,sans-serif;margin:0}
 .top{background:var(--ink);color:#fff;padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
@@ -36,6 +36,16 @@ button.o{background:transparent;color:var(--ink);border:1px solid var(--line)}bu
 :focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .st{border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}.on{background:#dff5ec;color:#0d6b55}.off{background:#fff1d6;color:#8a5a00}
 .msg{font-weight:700;min-height:20px;color:var(--g)}.msg.e{color:var(--r)}
+.inbox{display:grid;gap:14px;margin:6px 0 26px}
+.ib{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.ib h3{margin:0 0 8px;font:900 17px Nunito,sans-serif;display:flex;gap:8px;align-items:center}.ib h3 .n{background:var(--r);color:#fff;border-radius:999px;padding:1px 9px;font-size:13px}.ib h3 .n.z{background:#c8cfdf}
+.it{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}.it:first-of-type{border-top:0}
+.it .who{flex:1 1 260px}.it .who small{display:block;color:var(--mut)}.it .act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+a.wa{display:inline-flex;align-items:center;min-height:40px;border-radius:10px;padding:0 12px;font:800 13px Nunito,sans-serif;background:#1faa59;color:#fff;text-decoration:none;white-space:nowrap}a.wa.off{background:#c8cfdf;pointer-events:none}
+.pw{font:700 15px ui-monospace,Menlo,monospace;background:#fff7d6;border:1px dashed #e0b400;border-radius:8px;padding:4px 10px}
+.empty{color:var(--mut);margin:0}.tag{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:#eef2fb;color:var(--mut)}.tag.ok{background:#dff5ec;color:#0d6b55}.tag.no{background:#fde8e4;color:#c2412d}
+.auto{background:#f2fbf6;border:1px solid #cdebd9;border-radius:12px;padding:10px 12px;margin-bottom:6px}.auto p{margin:0 0 8px;font-size:14px}.auto .act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.auto summary{cursor:pointer;font-weight:700;margin-top:8px;font-size:14px}.lg{display:block;color:var(--mut);font-size:13px;padding:3px 0}
+.hint td{text-align:center;color:var(--mut);padding:26px}
 @media(max-width:700px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -44,6 +54,9 @@ button.o{background:transparent;color:var(--ink);border:1px solid var(--line)}bu
 <main>
   <p class="msg" id="msg"></p>
   <div class="kpi" id="kpi"></div>
+  <h2 style="font:900 22px Nunito,sans-serif;margin:8px 0 10px">Permohonan baru</h2>
+  <div class="inbox" id="inbox"><p class="empty">Memuatkan…</p></div>
+  <h2 style="font:900 22px Nunito,sans-serif;margin:8px 0 10px">Cari pengguna</h2>
   <div class="tools"><input id="q" type="search" placeholder="Cari nama, email, sekolah atau telefon…" aria-label="Cari pengguna"><select id="f" aria-label="Tapis status"><option value="">Semua</option><option value="off">Menunggu pembayaran</option><option value="on">Aktif</option></select><button class="o" type="button" id="re">Muat semula</button></div>
   <div class="bulk" id="bulk" hidden><b id="nSel">0 dipilih</b><button type="button" class="pdAll" id="padamPilih">Padam pengguna dipilih</button><button type="button" class="o" id="batalPilih">Batal pilihan</button></div>
   <div class="scroll"><table><thead><tr><th style="width:34px"><input type="checkbox" id="selAll" aria-label="Pilih semua" style="min-height:0;width:18px;height:18px"></th><th>Pengguna</th><th>Daftar</th><th>Status</th><th>Produk</th><th>Tamat</th><th>Tindakan</th></tr></thead><tbody id="tb"></tbody></table></div>
@@ -64,17 +77,18 @@ button.o{background:transparent;color:var(--ink);border:1px solid var(--line)}bu
 <script>
 {
 const $ = s => document.querySelector(s), P = window.PAB, esc = P.esc;
-let rows = [];
+let rows = [], BAY = null, MOHON = [], WALOG = null;
 const msg = (t, e) => { $('#msg').textContent = t; $('#msg').classList.toggle('e', !!e); };
 const yearEnd = () => { const d = new Date(); return (d.getMonth() >= 10 ? d.getFullYear() + 1 : d.getFullYear()) + '-12-31'; }; // Nov–Dis → hujung tahun depan
 const load = async () => {
   const { data, error } = await P.sb.from('profiles').select('*').order('dicipta', { ascending: false });
   if (error) { msg('Gagal memuatkan pengguna: ' + error.message, 1); return; }
-  rows = data; draw(); loadPay();
+  rows = data; draw(); loadMohon(); loadPay();
 };
 const loadPay = async () => {
   const { data, error } = await P.sb.from('bayaran').select('*').order('dicipta', { ascending: false }).limit(500);
-  if (error) { $('#tb2').innerHTML = `<tr><td colspan="6">Jadual bayaran belum wujud — jalankan bahagian 10 setup.sql. (${esc(error.message)})</td></tr>`; return; }
+  if (error) { BAY = []; drawInbox(); $('#tb2').innerHTML = `<tr><td colspan="6">Jadual bayaran belum wujud — jalankan bahagian 10 setup.sql. (${esc(error.message)})</td></tr>`; return; }
+  BAY = data; drawInbox();
   const ok = data.filter(b => b.status === 'berjaya'), rm = n => 'RM' + (n / 100).toFixed(2);
   $('#kpi2').innerHTML = [[rm(ok.reduce((a, b) => a + b.amaun, 0)), 'jumlah kutipan'], [ok.length, 'bayaran berjaya'], [data.filter(b => b.status === 'semakan').length, 'QR perlu disemak'], [ok.filter(b => b.pakej === 'premium').length, 'sekolah Premium'], [data.filter(b => b.status === 'menunggu').length, 'bil belum dibayar']].map(k => `<div><b>${esc(k[0])}</b>${k[1]}</div>`).join('');
   const guru = k => rows.filter(r => r.kod_sekolah === k).length;
@@ -134,10 +148,101 @@ document.addEventListener('click', async e => { const r = e.target.closest('[dat
 });
 // Pengesahan dua langkah tanpa dialog pelayar: tekan sekali untuk "Pasti?", tekan lagi untuk teruskan.
 function confirmTng(b, lulus) { if (b.dataset.armed) return true; b.dataset.armed = 1; b.textContent = lulus ? 'Pasti sahkan?' : 'Pasti tolak?'; setTimeout(() => { delete b.dataset.armed; b.textContent = lulus ? 'Sahkan' : 'Tolak'; }, 4000); return false; }
+// ---- Permohonan baru: lupa kata laluan, resit perlu disemak, belum bayar ----
+const RM = n => 'RM' + (n / 100).toFixed(2);
+const waNo = t => { let d = String(t || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '6' + d; else if (d.startsWith('1')) d = '60' + d; return d.length >= 10 ? d : ''; };
+const waLink = (t, txt) => { const n = waNo(t); return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(txt) : ''; };
+const waBtn = (t, txt, label, attr = '') => { const h = waLink(t, txt); return h ? `<a class="wa" href="${esc(h)}" target="_blank" rel="noopener" ${attr}>${label}</a>` : '<span class="tag no">Tiada no. telefon sah</span>'; };
+const genPw = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ', b = 'abcdefghjkmnpqrstuvwxyz', c = '23456789', r = new Uint32Array(8); crypto.getRandomValues(r); const p = x => x[r[i++] % x.length]; let i = 0; return 'Guru' + p(a) + p(b) + p(c) + p(c) + p(c) + p(b); };
+const msgReset = (nama, email, pw) => `Salam sejahtera Cikgu ${nama || ''},\n\nPermohonan reset kata laluan eRPH Guru anda telah diluluskan.\n\nEmail: ${email}\nKata laluan sementara: ${pw}\n\nSila log masuk di https://pabsys.my dan tukar kata laluan di Akaun saya → Tukar kata laluan.\n\n— eRPH Guru`;
+const msgIngat = (r, pakej, amaun) => `Salam sejahtera Cikgu ${r.nama || ''},\n\nTerima kasih kerana mendaftar dengan eRPH Guru. Kami dapati pembayaran untuk ${pakej}${amaun ? ' (' + amaun + ')' : ''} masih belum diterima.\n\nUntuk mengaktifkan akaun:\n1. Log masuk di https://pabsys.my\n2. Tekan "Bayar dengan DuitNow QR"\n3. Imbas QR dan buat pembayaran\n4. Muat naik gambar resit pembayaran\n\nAkaun akan diaktifkan sebaik sahaja bayaran disahkan. Abaikan mesej ini jika anda sudah membuat bayaran.\n\n— eRPH Guru`;
+const loadMohon = async () => {
+  const { data, error } = await P.sb.from('permohonan').select('*').eq('status', 'baru').order('dicipta', { ascending: false });
+  MOHON = error ? null : data;
+  const w = await P.sb.from('wa_log').select('*').order('dicipta', { ascending: false }).limit(15); WALOG = w.error ? null : w.data;
+  drawInbox();
+};
+const resetPw = async (uid, btn, box) => {
+  const pw = genPw(); if (btn) btn.disabled = true;
+  const { error } = await P.sb.rpc('admin_reset_password', { uid, pw });
+  if (btn) btn.disabled = false;
+  if (error) { msg('Gagal reset: ' + error.message + ' — jalankan bahagian 17 setup.sql.', 1); return; }
+  const r = rows.find(x => x.id === uid) || {}, m = (MOHON || []).find(x => x.pengguna === uid);
+  const tel = (m && m.telefon) || r.telefon;
+  box.innerHTML = `<span>Kata laluan sementara: <span class="pw">${esc(pw)}</span></span>${waBtn(tel, msgReset(r.nama || (m && m.nama), r.email || (m && m.email), pw), 'Hantar ke WhatsApp')}`;
+  msg('✓ Kata laluan ' + (r.nama || r.email || '') + ' telah direset. Hantar kepada pengguna melalui WhatsApp.');
+};
+const sec = (title, n, body) => `<section class="ib"><h3>${title} <span class="n${n ? '' : ' z'}">${n}</span></h3>${body}</section>`;
+const drawInbox = () => {
+  if (BAY === null) return;
+  const on = r => P.access(r), out = [];
+  // 1. Lupa kata laluan
+  if (MOHON === null) out.push(sec('Lupa kata laluan', 0, '<p class="empty">Jalankan bahagian 17 setup.sql untuk mengaktifkan fungsi ini.</p>'));
+  else out.push(sec('Lupa kata laluan', MOHON.length, MOHON.length ? MOHON.map(m => { const r = rows.find(x => x.id === m.pengguna);
+    const sama = r && waNo(r.telefon) && waNo(r.telefon) === waNo(m.telefon);
+    return `<div class="it" data-m="${esc(m.id)}"><div class="who"><b>${esc(m.nama || '—')}</b><small>${esc(m.email)} · ${esc(new Date(m.dicipta).toLocaleString('ms-MY'))}</small>
+      <small>WhatsApp diberi: <b>${esc(m.telefon || '—')}</b>${r ? ` · Dalam akaun: ${esc(r.telefon || '—')} <span class="tag ${sama ? 'ok' : 'no'}">${sama ? '✓ sepadan' : 'tidak sepadan, semak dahulu'}</span>` : ' <span class="tag no">Email tidak berdaftar</span>'}</small></div>
+      <div class="act">${r ? `<button type="button" data-rp="${esc(r.id)}">Reset & jana kata laluan</button>` : waBtn(m.telefon, `Salam sejahtera ${m.nama || ''},\n\nKami tidak menjumpai akaun eRPH Guru dengan email ${m.email}. Sila semak email yang digunakan semasa mendaftar, atau daftar akaun baharu di https://pabsys.my\n\n— eRPH Guru`, 'Maklumkan di WhatsApp')}
+      <button type="button" class="o" data-ms="selesai">Selesai</button><button type="button" class="pd" style="margin:0" data-ms="tolak">Tolak</button></div></div>`; }).join('') : '<p class="empty">Tiada permohonan baru.</p>'));
+  // 2. Resit DuitNow menunggu kelulusan
+  const sem = BAY.filter(b => b.status === 'semakan');
+  out.push(sec('Resit pembayaran perlu disemak', sem.length, sem.length ? sem.map(b => `<div class="it"><div class="who"><b>${esc(b.nama || '—')}</b><small>${esc(b.email || '')} · ${esc((b.dicipta || '').slice(0, 16).replace('T', ' '))}</small><small>${b.pakej === 'premium' ? 'Premium sekolah' : 'Basic: ' + esc((b.produk || []).map(k => k.toUpperCase()).join(', '))} · <b>${RM(b.amaun)}</b></small></div>
+    <div class="act">${b.resit ? `<a href="#" data-resit="${esc(b.resit)}" class="rs" style="margin:0 6px 0 0">Lihat resit</a>` : ''}<div class="tngAct" style="margin:0"><button type="button" data-tng="${esc(b.id)}" data-ok="1">Sahkan</button><button type="button" data-tng="${esc(b.id)}" data-ok="" class="no">Tolak</button></div></div></div>`).join('') : '<p class="empty">Tiada resit menunggu.</p>'));
+  // 3. Belum bayar / belum muat naik resit
+  const ada = new Set(BAY.filter(b => b.status === 'semakan' || b.status === 'berjaya').map(b => b.pengguna));
+  const belum = rows.filter(r => !r.is_admin && !on(r) && !r.inbox_tutup && !ada.has(r.id));
+  const nm = id => { const r = rows.find(x => x.id === id); return r ? (r.nama || r.email) : ''; };
+  const auto = `<div class="auto"><p>🤖 <b>WhatsApp automatik:</b> peringatan dihantar sendiri pada hari ke-1, ke-3 dan ke-7 selepas daftar, jam 8:47 pagi (maksimum 3 kali, akaun 30 hari terakhir).</p>
+    <div class="act"><button type="button" data-auto="jalan">Hantar peringatan auto sekarang</button><input id="ujiNo" type="tel" placeholder="No. telefon ujian" style="min-height:40px;width:170px"><button type="button" class="o" data-auto="uji">Uji WhatsApp</button><span class="msg" id="autoMsg"></span></div>
+    ${WALOG === null ? '<p class="empty">Jalankan sql-18 dan deploy fungsi "peringatan" untuk mengaktifkan.</p>' : WALOG.length ? `<details><summary>Log WhatsApp terkini (${WALOG.length})</summary>${WALOG.map(l => `<small class="lg">${esc(new Date(l.dicipta).toLocaleString('ms-MY'))} · ${esc(l.jenis)} · ${esc(nm(l.pengguna) || l.telefon)} · <span class="tag ${l.status === 'dihantar' ? 'ok' : 'no'}">${esc(l.status)}</span>${l.ralat ? ' ' + esc(l.ralat) : ''}</small>`).join('')}</details>` : ''}</div>`;
+  out.push(sec('Belum bayar / belum muat naik resit', belum.length, auto + (belum.length ? belum.map(r => {
+    const bil = BAY.find(b => b.pengguna === r.id && b.status === 'menunggu');
+    const prod = bil ? (bil.pakej === 'premium' ? ['Premium sekolah'] : (bil.produk || [])) : (r.minta || []);
+    const pakej = bil && bil.pakej === 'premium' ? 'pakej Premium sekolah' : prod.length ? 'subjek ' + prod.map(k => (P.config.produk[k] || k.toUpperCase())).join(', ') : 'langganan eRPH Guru';
+    const amaun = bil ? RM(bil.amaun) : (r.minta || []).length ? RM((r.minta || []).filter(k => P.config.produk[k]).length * 3500) : '';
+    const hari = Math.floor((Date.now() - new Date(r.dicipta)) / 864e5);
+    return `<div class="it" data-u="${esc(r.id)}"><div class="who"><b>${esc(r.nama || '—')}</b><small>${esc(r.email)} · ${esc(r.telefon || 'tiada telefon')}</small><small>Daftar ${hari} hari lalu · ${esc(pakej)}${amaun ? ' · ' + amaun : ''}${bil ? ' · bil FPX belum dibayar' : ''}</small>
+      ${r.peringatan ? `<small><span class="tag ok">Diingatkan ${r.peringatan_kali || 1}× · terakhir ${esc(new Date(r.peringatan).toLocaleDateString('ms-MY'))}</span></small>` : ''}</div>
+      <div class="act">${waBtn(r.telefon, msgIngat(r, pakej, amaun), 'WhatsApp manual', `data-ingat="${esc(r.id)}"`)}<button type="button" data-hantar="${esc(r.id)}" title="Hantar terus dari sistem">Hantar auto</button><button type="button" class="o" data-tutup="${esc(r.id)}" title="Keluarkan daripada senarai ini">Tutup</button></div></div>`; }).join('') : '<p class="empty">Semua pengguna sudah bayar atau dihantar resit.</p>')));
+  $('#inbox').innerHTML = out.join('');
+};
+$('#inbox').addEventListener('click', async e => {
+  const rp = e.target.closest('[data-rp]');
+  if (rp) { if (!arm(rp, 'Pasti reset?')) return; return resetPw(rp.dataset.rp, rp, rp.parentElement); }
+  const ms = e.target.closest('[data-ms]');
+  if (ms) { const it = ms.closest('[data-m]'), id = it.dataset.m;
+    if (ms.dataset.ms === 'tolak' && !arm(ms, 'Pasti tolak?')) return;
+    const { error } = await P.sb.from('permohonan').update({ status: ms.dataset.ms, selesai: new Date().toISOString() }).eq('id', id);
+    if (error) { msg('Gagal: ' + error.message, 1); return; }
+    MOHON = MOHON.filter(x => x.id !== id); drawInbox(); return; }
+  const ig = e.target.closest('[data-ingat]');
+  if (ig) { const id = ig.dataset.ingat, r = rows.find(x => x.id === id), patch = { peringatan: new Date().toISOString(), peringatan_kali: (r.peringatan_kali || 0) + 1 };
+    const { error } = await P.sb.from('profiles').update(patch).eq('id', id);
+    if (!error) { Object.assign(r, patch); setTimeout(drawInbox, 300); } else msg('Peringatan dibuka tetapi tidak direkod — jalankan bahagian 17 setup.sql.', 1);
+    return; }
+  const au = e.target.closest('[data-auto]'), hn = e.target.closest('[data-hantar]');
+  if (au || hn) { const b = au || hn, am = t => { const m = $('#autoMsg'); if (m) { m.textContent = t; m.classList.toggle('e', /^Ralat|gagal/i.test(t)); } };
+    const body = hn ? { action: 'satu', id: hn.dataset.hantar } : au.dataset.auto === 'uji' ? { action: 'uji', telefon: $('#ujiNo').value } : { action: 'jalan' };
+    if (au && au.dataset.auto === 'uji' && !$('#ujiNo').value.trim()) { am('Ralat: isi nombor telefon ujian.'); return; }
+    b.disabled = true; am('Menghantar…');
+    const { data, error } = await P.sb.functions.invoke('peringatan', { body });
+    b.disabled = false;
+    let m = data && data.error; if (error) { try { m = (await error.context.json()).error; } catch (_) { m = error.message; } }
+    if (m) { am('Ralat: ' + m); msg('WhatsApp gagal: ' + m, 1); }
+    else if (body.action === 'jalan') { const t = `✓ Peringatan auto: ${data.dihantar} dihantar${data.gagal.length ? ', ' + data.gagal.length + ' gagal (lihat log)' : ''}. Pengguna lain belum sampai giliran.`; am(t); msg(t, data.gagal.length && !data.dihantar); }
+    else { am('✓ Dihantar'); msg('✓ WhatsApp dihantar'); }
+    if (body.action !== 'uji') { await load(); } else loadMohon();
+    return; }
+  const tt = e.target.closest('[data-tutup]');
+  if (tt) { if (!arm(tt, 'Pasti?')) return; const id = tt.dataset.tutup; const { error } = await P.sb.from('profiles').update({ inbox_tutup: true }).eq('id', id);
+    if (error) { msg('Gagal: ' + error.message + ' — jalankan bahagian 17 setup.sql.', 1); return; }
+    rows.find(x => x.id === id).inbox_tutup = true; drawInbox(); }
+});
 const draw = () => {
   const q = $('#q').value.trim().toLowerCase(), f = $('#f').value;
   const on = r => P.access(r);
   $('#kpi').innerHTML = [[rows.length, 'jumlah akaun'], [rows.filter(on).length, 'aktif'], [rows.filter(r => !on(r)).length, 'menunggu / tamat'], [rows.filter(r => (r.minta || []).some(k => !(r.produk || []).includes(k)) || r.minta_lain).length, 'ada permohonan']].map(k => `<div><b>${esc(k[0])}</b>${k[1]}</div>`).join('');
+  if (q.length < 2 && !f) { $('#tb').innerHTML = '<tr class="hint"><td colspan="7">Taip nama, email, sekolah atau telefon (sekurang-kurangnya 2 huruf) untuk paparkan pengguna.</td></tr>'; return; }
   const list = rows.filter(r => (!q || [r.nama, r.email, r.sekolah, r.telefon].join(' ').toLowerCase().includes(q)) && (!f || (f === 'on') === on(r)));
   $('#tb').innerHTML = list.length ? list.map(r => `<tr data-id="${esc(r.id)}">
     <td>${r.is_admin || r.id === ME ? '' : `<input type="checkbox" data-sel="${esc(r.id)}" ${SEL.has(r.id) ? 'checked' : ''} aria-label="Pilih ${esc(r.email)}" style="min-height:0;width:18px;height:18px">`}</td>
@@ -146,7 +251,7 @@ const draw = () => {
     <td><label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" data-k="aktif" ${r.aktif ? 'checked' : ''} style="min-height:0;width:18px;height:18px"> Aktif</label><span class="st ${on(r) ? 'on' : 'off'}">${on(r) ? 'Boleh guna' : 'Tiada akses'}</span></td>
     <td><div class="chk">${[['*', 'Premium: semua subjek'], ...Object.entries(P.config.produk)].map(([k, v]) => `<label title="${esc(v)}"><input type="checkbox" data-p="${k}" ${(r.produk || []).includes(k) ? 'checked' : ''}>${k === '*' ? 'SEMUA' : k.toUpperCase()}</label>`).join('')}</div></td>
     <td><input type="date" data-k="tamat" value="${esc(r.tamat || '')}" aria-label="Tarikh tamat"></td>
-    <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="y" type="button" data-a="minta">Aktifkan seperti diminta</button><button type="button" data-a="simpan">Simpan</button><button class="o" type="button" data-a="sesi" title="Benarkan log masuk semula di peranti baharu">Reset sesi</button>${r.is_admin || r.id === ME ? '' : '<button class="pd" type="button" data-a="padam" style="margin:0">Padam</button>'}</div></td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:24px">Tiada pengguna.</td></tr>';
+    <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="y" type="button" data-a="minta">Aktifkan seperti diminta</button><button type="button" data-a="simpan">Simpan</button><button class="o" type="button" data-a="sesi" title="Benarkan log masuk semula di peranti baharu">Reset sesi</button>${r.is_admin ? '' : '<button class="o" type="button" data-a="pw">Reset kata laluan</button>'}${r.is_admin || r.id === ME ? '' : '<button class="pd" type="button" data-a="padam" style="margin:0">Padam</button>'}</div></td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:24px">Tiada pengguna.</td></tr>';
 };
 const save = async (id, patch) => {
   const { error } = await P.sb.from('profiles').update(patch).eq('id', id);
@@ -157,6 +262,7 @@ $('#tb').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const tr = b.closest('tr'), id = tr.dataset.id;
   if (b.dataset.a === 'minta') { const r = rows.find(z => z.id === id), add = (r.minta || []).filter(k => P.config.produk[k]); if (!add.length) { msg('Pengguna ini tiada permohonan subjek yang tersenarai. Tandakan produk secara manual.', 1); return; } return save(id, { aktif: true, produk: [...new Set([...(r.produk || []), ...add])], tamat: r.tamat && r.tamat > yearEnd() ? r.tamat : yearEnd() }); }
   if (b.dataset.a === 'sesi') return save(id, { sesi: null });
+  if (b.dataset.a === 'pw') { if (!arm(b, 'Pasti reset?')) return; return resetPw(id, b, b.parentElement); }
   if (b.dataset.a === 'padam') { if (!arm(b, 'Pasti padam?')) return; return padamUser([id], b); }
   save(id, { aktif: tr.querySelector('[data-k=aktif]').checked, produk: [...tr.querySelectorAll('[data-p]:checked')].map(x => x.dataset.p), tamat: tr.querySelector('[data-k=tamat]').value || null });
 });
