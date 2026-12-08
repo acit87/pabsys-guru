@@ -100,13 +100,18 @@ const loadPay = async () => {
 const drawPay = () => {
   const data0 = window.PAYALL || [], q = $('#q2').value.trim().toLowerCase(), rm = n => 'RM' + (n / 100).toFixed(2), guru = k => rows.filter(r => r.kod_sekolah === k).length;
   const data = q.length >= 2 ? data0.filter(b => [b.nama, b.email, b.sekolah, b.billcode, b.refno, b.kod_sekolah].join(' ').toLowerCase().includes(q)) : data0.filter(b => b.status !== 'berjaya');
+  // Pengguna yang daftar tetapi belum tekan butang bayar (tiada rekod bayaran langsung).
+  const adaRekod = new Set(data0.map(b => b.pengguna));
+  const belumMula = rows.filter(r => !r.is_admin && !P.access(r) && !adaRekod.has(r.id) && (q.length < 2 || [r.nama, r.email, r.sekolah].join(' ').toLowerCase().includes(q)))
+    .map(r => ({ _maya: 1, pengguna: r.id, nama: r.nama, email: r.email, sekolah: r.sekolah, pakej: 'basic', produk: (r.minta || []).filter(k => P.config.produk[k]), amaun: (r.minta || []).filter(k => P.config.produk[k]).length * 3500, status: 'belum mula', dicipta: r.dicipta }));
+  data.push(...belumMula); data.sort((a, b) => String(b.dibayar || b.dicipta || '').localeCompare(String(a.dibayar || a.dicipta || '')));
   const kosong = q.length >= 2 ? 'Tiada bayaran sepadan.' : 'Tiada bayaran yang belum selesai. Taip nama di kotak carian untuk melihat bayaran yang sudah berjaya.';
   $('#tb2').innerHTML = data.length ? data.map(b => `<tr><td style="white-space:nowrap">${esc((b.dibayar || b.dicipta || '').slice(0, 16).replace('T', ' '))}</td>
     <td><b>${esc(b.nama || '—')}</b><small>${esc(b.email || '')}</small>${b.sekolah ? `<small>${esc(b.sekolah)}</small>` : ''}</td>
     <td>${b.pakej === 'premium' ? 'Premium sekolah' : 'Basic'}<small>${b.pakej === 'premium' ? (b.kod_sekolah ? `Kod ${esc(b.kod_sekolah)} · ${guru(b.kod_sekolah)} guru` : '') : esc((b.produk || []).map(k => k.toUpperCase()).join(', '))}</small></td>
     <td><b>${rm(b.amaun)}</b>${b.promo ? `<small>Promo ${esc(b.promo)}${b.diskaun_sen ? ' (−' + rm(b.diskaun_sen) + ')' : ''}</small>` : ''}</td>
-    <td><span class="st ${b.status === 'berjaya' ? 'on' : 'off'}">${esc(b.status === 'semakan' ? 'menunggu kelulusan' : b.status)}</span><small>${b.kaedah === 'tng' ? 'DuitNow QR' : 'FPX'}</small>${b.resit ? `<a href="#" data-resit="${esc(b.resit)}" class="rs">Lihat resit</a>` : ''}${b.kaedah === 'tng' && b.status === 'semakan' ? `<div class="tngAct"><button type="button" data-tng="${esc(b.id)}" data-ok="1">Sahkan</button><button type="button" data-tng="${esc(b.id)}" data-ok="" class="no">Tolak</button></div>` : ''}${b.status !== 'berjaya' ? `<div><button type="button" class="pd" data-padam="${esc(b.id)}" data-rf="${esc(b.resit || '')}">Padam</button></div>` : ''}</td>
-    <td><small>${esc(b.billcode || '')}</small><small>${esc(b.refno || '')}</small></td></tr>`).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">${kosong}</td></tr>`;
+    <td>${b._maya ? '<span class="st off">belum bayar</span><small>Belum tekan butang Bayar</small></td><td><small>—</small></td></tr>' : `<span class="st ${b.status === 'berjaya' ? 'on' : 'off'}">${esc(b.status === 'semakan' ? 'menunggu kelulusan' : b.status)}</span><small>${b.kaedah === 'tng' ? 'DuitNow QR' : 'FPX'}</small>${b.resit ? `<a href="#" data-resit="${esc(b.resit)}" class="rs">Lihat resit</a>` : ''}${b.kaedah === 'tng' && b.status === 'semakan' ? `<div class="tngAct"><button type="button" data-tng="${esc(b.id)}" data-ok="1">Sahkan</button><button type="button" data-tng="${esc(b.id)}" data-ok="" class="no">Tolak</button></div>` : ''}${b.status !== 'berjaya' ? `<div><button type="button" class="pd" data-padam="${esc(b.id)}" data-rf="${esc(b.resit || '')}">Padam</button></div>` : ''}</td>
+    <td><small>${esc(b.billcode || '')}</small><small>${esc(b.refno || '')}</small></td></tr>`}`).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">${kosong}</td></tr>`;
 };
 const loadStat = async (bay) => {
   const t = (n, msg) => `<tr><td colspan="${n}" style="text-align:center;color:var(--mut);padding:20px">${msg}</td></tr>`;
