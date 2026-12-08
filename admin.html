@@ -19,7 +19,7 @@ main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 60px}
 .bulk{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff7ed;border:1px solid #f0c9c0;border-radius:14px;padding:8px 12px;margin:8px 0}.bulk .pdAll{margin:0}.bulk .o{min-height:40px;border-radius:12px;padding:0 14px;font-weight:700;cursor:pointer;background:#fff;border:1px solid var(--line,#ddd)}
 .tngAct{display:flex;gap:6px;margin-top:6px}.tngAct button{min-height:36px;border:0;border-radius:10px;padding:0 12px;font-weight:700;cursor:pointer;background:#0f7a5f;color:#fff}.tngAct button.no{background:#fff;color:#c2412d;border:1px solid #f0c9c0}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
-.kpi div{background:#fff;border-radius:16px;padding:14px 16px}.kpi b{display:block;font:900 28px Nunito,sans-serif}
+.kpi div,.kpi .kp{background:#fff;border-radius:16px;padding:14px 16px}.kpi .kp{display:block;text-align:left;font:500 15px Inter,sans-serif;color:var(--ink);border:1px solid transparent;min-height:0;white-space:normal}.kpi .kp:hover{border-color:var(--b)}.kpi b{display:block;font:900 28px Nunito,sans-serif}
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
 input,select{font:15px Inter,sans-serif;padding:9px 12px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
 .tools input{flex:1 1 260px}
@@ -57,7 +57,7 @@ a.wa{display:inline-flex;align-items:center;min-height:40px;border-radius:10px;p
   <h2 style="font:900 22px Nunito,sans-serif;margin:8px 0 10px">Permohonan baru</h2>
   <div class="inbox" id="inbox"><p class="empty">Memuatkan…</p></div>
   <h2 style="font:900 22px Nunito,sans-serif;margin:8px 0 10px">Cari pengguna</h2>
-  <div class="tools"><input id="q" type="search" placeholder="Cari nama, email, sekolah atau telefon…" aria-label="Cari pengguna"><select id="f" aria-label="Tapis status"><option value="">Semua</option><option value="off">Menunggu pembayaran</option><option value="on">Aktif</option></select><button class="o" type="button" id="re">Muat semula</button></div>
+  <div class="tools"><input id="q" type="search" placeholder="Cari nama, email, sekolah atau telefon…" aria-label="Cari pengguna"><select id="f" aria-label="Tapis status"><option value="">Pilih paparan…</option><option value="all">Semua pengguna</option><option value="off">Belum bayar / tamat</option><option value="on">Aktif</option><option value="minta">Minta subjek tambahan</option></select><button class="o" type="button" id="re">Muat semula</button></div>
   <div class="bulk" id="bulk" hidden><b id="nSel">0 dipilih</b><button type="button" class="pdAll" id="padamPilih">Padam pengguna dipilih</button><button type="button" class="o" id="batalPilih">Batal pilihan</button></div>
   <div class="scroll"><table><thead><tr><th style="width:34px"><input type="checkbox" id="selAll" aria-label="Pilih semua" style="min-height:0;width:18px;height:18px"></th><th>Pengguna</th><th>Daftar</th><th>Status</th><th>Produk</th><th>Tamat</th><th>Tindakan</th></tr></thead><tbody id="tb"></tbody></table></div>
   <h2 style="font:900 22px Nunito,sans-serif;margin:28px 0 10px">Bayaran</h2>
@@ -195,7 +195,13 @@ const drawInbox = () => {
   const sem = BAY.filter(b => b.status === 'semakan');
   out.push(sec('Resit pembayaran perlu disemak', sem.length, sem.length ? sem.map(b => `<div class="it"><div class="who"><b>${esc(b.nama || '—')}</b><small>${esc(b.email || '')} · ${esc((b.dicipta || '').slice(0, 16).replace('T', ' '))}</small><small>${b.pakej === 'premium' ? 'Premium sekolah' : 'Basic: ' + esc((b.produk || []).map(k => k.toUpperCase()).join(', '))} · <b>${RM(b.amaun)}</b></small></div>
     <div class="act">${b.resit ? `<a href="#" data-resit="${esc(b.resit)}" class="rs" style="margin:0 6px 0 0">Lihat resit</a>` : ''}<div class="tngAct" style="margin:0"><button type="button" data-tng="${esc(b.id)}" data-ok="1">Sahkan</button><button type="button" data-tng="${esc(b.id)}" data-ok="" class="no">Tolak</button></div></div></div>`).join('') : '<p class="empty">Tiada resit menunggu.</p>'));
-  // 3. Belum bayar / belum muat naik resit
+  // 3. Permintaan subjek tambahan (pengguna aktif)
+  const ml = rows.filter(mintaLebih);
+  out.push(sec('Minta subjek tambahan', ml.length, ml.length ? ml.map(r => { const lebih = (r.minta || []).filter(k => !(r.produk || []).includes(k));
+    return `<div class="it" data-u="${esc(r.id)}"><div class="who"><b>${esc(r.nama || '—')}</b><small>${esc(r.email)} · aktif: ${esc((r.produk || []).map(k => k === '*' ? 'SEMUA' : k.toUpperCase()).join(', '))}</small>
+      <small style="color:#8a5a00">${lebih.length ? '<b>Minta dibuka:</b> ' + esc(lebih.map(k => P.config.produk[k] || k.toUpperCase()).join(', ')) : ''}${r.minta_lain ? (lebih.length ? ' · ' : '') + '<b>Subjek belum ada:</b> ' + esc(r.minta_lain) : ''}</small></div>
+      <div class="act">${lebih.some(k => P.config.produk[k]) ? `<button type="button" class="y" data-buka="${esc(r.id)}">Buka subjek diminta</button>` : ''}<button type="button" class="o" data-siap="${esc(r.id)}" title="Padam permintaan daripada senarai">Selesai</button></div></div>`; }).join('') : '<p class="empty">Tiada permintaan.</p>'));
+  // 4. Belum bayar / belum muat naik resit
   const ada = new Set(BAY.filter(b => b.status === 'semakan' || b.status === 'berjaya').map(b => b.pengguna));
   const belum = rows.filter(r => !r.is_admin && !on(r) && !r.inbox_tutup && !ada.has(r.id));
   const nm = id => { const r = rows.find(x => x.id === id); return r ? (r.nama || r.email) : ''; };
@@ -240,17 +246,26 @@ $('#inbox').addEventListener('click', async e => {
     else { am('✓ Dihantar'); msg('✓ WhatsApp dihantar'); }
     if (body.action !== 'uji') { await load(); } else loadMohon();
     return; }
+  const bk = e.target.closest('[data-buka]'), sp = e.target.closest('[data-siap]');
+  if (bk) { const r = rows.find(x => x.id === bk.dataset.buka), add = (r.minta || []).filter(k => P.config.produk[k]);
+    if (!arm(bk, 'Pasti buka (tanpa bayaran)?')) return;
+    await save(r.id, { produk: [...new Set([...(r.produk || []), ...add])], minta: [], minta_lain: r.minta_lain || null }); drawInbox(); return; }
+  if (sp) { if (!arm(sp, 'Pasti?')) return; const r = rows.find(x => x.id === sp.dataset.siap);
+    await save(r.id, { minta: (r.minta || []).filter(k => (r.produk || []).includes(k)), minta_lain: null }); drawInbox(); return; }
   const tt = e.target.closest('[data-tutup]');
   if (tt) { if (!arm(tt, 'Pasti?')) return; const id = tt.dataset.tutup; const { error } = await P.sb.from('profiles').update({ inbox_tutup: true }).eq('id', id);
     if (error) { msg('Gagal: ' + error.message + ' — jalankan bahagian 17 setup.sql.', 1); return; }
     rows.find(x => x.id === id).inbox_tutup = true; drawInbox(); }
 });
+// Pengguna AKTIF yang meminta subjek yang belum dibuka, atau subjek yang belum ada dalam sistem.
+const mintaLebih = r => !r.is_admin && P.access(r) && ((r.minta || []).some(k => !(r.produk || []).includes('*') && !(r.produk || []).includes(k)) || !!(r.minta_lain || '').trim());
+$('#kpi').addEventListener('click', e => { const b = e.target.closest('[data-kf]'); if (!b) return; $('#f').value = b.dataset.kf; $('#q').value = ''; draw(); $('#q').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 const draw = () => {
   const q = $('#q').value.trim().toLowerCase(), f = $('#f').value;
   const on = r => P.access(r);
-  $('#kpi').innerHTML = [[rows.length, 'jumlah akaun'], [rows.filter(on).length, 'aktif'], [rows.filter(r => !on(r)).length, 'menunggu / tamat'], [rows.filter(r => (r.minta || []).some(k => !(r.produk || []).includes(k)) || r.minta_lain).length, 'ada permohonan']].map(k => `<div><b>${esc(k[0])}</b>${k[1]}</div>`).join('');
+  $('#kpi').innerHTML = [[rows.length, 'jumlah akaun', 'all'], [rows.filter(on).length, 'aktif', 'on'], [rows.filter(r => !on(r)).length, 'belum bayar / tamat', 'off'], [rows.filter(mintaLebih).length, 'minta subjek tambahan', 'minta']].map(k => `<button type="button" class="kp" data-kf="${k[2]}"><b>${esc(k[0])}</b>${k[1]}</button>`).join('');
   if (q.length < 2 && !f) { $('#tb').innerHTML = '<tr class="hint"><td colspan="7">Taip nama, email, sekolah atau telefon (sekurang-kurangnya 2 huruf) untuk paparkan pengguna.</td></tr>'; return; }
-  const list = rows.filter(r => (!q || [r.nama, r.email, r.sekolah, r.telefon].join(' ').toLowerCase().includes(q)) && (!f || (f === 'on') === on(r)));
+  const list = rows.filter(r => (!q || [r.nama, r.email, r.sekolah, r.telefon].join(' ').toLowerCase().includes(q)) && (!f || f === 'all' || (f === 'minta' ? mintaLebih(r) : (f === 'on') === on(r))));
   $('#tb').innerHTML = list.length ? list.map(r => `<tr data-id="${esc(r.id)}">
     <td>${r.is_admin || r.id === ME ? '' : `<input type="checkbox" data-sel="${esc(r.id)}" ${SEL.has(r.id) ? 'checked' : ''} aria-label="Pilih ${esc(r.email)}" style="min-height:0;width:18px;height:18px">`}</td>
     <td><b>${esc(r.nama || '—')}</b>${r.is_admin ? ' <span class="st on">admin</span>' : ''}<small>${esc(r.email)}</small><small>${esc(r.telefon || '')}${r.sekolah ? ' · ' + esc(r.sekolah) : ''}</small>${r.kod_sekolah ? `<small>Kod sekolah: <b>${esc(r.kod_sekolah)}</b></small>` : ''}${(r.minta || []).length || r.minta_lain ? `<small style="color:#8a5a00"><b>Minta:</b> ${esc([...(r.minta || []).map(k => k.toUpperCase()), r.minta_lain].filter(Boolean).join(', '))}</small>` : ''}</td>
