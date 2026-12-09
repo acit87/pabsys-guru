@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1330">
+<title>eRPH Guru · RPH 2027</title>
+<meta name="description" content="eRPH Guru: jana RPH dan RPT 2027 sekolah rendah secara automatik untuk 72 subjek. KSSR Tahun 2–6, KP2027 Tahun 1 dan Prasekolah. RPT 2027 percuma, RPH dari RM35 satu subjek.">
+<link rel="canonical" href="https://pabsys.my/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#0a1330;--navy2:#13235a;--gold:#d8b25a;--gold2:#f3dc9b;--ink:#141b2d;--mut:#5b6478;--line:#e3e7f0;--soft:#f5f6fa;--ok:#0f7a5f;--err:#c2412d;--r:20px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 Inter,system-ui,sans-serif;color:var(--ink);min-height:100vh;background:
+  radial-gradient(900px 520px at 12% -6%,rgba(216,178,90,.22),transparent 60%),
+  radial-gradient(800px 600px at 100% 0%,rgba(74,108,255,.28),transparent 60%),
+  radial-gradient(700px 500px at 50% 110%,rgba(216,178,90,.14),transparent 60%),
+  linear-gradient(165deg,#0a1330 0%,#101d4a 50%,#0a1330 100%);}
+html{background:#0a1330}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23f3dc9b' stroke-width='1.2'%3E%3Cpath d='M48 8l11 29 29 11-29 11-11 29-11-29-29-11 29-11z'/%3E%3Cpath d='M48 26l6 16 16 6-16 6-6 16-6-16-16-6 16-6z'/%3E%3Cpath d='M0 0l20 20M96 0L76 20M0 96l20-20M96 96L76 76'/%3E%3C/g%3E%3C/svg%3E");background-size:96px 96px}
+h1,h2,h3{margin:0;line-height:1.12}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.page{position:relative;max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0}
+.logo{display:inline-flex;align-items:center;gap:10px;color:#fff;font:800 20px Inter,sans-serif;text-decoration:none;letter-spacing:-.01em}
+.logo i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,var(--gold2),var(--gold));box-shadow:0 6px 18px -6px rgba(216,178,90,.7)}
+.logo small{display:block;font:600 11px Inter,sans-serif;color:var(--gold2);letter-spacing:.14em;text-transform:uppercase}
+.nav{display:flex;gap:8px;align-items:center}
+.nav a{color:#dfe5f5;text-decoration:none;font-weight:600;font-size:15px;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover{background:rgba(255,255,255,.08)}
+.nav a.cta{border:1px solid rgba(243,220,155,.5);color:var(--gold2)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,440px);gap:clamp(28px,5vw,64px);align-items:start;padding:clamp(12px,3vw,40px) 0 clamp(40px,6vw,80px)}
+.intro{padding-top:clamp(0px,4vw,56px)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--gold2);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(243,220,155,.35);border-radius:999px;padding:6px 14px;background:rgba(216,178,90,.08)}
+.hero h1{font:800 clamp(36px,5.4vw,60px)/1.06 "Playfair Display",Georgia,serif;color:#fff;margin:18px 0 0;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:#cfd6ea;font-size:18px;margin:18px 0 0;max-width:32em}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px;max-width:560px}
+.stats div{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);border-radius:16px;padding:14px 16px;color:#cfd6ea;font-size:13px;line-height:1.4;backdrop-filter:blur(6px)}
+.stats b{display:block;color:#fff;font:700 22px "Playfair Display",serif;margin-bottom:2px}
+
+/* card */
+.card{position:relative;background:#fff;border-radius:24px;padding:clamp(20px,3vw,30px);box-shadow:0 40px 80px -40px rgba(0,0,0,.65),0 0 0 1px rgba(216,178,90,.25)}
+.card::before{content:"";position:absolute;left:24px;right:24px;top:0;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold))}
+.card h2{font:800 24px "Playfair Display",serif}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px;margin-bottom:8px}
+.tabs button{min-height:44px;border:0;border-radius:11px;background:transparent;font:700 15px Inter,sans-serif;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(10,19,48,.1)}
+label.f{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input:not([type=checkbox]){width:100%;font:16px Inter,sans-serif;padding:11px 14px;min-height:48px;border-radius:12px;border:1px solid var(--line);color:var(--ink);background:#fff;transition:border-color .15s,box-shadow .15s}
+input:not([type=checkbox]):focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(216,178,90,.2)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:14px;border:0;font:700 16px Inter,sans-serif;cursor:pointer;background:linear-gradient(135deg,#1b2c6b,var(--navy));color:#fff;text-decoration:none;margin-top:18px;transition:transform .15s,box-shadow .15s;box-shadow:0 10px 24px -12px rgba(10,19,48,.8)}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy);box-shadow:0 10px 24px -12px rgba(216,178,90,.9)}
+.btn.o{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.msg{font-weight:600;font-size:14px;min-height:20px;margin:10px 0 0;color:var(--ok)}.msg.e{color:var(--err)}
+.small{font-size:13px;color:var(--mut);margin:10px 0 0}
+
+/* pilihan subjek: rak buku */
+.shelves{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:6px 22px}
+.shelf{margin-top:10px;min-width:0}
+.shelf h4{margin:0 0 8px;font:800 15px Inter,sans-serif;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.shelf .hint{font-weight:500;font-size:12px;color:var(--mut)}
+.rak{display:flex;gap:14px;overflow-x:auto;padding:6px 4px 16px;scroll-snap-type:x proximity;position:relative;
+  background:linear-gradient(#0000 calc(100% - 12px),#c9a35a calc(100% - 12px),#e8c98a calc(100% - 9px),#9c7a3c calc(100% - 4px),#0000 calc(100% - 4px)) no-repeat;background-size:max(100%,var(--w,100%)) 100%}
+.bk{position:relative;flex:none;width:104px;scroll-snap-align:start;cursor:pointer;perspective:600px}
+.bk input{position:absolute;opacity:0;width:1px;height:1px}
+.bkc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;aspect-ratio:3/4.3;border-radius:3px 10px 10px 3px;overflow:hidden;color:#fff;padding:8px 8px 8px 14px;
+  background:linear-gradient(155deg,var(--c1),var(--c2));
+  box-shadow:inset 6px 0 0 rgba(0,0,0,.25),inset 8px 0 0 rgba(255,255,255,.15),inset -1px 0 0 rgba(255,255,255,.25),3px 0 0 #f3efe4,4px 0 0 #d8d2c2,5px 1px 0 #f3efe4,6px 2px 0 #cfc8b6,0 12px 16px -10px rgba(10,19,48,.65);
+  transform-origin:left center;transition:transform .25s,box-shadow .25s}
+.bkc::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,255,255,.28),rgba(255,255,255,0) 38%),radial-gradient(90px 60px at 80% 0,rgba(255,255,255,.25),transparent 70%);pointer-events:none}
+.bkc .cr{position:absolute;inset:0;width:100%;height:100%}
+.bkc .top{position:relative;margin-top:auto;font-size:8px;letter-spacing:.16em;font-weight:700;opacity:.8;border-top:1px solid rgba(255,255,255,.35);padding:5px 22px 0 0;width:100%;text-align:left}
+.bkc .ic{position:relative;margin:10px 0 6px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);box-shadow:0 0 0 1px rgba(255,255,255,.35),0 6px 12px -6px rgba(0,0,0,.5)}
+.bkc b{position:relative;font:700 12.5px/1.15 "Playfair Display",Georgia,serif;text-wrap:balance;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.bkc .rb{position:relative;margin-top:14px;background:linear-gradient(135deg,#f3dc9b,#d8b25a);color:#0a1330;font:800 11px Inter,sans-serif;padding:4px 10px;border-radius:999px;box-shadow:0 3px 6px -3px rgba(0,0,0,.5)}
+.bkc .tick{position:absolute;bottom:4px;right:5px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.bkc .tick::before{content:"+";position:absolute;inset:0;display:grid;place-items:center;color:#0a1330;font:700 18px/1 Inter,sans-serif}
+.bk:hover .bkc{transform:rotateY(-14deg)}
+.bk input:checked+.bkc{transform:translateY(-6px);box-shadow:inset 6px 0 0 rgba(0,0,0,.25),3px 0 0 #f3efe4,4px 0 0 #d8d2c2,0 0 0 3px #d8b25a,0 18px 22px -12px rgba(10,19,48,.75)}
+.bk input:checked+.bkc .tick{background:#0f7a5f}.bk input:checked+.bkc .tick::before{content:"";background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.bk input:focus-visible+.bkc{outline:3px solid var(--gold);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.bkc{transition:none}.bk:hover .bkc{transform:none}}
+/* chips subjek */
+.pickbox{border:1px solid var(--line);border-radius:16px;padding:12px 10px 10px 14px;margin-top:14px;max-height:520px;overflow-y:auto}
+.pickbox legend{font-weight:700;font-size:14px;padding:0 6px}
+.grp{margin-top:10px}.grp:first-child{margin-top:2px}
+.gl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;display:inline-flex}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:14px;cursor:pointer;transition:all .15s;user-select:none}
+.chip span::before{content:"";width:14px;height:14px;border-radius:4px;border:1.5px solid #b9c1d4;flex:none}
+.chip input:checked+span{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip input:checked+span::before{border-color:var(--gold2);background:var(--gold2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230a1330' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.chip input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.pill{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;background:var(--soft);font-size:13px;font-weight:600}
+
+/* dashboard */
+body.in .hero{grid-template-columns:minmax(0,1fr);max-width:860px;margin:0 auto}
+body.in .intro,body.in .harga{display:none}
+.dhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.av{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font:800 22px "Playfair Display",serif;color:var(--navy);background:linear-gradient(140deg,var(--gold2),var(--gold));flex:none}
+.dhead .who{flex:1 1 200px}
+.dhead h2{font-size:clamp(20px,5vw,24px)}
+.dhead .who p{margin:2px 0 0;color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.st{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.st.on{background:#e3f6ef;color:var(--ok)}.st.off{background:#fff3dc;color:#93610a}
+.panel{border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px;background:#fff}
+.panel h3{font:700 18px Inter,sans-serif;display:flex;align-items:center;gap:10px}
+.panel h3 .n{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--soft);font-size:14px;color:var(--navy)}
+.hl{background:linear-gradient(135deg,#0f1b45,var(--navy));color:#fff;border:0;position:relative;overflow:hidden}
+.hl::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(243,220,155,.35),transparent 70%)}
+.hl .small{color:#c8d0e6}
+.hl .pill{background:rgba(255,255,255,.1);color:#fff}
+.hl .chips{margin-top:12px}
+.hl .btn{position:relative;z-index:1}
+.paybar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.paybar .tot{font:700 17px Inter,sans-serif;margin:0}.paybar .tot s{color:var(--mut);font-weight:600;margin-left:6px;font-size:14px}
+.paybar .btn{width:auto;margin:0;padding:0 22px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pkj{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.pkj label{position:relative;display:flex;flex-direction:column;gap:4px;border:2px solid #e2e8f0;border-radius:16px;padding:16px;cursor:pointer;background:#fff}.pkj input{position:absolute;opacity:0}.pkj .pt{font:700 17px Inter,sans-serif}.pkj .ph{font:800 22px Inter,sans-serif;color:var(--navy)}.pkj .ph small{font-size:13px;font-weight:500;color:var(--mut,#64748b)}.pkj label>small{color:var(--mut,#64748b);line-height:1.4}.pkj label:has(input:checked){border-color:var(--navy);background:#eff6ff;box-shadow:0 0 0 3px #bfdbfe}.pkj label.g:has(input:checked){border-color:#b45309;background:#fff7ed;box-shadow:0 0 0 3px #fde68a}.pkj label:has(input:focus-visible){outline:2px solid #1d4ed8}#pakej .promo{margin-top:14px}#premBox #sk,#kodBox input{margin-bottom:12px}
+@media(max-width:640px){.pkj{grid-template-columns:1fr}}
+.alr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 10px}.alr label{position:relative;display:block;border:2px solid #e2e8f0;border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff}.alr input{position:absolute;opacity:0}.alr b{display:block;font-size:.95rem}.alr small{display:block;color:var(--mut,#64748b);font-size:.78rem;line-height:1.35;margin-top:2px}.alr label:has(input:checked){border-color:#b45309;background:#fff7ed;box-shadow:0 0 0 3px #fde68a}.alr label:has(input:focus-visible){outline:2px solid #1d4ed8}.alrInfo{font-size:.82rem;background:#f8fafc;border-radius:10px;padding:8px 10px;margin:0 0 12px;line-height:1.45}
+.duo .panel{margin-top:16px;display:flex;flex-direction:column}
+.duo .panel .btn{margin-top:auto}
+.duo .panel input{margin-bottom:12px}
+.promo{margin-top:14px;padding-top:4px;border-top:1px dashed var(--line)}.promo+.paybar{border-top:0;padding-top:0;margin-top:10px}.promo .f{margin-top:10px}.promo .small:empty{display:none}
+.prow{display:flex;gap:10px}.prow input{flex:1}.prow .btn{width:auto;margin:0;padding:0 20px;min-height:48px}
+.btn.tng{background:#005abb;box-shadow:0 10px 24px -12px rgba(0,90,187,.8)}
+.paybtn{display:flex;gap:10px;flex-wrap:wrap}.paybtn .btn{width:auto;margin:0;padding:0 20px}
+dialog#tngDlg,dialog#lupaDlg,dialog#pwDlg{border:0;border-radius:24px;padding:24px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 40px 80px -30px rgba(0,0,0,.6);color:var(--ink)}
+dialog#tngDlg::backdrop,dialog#lupaDlg::backdrop,dialog#pwDlg::backdrop{background:rgba(10,19,48,.7)}
+#tngDlg h2,#lupaDlg h2,#pwDlg h2{font:800 22px "Playfair Display",serif;margin:0 30px 6px 0}
+#tngDlg .x,#lupaDlg .x,#pwDlg .x{position:absolute;right:14px;top:14px}#tngDlg .x button,#lupaDlg .x button,#pwDlg .x button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer}
+#tngDlg .steps{padding-left:20px;margin:10px 0;font-size:14px;color:var(--mut)}#tngDlg .steps li{margin:6px 0}
+#tngDlg .qr{display:block;width:min(280px,100%);height:auto;margin:6px auto;border-radius:16px}
+#tngDlg .amt{background:#eef5ff;border-radius:14px;padding:12px 14px;text-align:center;font-size:13px;color:var(--mut)}#tngDlg .amt b{display:block;font:800 28px Inter,sans-serif;color:#005abb}#tngDlg .amt small{display:block}
+.wait{background:#eef5ff;border:1px solid #c9dcf7;border-radius:16px;padding:14px 16px;margin-top:16px;font-size:14px;color:#1e3a8a}.wait b{display:block;font-size:15px;margin-bottom:2px}
+#tngDlg .up{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:2px dashed #b9c8e6;border-radius:14px;padding:10px;margin-top:6px;cursor:pointer;font-weight:700;color:#005abb;text-align:center;overflow-wrap:anywhere}
+#tngDlg .up.ok{border-style:solid;border-color:#0f7a5f;color:#0f7a5f;background:#e3f6ef}#tngDlg .up input{position:absolute;opacity:0;width:1px;height:1px}#tngDlg .up:focus-within{outline:3px solid var(--gold)}
+dialog#okDlg,dialog#lupaOk{border:0;border-radius:24px;padding:28px 24px 22px;width:min(400px,calc(100vw - 24px));text-align:center;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);color:var(--ink)}
+dialog#okDlg::backdrop,dialog#lupaOk::backdrop{background:rgba(10,19,48,.7)}
+#okDlg .okI,#lupaOk .okI{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:linear-gradient(135deg,#16a34a,#0f7a5f);box-shadow:0 10px 24px -10px rgba(15,122,95,.8)}
+#okDlg h2,#lupaOk h2{font:800 24px "Playfair Display",serif;margin:0 0 8px}#okDlg p,#lupaOk p{margin:0;color:var(--mut)}
+.lupa{display:block;margin:10px auto 0;background:none;border:0;color:#005abb;font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline;padding:8px}
+#lupaDlg p.s,#pwDlg p.s{margin:0 0 6px;color:var(--mut);font-size:14px}
+.kod{background:linear-gradient(135deg,#fff8e6,#fdf0cc);border:1px solid #f0d998;border-radius:16px;padding:14px 16px;margin-top:16px;font-size:14px}
+.kod b{font:800 26px "Playfair Display",serif;letter-spacing:.06em;display:block;color:var(--navy);margin:4px 0}
+.more{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.more summary{font-weight:700;cursor:pointer;min-height:28px}
+.foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.foot .btn{flex:1;margin:0;min-width:160px}
+
+/* harga */
+.harga{padding:clamp(20px,4vw,40px) 0 clamp(48px,7vw,96px);scroll-margin-top:20px}
+.sh{text-align:center;color:#fff;max-width:640px;margin:0 auto 34px}
+.sh h2{font:800 clamp(30px,4vw,44px) "Playfair Display",serif}
+.sh p{color:#cfd6ea;margin:12px 0 0}
+.pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:940px;margin:0 auto;align-items:stretch}
+.pkc{position:relative;background:#fff;border-radius:26px;padding:30px;display:flex;flex-direction:column;box-shadow:0 30px 60px -36px rgba(0,0,0,.7)}
+.pkc.pre{background:linear-gradient(160deg,#13235a,#0a1330);color:#fff;border:1px solid rgba(243,220,155,.55)}
+.ribbon{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy);font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:6px 16px;border-radius:999px;white-space:nowrap}
+.tag{align-self:flex-start;border-radius:999px;padding:4px 12px;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--soft);color:var(--navy2)}
+.pkc.pre .tag{background:rgba(243,220,155,.12);color:var(--gold2)}
+.pkc h3{font:800 26px "Playfair Display",serif;margin:14px 0 4px}
+.pkc .sub{color:var(--mut);margin:0;font-size:15px}.pkc.pre .sub{color:#c8d0e6}
+.rm{font:800 50px "Playfair Display",serif;line-height:1;margin:18px 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rm s{font:600 20px Inter,sans-serif;color:#9aa3b8}
+.rm small{font:600 14px Inter,sans-serif;color:var(--mut)}
+.pkc.pre .rm{color:var(--gold2)}.pkc.pre .rm small{color:#c8d0e6}
+.pkc ul{margin:18px 0 0;padding:18px 0 0;border-top:1px solid var(--line);list-style:none;display:grid;gap:10px;flex:1}
+.pkc.pre ul{border-color:rgba(255,255,255,.12)}
+.pkc li{padding-left:30px;position:relative;font-size:15px}
+.pkc li::before{content:"";position:absolute;left:0;top:3px;width:20px;height:20px;border-radius:50%;background:#e3f6ef url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%230f7a5f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat}
+.pkc.pre li::before{background:rgba(243,220,155,.16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23f3dc9b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat}
+.site-foot{border-top:1px solid rgba(255,255,255,.1);padding:22px 0 30px;color:#9aa6c6;font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.site-foot a{color:var(--gold2);text-decoration:none}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .intro{text-align:center}.lead{margin-left:auto;margin-right:auto}.stats{margin-left:auto;margin-right:auto}
+  .pk{grid-template-columns:minmax(0,1fr);max-width:520px}
+  .pkc.pre{margin-top:8px}
+}
+@media(max-width:600px){
+  .nav a:not(.cta){display:none}
+  .logo small{display:none}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats div{padding:10px;font-size:12px}.stats b{font-size:18px}
+  .lead{font-size:16px}
+  .row2,.duo{grid-template-columns:minmax(0,1fr)}
+  .duo{gap:0}
+  .paybar .btn{width:100%}
+  .pkc{padding:24px}
+  .rm{font-size:42px}
+}
+.bk.on .bkc .tick{background:#0f7a5f}.bk.on .bkc .tick::before{content:"✓";color:#fff;background:none}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="logo" href="index.html" aria-label="eRPH Guru — laman utama"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a1330" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h5"/></svg></i><span>eRPH Guru<small>RPH 2027</small></span></a>
+    <nav class="nav"><a href="#harga" id="navPk">Pakej &amp; harga</a><a href="#akaun" class="cta" id="navAk">Log masuk</a></nav>
+  </header>
+
+  <main class="hero" id="akaun">
+    <div class="intro">
+      <span class="eyebrow">✦ Sesi persekolahan 2027</span>
+      <h1>RPH 2027 anda, <em>siap dalam beberapa saat.</em></h1>
+      <p class="lead">RPH harian, RPH setahun dalam Word dan RPT 2027 — disusun mengikut DSKP dan Kurikulum Persekolahan 2027. Daftar, bayar melalui DuitNow QR, dan mula guna sebaik bayaran disahkan.</p>
+      <div class="stats">
+        <div><b>72</b>subjek, Prasekolah hingga Tahun 6</div>
+        <div><b>DSKP</b>dan Dokumen Kurikulum KP2027</div>
+        <div><b>Word</b>PDF dan Google Classroom</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="auth">
+        <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-t="in">Log masuk</button><button type="button" role="tab" aria-selected="false" data-t="up">Daftar akaun</button></div>
+        <form id="fIn" novalidate>
+          <label class="f" for="e1">Email</label><input id="e1" type="email" autocomplete="email" required>
+          <label class="f" for="p1">Kata laluan</label><input id="p1" type="password" autocomplete="current-password" required>
+          <button class="btn" type="submit">Log masuk</button>
+          <button class="lupa" type="button" id="lupaBtn">Lupa kata laluan?</button>
+        </form>
+        <form id="fUp" novalidate hidden>
+          <label class="f" for="n2">Nama penuh</label><input id="n2" autocomplete="name" required>
+          <div class="row2">
+            <div><label class="f" for="s2">Sekolah</label><input id="s2"></div>
+            <div><label class="f" for="t2">No. telefon</label><input id="t2" type="tel" inputmode="tel" autocomplete="tel" required></div>
+          </div>
+          <label class="f" for="e2">Email</label><input id="e2" type="email" autocomplete="email" required>
+          <label class="f" for="p2">Kata laluan (sekurang-kurangnya 8 aksara)</label><input id="p2" type="password" autocomplete="new-password" minlength="8" required>
+          <fieldset class="pickbox"><legend>Subjek yang anda ajar</legend><div id="pk2"></div></fieldset>
+          <label class="f" for="l2">Subjek lain yang diperlukan (jika ada)</label><input id="l2" placeholder="Contoh: Sejarah Tahun 5">
+          <button class="btn" type="submit">Daftar akaun</button>
+        </form>
+        <p class="msg" id="msg" role="status"></p>
+      </div>
+
+      <div id="dash" hidden>
+        <div class="dhead">
+          <div class="av" id="av" aria-hidden="true">C</div>
+          <div class="who"><h2 id="hi">Selamat datang</h2><p id="em"></p></div>
+          <span class="st" id="st"></span>
+        </div>
+
+        <section class="panel hl" aria-labelledby="hMine">
+          <h3 id="hMine">eRPH 2027 saya</h3>
+          <div id="prod"></div>
+        </section>
+
+        <div id="tunggu"></div>
+        <div id="kodku"></div>
+        <p class="msg" id="bmsg" role="status"></p>
+
+        <section class="panel" id="pakej" aria-labelledby="hPkj">
+          <h3 id="hPkj">Pilih pakej</h3>
+          <div class="pkj" role="radiogroup" aria-label="Pilih pakej">
+            <label><input type="radio" name="pakej" value="individu"><span class="pt">Pakej Individu</span><span class="ph">RM35 <small>/ subjek / setahun</small></span><small>Untuk guru — pilih subjek dan tahun yang anda ajar.</small></label>
+            <label class="g"><input type="radio" name="pakej" value="premium"><span class="pt">Pakej Premium Sekolah</span><span class="ph">RM299 <small>/ sekolah / setahun</small></span><small>Semua guru di sekolah anda, tanpa had guru.</small></label>
+          </div>
+          <div id="promoBox" class="promo" hidden><label class="f" for="promo">Kod promo (jika ada)</label><div class="prow"><input id="promo" autocapitalize="characters" autocomplete="off"><button class="btn o" type="button" id="pcek">Guna</button></div><p class="small" id="pmsg"></p></div>
+        </section>
+
+        <section class="panel" id="buy" aria-labelledby="hBuy" hidden>
+          <h3 id="hBuy">Pakej Individu · pilih subjek</h3>
+          <p class="small" style="margin-top:6px">Harga promosi <s>RM80</s> <b>RM35</b> setiap subjek untuk sesi 2027. Tekan buku subjek dan tahun yang anda ajar.</p>
+          <div id="langgan" style="scroll-margin-top:20px"><div id="pk3"></div></div>
+          <div class="paybar"><p class="tot" id="tot"></p><div class="paybtn"><button class="btn tng" type="button" id="tngB">DuitNow QR</button><button class="btn" type="button" id="fpx">Bayar dengan FPX</button></div></div>
+        </section>
+
+        <section class="panel" id="premBox" aria-labelledby="hPre" hidden>
+          <h3 id="hPre">Pakej Premium Sekolah</h3>
+          <p class="small" style="margin:6px 0 10px">RM299 setahun untuk semua guru di sekolah anda. Anda akan menerima kod sekolah selepas bayaran untuk dikongsi dengan guru lain.</p>
+          <p class="f" style="margin:0 0 6px;font-weight:700">Pilih RPH untuk sekolah anda</p>
+          <div class="alr" role="radiogroup" aria-label="Pilih RPH untuk sekolah anda">
+            <label><input type="radio" name="aliran" value="biasa" checked><b>Kelas biasa</b><small>Satu tahun satu kelas</small></label>
+            <label><input type="radio" name="aliran" value="cantum"><b>Kelas cantum</b><small>Sekolah kurang murid (SKM)</small></label>
+          </div>
+          <p class="alrInfo" id="alrInfo"></p>
+          <label class="f" for="sk" style="margin-top:0">Nama sekolah</label><input id="sk" placeholder="Contoh: SK Taman Bunga">
+          <button class="btn gold" type="button" id="prem">Bayar RM299 dengan FPX</button>
+          <button class="btn tng" type="button" id="tngP" style="margin-top:10px">Bayar dengan DuitNow QR</button>
+        </section>
+
+        <details class="more" id="kodBox"><summary>Guru di sekolah yang sudah melanggan Premium? Masukkan kod sekolah</summary>
+          <label class="f" for="kd">Kod sekolah (dapatkan daripada guru yang membeli)</label><input id="kd" placeholder="PAB-XXXXXX" autocapitalize="characters">
+          <button class="btn o" type="button" id="gk">Guna kod</button>
+        </details>
+
+        <details class="more"><summary>Subjek yang anda perlukan belum ada?</summary>
+          <label class="f" for="l3">Nyatakan subjek dan tahun</label><input id="l3" placeholder="Contoh: Sejarah Tahun 5">
+          <button class="btn o" type="button" id="ask">Hantar permohonan</button><p class="msg" id="amsg"></p>
+        </details>
+
+        <div class="foot">
+          <a class="btn o" id="adm" href="admin.html" hidden>Halaman admin</a>
+          <button class="btn o" type="button" id="pwBtn">Tukar kata laluan</button>
+          <a class="btn o" id="pay" target="_blank" rel="noopener">Hubungi kami di WhatsApp</a>
+          <button class="btn o" type="button" id="out">Log keluar</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="harga" id="harga" aria-labelledby="hh">
+    <div class="sh">
+      <h2 id="hh">Pilih pakej anda</h2>
+      <p>Kurangkan masa menulis RPH, tambahkan masa bersama murid.</p>
+    </div>
+    <div class="pk">
+      <div class="pkc">
+        <span class="tag">Promosi pelancaran</span>
+        <h3>Pakej Individu</h3>
+        <p class="sub">Untuk guru — pilih subjek yang anda ajar.</p>
+        <div class="rm"><s>RM80</s>RM35<small>/ subjek / setahun</small></div>
+        <ul>
+          <li>RPH harian lengkap mengikut DSKP / KP2027</li>
+          <li>RPH setahun dalam satu fail Word + RPT 2027</li>
+          <li>Refleksi berstruktur dalam setiap RPH</li>
+          <li>Muat turun PDF dan kongsi ke Google Classroom</li>
+          <li>Bayar DuitNow QR, akaun diaktifkan selepas disahkan</li>
+        </ul>
+        <button class="btn" type="button" data-go>Daftar &amp; langgan</button>
+      </div>
+      <div class="pkc pre">
+        <span class="ribbon">Paling berbaloi</span>
+        <span class="tag">Untuk sekolah</span>
+        <h3>Pakej Premium Sekolah</h3>
+        <p class="sub">Satu bayaran untuk seluruh sekolah.</p>
+        <div class="rm">RM299<small>/ sekolah / setahun</small></div>
+        <ul>
+          <li><b>Semua subjek</b>, termasuk subjek baharu sepanjang tahun</li>
+          <li>Pilih aliran: <b>kelas biasa</b> atau <b>kelas cantum</b> (SKM)</li>
+          <li><b>Tiada had guru</b> — semua guru sekolah boleh guna</li>
+          <li>Satu kod sekolah; guru daftar dan masukkan kod</li>
+          <li>Lebih jimat: 9 subjek Basic sudah RM315</li>
+          <li>Sesuai dibiayai oleh panitia atau PIBG</li>
+        </ul>
+        <button class="btn gold" type="button" data-go>Daftar &amp; langgan Premium</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-foot"><span>© 2026 eRPH Guru</span><a id="waFoot" target="_blank" rel="noopener">Hubungi kami di WhatsApp</a></footer>
+</div>
+
+<dialog id="tngDlg" aria-labelledby="tngH">
+  <form method="dialog" class="x"><button aria-label="Tutup">✕</button></form>
+  <h2 id="tngH">Bayar dengan DuitNow QR</h2>
+  <ol class="steps">
+    <li>Imbas kod QR ini dengan <b>Touch 'n Go eWallet</b> atau <b>mana-mana aplikasi bank / e-wallet</b> (Maybank, CIMB, Bank Islam, BSN, Boost, GrabPay dan lain-lain). Jika anda membuka laman ini di telefon, tekan lama gambar QR untuk simpan, kemudian pilih gambar itu dari galeri dalam aplikasi.</li>
+  </ol>
+  <img src="tng-qr.png" alt="DuitNow QR untuk bayaran eRPH Guru (penerima: MOHD FIRDAUS BIN MOKTAR)" class="qr">
+  <div class="amt">Jumlah perlu dibayar<b id="tngAmt">RM0.00</b><small id="tngFor"></small></div>
+  <ol class="steps" start="2">
+    <li>Masukkan jumlah <b>tepat</b> seperti di atas dan bayar. Nama penerima: <b>MOHD FIRDAUS BIN MOKTAR</b>.</li>
+    <li>Ambil <b>tangkapan skrin resit</b> pembayaran dan muat naik di bawah.</li>
+  </ol>
+  <label class="up" for="tngFile"><input id="tngFile" type="file" accept="image/*,application/pdf"><span id="tngFileTxt">Pilih gambar resit</span></label>
+  <button class="btn" type="button" id="tngSend">Hantar untuk pengesahan</button>
+  <p class="msg" id="tngMsg" role="status"></p>
+</dialog>
+<dialog id="okDlg" aria-labelledby="okH">
+  <div class="okI" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h2 id="okH">Transaksi anda diterima</h2>
+  <p>Terima kasih! Resit pembayaran anda telah dihantar. Sila tunggu pengesahan admin. Akaun anda akan diaktifkan sebaik sahaja bayaran disahkan, dan anda akan menerima email apabila akaun aktif.</p>
+  <form method="dialog"><button class="btn gold">Baik, faham</button></form>
+</dialog>
+<dialog id="lupaDlg" aria-labelledby="lupaH">
+  <form method="dialog" class="x"><button aria-label="Tutup">✕</button></form>
+  <h2 id="lupaH">Lupa kata laluan</h2>
+  <p class="s">Isi maklumat akaun anda. Admin akan menyemak permohonan dan menghantar kata laluan sementara ke WhatsApp anda.</p>
+  <form id="fLupa" novalidate>
+    <label class="f" for="le">Email akaun</label><input id="le" type="email" autocomplete="email" required>
+    <label class="f" for="ln">Nama penuh</label><input id="ln" autocomplete="name" required>
+    <label class="f" for="lt">No. telefon (WhatsApp)</label><input id="lt" type="tel" inputmode="tel" autocomplete="tel" placeholder="Contoh: 0123456789" required>
+    <button class="btn" type="submit" id="lupaSend">Hantar</button>
+    <p class="msg" id="lupaMsg" role="status"></p>
+  </form>
+</dialog>
+<dialog id="lupaOk" aria-labelledby="lupaOkH">
+  <div class="okI" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h2 id="lupaOkH">Permohonan dihantar</h2>
+  <p>Permohonan anda akan disemak oleh admin. Kata laluan sementara akan dihantar ke WhatsApp anda. Selepas log masuk, sila tukar kata laluan di <b>Akaun saya → Tukar kata laluan</b>.</p>
+  <form method="dialog"><button class="btn gold">Baik, faham</button></form>
+</dialog>
+<dialog id="pwDlg" aria-labelledby="pwH">
+  <form method="dialog" class="x"><button aria-label="Tutup">✕</button></form>
+  <h2 id="pwH">Tukar kata laluan</h2>
+  <p class="s">Sekurang-kurangnya 8 aksara.</p>
+  <form id="fPw" novalidate>
+    <label class="f" for="pw1">Kata laluan baharu</label><input id="pw1" type="password" autocomplete="new-password" required>
+    <label class="f" for="pw2">Ulang kata laluan baharu</label><input id="pw2" type="password" autocomplete="new-password" required>
+    <button class="btn" type="submit" id="pwSend">Simpan kata laluan</button>
+    <p class="msg" id="pwMsg" role="status"></p>
+  </form>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="auth.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), P = window.PAB;
+const msg = (t, e) => { $('#msg').textContent = t; $('#msg').classList.toggle('e', !!e); };
+const next = new URLSearchParams(location.search).get('next');
+const safeNext = n => n && /^[a-z]+\.html$/.test(n) ? n : null;
+$('#pay').href = $('#waFoot').href = P.waLink('');
+const KB = P.config.bayar || { fpx: true, tng: true };
+if (!KB.fpx) { $('#fpx').hidden = $('#prem').hidden = true; $('#tngP').style.marginTop = '12px'; }
+if (!KB.tng) $('#tngB').hidden = $('#tngP').hidden = true;
+document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-selected', x === b)); $('#fIn').hidden = b.dataset.t !== 'in'; $('#fUp').hidden = b.dataset.t !== 'up'; msg(''); }));
+if (next === 'rpt') setTimeout(() => { msg('Daftar akaun percuma (atau log masuk) untuk memuat turun RPT 2027.'); const t = document.querySelector('[data-t="up"]'); if (t) t.click(); $('#auth') && $('#auth').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 400);
+if (!P.ready) msg('Tetapan Supabase belum diisi dalam auth.js. Rujuk PANDUAN.md.', 1);
+
+// Subjek dikumpulkan ikut mata pelajaran: Matematik → [Tahun 1] [Tahun 2] …
+const ORD = k => { const i = [...(P.config.rph || []), ...(P.config.ppk || []), ...(P.config.pem || []), ...(P.config.cantum || [])].indexOf(k); return i < 0 ? 999 : i; };
+const nameOf = k => { const t = String(P.config.produk[k] || k).replace(/^eRPH /, ''), m = t.match(/^(.*?) Tahun (\d(?: & \d)?)/); return m ? [m[1], 'Tahun ' + m[2]] : [t, t]; };
+// Pilihan subjek dalam bentuk buku: satu kulit buku bagi setiap mata pelajaran, tahun dipilih di bawahnya
+const IKON = {
+  'Kelas Cantum Sains': '<circle cx="17" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><circle cx="31" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M8 34c0-5 4-9 9-9s9 4 9 9M22 34c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#fff" stroke-width="2"/><text x="24" y="46" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">SN</text>',
+  'Kelas Cantum Sejarah': '<circle cx="17" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><circle cx="31" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M8 34c0-5 4-9 9-9s9 4 9 9M22 34c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#fff" stroke-width="2"/><text x="24" y="46" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">SJ</text>',
+  'Kelas Cantum Reka Bentuk dan Teknologi': '<circle cx="17" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><circle cx="31" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M8 34c0-5 4-9 9-9s9 4 9 9M22 34c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#fff" stroke-width="2"/><text x="24" y="46" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">RBT</text>',
+  'Kelas Cantum Pendidikan Jasmani': '<circle cx="17" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><circle cx="31" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M8 34c0-5 4-9 9-9s9 4 9 9M22 34c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#fff" stroke-width="2"/><text x="24" y="46" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">PJ</text>',
+  'Kelas Cantum Pendidikan Kesihatan': '<circle cx="17" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><circle cx="31" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M8 34c0-5 4-9 9-9s9 4 9 9M22 34c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#fff" stroke-width="2"/><text x="24" y="46" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">PK</text>',
+  'Kelas Cantum Pendidikan Muzik': '<circle cx="17" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><circle cx="31" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M8 34c0-5 4-9 9-9s9 4 9 9M22 34c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#fff" stroke-width="2"/><text x="24" y="46" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">MZ</text>',
+  'Kelas Cantum Pendidikan Seni Visual': '<circle cx="17" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><circle cx="31" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M8 34c0-5 4-9 9-9s9 4 9 9M22 34c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#fff" stroke-width="2"/><text x="24" y="46" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">PSV</text>',
+  'Kelas Cantum Bahasa Melayu': '<circle cx="17" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><circle cx="31" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M8 34c0-5 4-9 9-9s9 4 9 9M22 34c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#fff" stroke-width="2"/><text x="24" y="46" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">BM</text>',
+  'Kelas Cantum Bahasa Inggeris': '<circle cx="17" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><circle cx="31" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M8 34c0-5 4-9 9-9s9 4 9 9M22 34c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#fff" stroke-width="2"/><text x="24" y="46" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">BI</text>',
+  'Kelas Cantum Matematik': '<circle cx="17" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><circle cx="31" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M8 34c0-5 4-9 9-9s9 4 9 9M22 34c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#fff" stroke-width="2"/><text x="24" y="46" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">MT</text>',
+  'Kelas Cantum Pendidikan Islam': '<circle cx="17" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><circle cx="31" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M8 34c0-5 4-9 9-9s9 4 9 9M22 34c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#fff" stroke-width="2"/><text x="24" y="46" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">PI</text>',
+  'Pemulihan Khas Bahasa Melayu': '<path d="M24 6l4.5 9.2 10.1 1.5-7.3 7.1 1.7 10L24 29.1l-9 4.7 1.7-10-7.3-7.1 10.1-1.5z" fill="#fff2" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><text x="24" y="46" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">BM</text>',
+  'Pemulihan Khas Matematik': '<path d="M24 6l4.5 9.2 10.1 1.5-7.3 7.1 1.7 10L24 29.1l-9 4.7 1.7-10-7.3-7.1 10.1-1.5z" fill="#fff2" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><text x="24" y="46" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">1+2</text>',
+  'Pembentukan Karakter': '<path d="M24 40s-13-8-16-16a8 8 0 0 1 16-6 8 8 0 0 1 16 6c-3 8-16 16-16 16z" fill="#fff2" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 24l4 4 8-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  'Bahasa Melayu': '<path d="M8 14h32v20H8z" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M14 22h20M14 28h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><text x="24" y="47" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">BM</text>',
+  'Bahasa Inggeris': '<path d="M8 10h26l6 6v18H18l-8 7v-7H8z" fill="#fff2" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><text x="24" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">ABC</text>',
+  'Matematik': '<g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M10 15h10M15 10v10M28 15h10M11 29l8 8M19 29l-8 8M28 33h10"/></g><circle cx="33" cy="29" r="1.6" fill="#fff"/><circle cx="33" cy="37" r="1.6" fill="#fff"/>',
+  'Sains': '<path d="M19 8h10M21 8v12L11 38a3 3 0 0 0 3 4h20a3 3 0 0 0 3-4L27 20V8" fill="#fff2" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 32h18" stroke="#fff" stroke-width="2"/><circle cx="21" cy="36" r="1.8" fill="#fff"/><circle cx="27" cy="34" r="1.4" fill="#fff"/>',
+  'Alam dan Manusia': '<circle cx="24" cy="24" r="15" fill="#fff2" stroke="#fff" stroke-width="2.4"/><path d="M14 20c5 1 6 5 10 4s3-7 9-6M16 33c3-3 7-2 9 0s6 1 8-2" stroke="#fff" stroke-width="2" fill="none"/>',
+  'Pendidikan Islam': '<path d="M24 9a15 15 0 1 0 14 21 12 12 0 1 1-14-21z" fill="#fff"/><path d="M33 14l1.4 3 3.3.4-2.4 2.3.6 3.3-2.9-1.6-2.9 1.6.6-3.3-2.4-2.3 3.3-.4z" fill="#fff"/>',
+  'Bahasa Arab': '<rect x="9" y="9" width="30" height="30" rx="8" fill="#fff2" stroke="#fff" stroke-width="2"/><text x="24" y="33" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">ض</text>',
+  'Pendidikan Moral': '<path d="M24 38s-13-8-13-17a7 7 0 0 1 13-3 7 7 0 0 1 13 3c0 9-13 17-13 17z" fill="#fff2" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M19 23l4 4 7-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  'Bahasa Kadazandusun': '<path d="M9 12h30v18H24l-8 7v-7H9z" fill="#fff2" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M15 19h18M15 24h11" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
+  'Pendidikan Muzik': '<path d="M19 33V13l18-4v20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="15" cy="34" rx="5" ry="4" fill="#fff"/><ellipse cx="33" cy="30" rx="5" ry="4" fill="#fff"/>',
+  'Pendidikan Seni Visual': '<path d="M24 9a15 15 0 1 0 0 30c3 0 3-3 1-5s0-5 3-5h5a6 6 0 0 0 6-6c0-8-7-14-15-14z" fill="#fff2" stroke="#fff" stroke-width="2.2"/><circle cx="16" cy="22" r="2.4" fill="#fff"/><circle cx="21" cy="15" r="2.4" fill="#fff"/><circle cx="29" cy="15" r="2.4" fill="#fff"/>',
+  'Sejarah': '<path d="M10 40V18l14-9 14 9v22" fill="#fff2" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 40V22M21 40V22M27 40V22M33 40V22M8 40h32M12 18h24" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+  'Pendidikan Jasmani': '<circle cx="24" cy="24" r="14" fill="#fff2" stroke="#fff" stroke-width="2.4"/><path d="M10 24h28M24 10c-6 6-6 22 0 28M24 10c6 6 6 22 0 28" stroke="#fff" stroke-width="2" fill="none"/>',
+  'Pendidikan Kesihatan': '<path d="M24 39s-13-8-13-17a7 7 0 0 1 13-3 7 7 0 0 1 13 3c0 9-13 17-13 17z" fill="#fff2" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 24h5l3-5 4 9 3-4h5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  'Reka Bentuk dan Teknologi': '<path d="M10 36l20-20 6 6-20 20H10z" fill="#fff2" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M28 14l6-6 6 6-6 6M14 30l4 4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  'Prasekolah': '<rect x="8" y="26" width="13" height="13" rx="2" fill="#fff2" stroke="#fff" stroke-width="2"/><rect x="27" y="26" width="13" height="13" rx="2" fill="#fff2" stroke="#fff" stroke-width="2"/><rect x="17.5" y="10" width="13" height="13" rx="2" fill="#fff2" stroke="#fff" stroke-width="2"/><text x="14.5" y="36" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">A</text><text x="33.5" y="36" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">C</text><text x="24" y="20" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">B</text>'
+};
+const WARNA = { 'Kelas Cantum Sains': ['#ca8a04', '#422006'], 'Kelas Cantum Sejarah': ['#9a3412', '#2a0e02'], 'Kelas Cantum Reka Bentuk dan Teknologi': ['#b45309', '#1c1917'], 'Kelas Cantum Bahasa Melayu': ['#c2410c', '#451a03'], 'Kelas Cantum Bahasa Inggeris': ['#d97706', '#78350f'], 'Kelas Cantum Matematik': ['#b45309', '#422006'], 'Kelas Cantum Pendidikan Islam': ['#a16207', '#3f2a00'], 'Kelas Cantum Pendidikan Jasmani': ['#ea580c', '#431407'], 'Kelas Cantum Pendidikan Kesihatan': ['#dc2626', '#450a0a'], 'Kelas Cantum Pendidikan Muzik': ['#c2410c', '#3b0764'], 'Kelas Cantum Pendidikan Seni Visual': ['#be123c', '#4c0519'], 'Pemulihan Khas Bahasa Melayu': ['#0d9488', '#134e4a'], 'Pemulihan Khas Matematik': ['#0f766e', '#042f2e'], 'Pembentukan Karakter': ['#8b3fd1', '#4c1d95'], 'Prasekolah': ['#f59e0b', '#b45309'], 'Bahasa Melayu': ['#c2410c', '#7c2d12'], 'Bahasa Inggeris': ['#2563eb', '#1e3a8a'], 'Matematik': ['#0d9488', '#134e4a'], 'Alam dan Manusia': ['#65a30d', '#365314'], 'Sains': ['#16a34a', '#14532d'], 'Pendidikan Islam': ['#047857', '#022c22'], 'Bahasa Arab': ['#0891b2', '#164e63'], 'Pendidikan Moral': ['#d97706', '#78350f'], 'Bahasa Kadazandusun': ['#7c3aed', '#3b0764'], 'Pendidikan Muzik': ['#c026d3', '#581c87'], 'Pendidikan Seni Visual': ['#e11d48', '#881337'], 'Sejarah': ['#a16207', '#451a03'], 'Pendidikan Jasmani': ['#0284c7', '#0c4a6e'], 'Pendidikan Kesihatan': ['#e11d48', '#4c0519'], 'Reka Bentuk dan Teknologi': ['#475569', '#0f172a'] };
+// Corak latar kulit buku (grafik hiasan), ikut mata pelajaran
+const CORAK = {
+  'Pembentukan Karakter': '<g fill="#fff" fill-opacity=".14"><path d="M96 30s-14-9-17-17a8 8 0 0 1 17-6 8 8 0 0 1 17 6c-3 8-17 17-17 17zM24 150s-10-6-12-12a6 6 0 0 1 12-4 6 6 0 0 1 12 4c-2 6-12 12-12 12z"/></g>',
+  'Matematik': '<g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.5"><path d="M0 30h120M0 60h120M0 90h120M0 120h120M30 0v160M60 0v160M90 0v160"/><circle cx="96" cy="30" r="22"/><path d="M10 150l40-40 40 40z"/></g>',
+  'Sains': '<g fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.6"><ellipse cx="80" cy="40" rx="34" ry="12"/><ellipse cx="80" cy="40" rx="34" ry="12" transform="rotate(60 80 40)"/><ellipse cx="80" cy="40" rx="34" ry="12" transform="rotate(120 80 40)"/><path d="M0 130c20-20 40 20 60 0s40 20 60 0"/></g>',
+  'Pendidikan Islam': '<g fill="none" stroke="#f3dc9b" stroke-opacity=".28" stroke-width="1.4"><path d="M60 12l10 18 20 3-14 14 3 20-19-9-19 9 3-20-14-14 20-3z"/><path d="M0 160V120a60 60 0 0 1 120 0v40"/><path d="M20 160v-36a40 40 0 0 1 80 0v36"/></g>',
+  'Bahasa Arab': '<g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.4"><path d="M60 8l52 30v60l-52 30-52-30V38z"/><path d="M60 28l34 20v40l-34 20-34-20V48z"/></g>',
+  'Pendidikan Moral': '<g fill="#fff" fill-opacity=".1"><circle cx="20" cy="30" r="26"/><circle cx="104" cy="120" r="34"/><circle cx="90" cy="20" r="10"/></g>',
+  'Pendidikan Muzik': '<g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.2"><path d="M0 40h120M0 48h120M0 56h120M0 64h120M0 72h120"/><path d="M0 120c30-30 60 30 120 0" stroke-width="2"/></g>',
+  'Pendidikan Seni Visual': '<g fill="#fff" fill-opacity=".14"><circle cx="18" cy="20" r="14"/><rect x="70" y="100" width="40" height="40" rx="6" transform="rotate(18 90 120)"/><path d="M90 10l20 34H70z"/></g>',
+  'Prasekolah': '<g fill="#fff" fill-opacity=".18"><circle cx="16" cy="18" r="8"/><circle cx="100" cy="30" r="12"/><circle cx="30" cy="130" r="14"/><circle cx="104" cy="136" r="6"/><path d="M60 140l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z"/></g>',
+  'Alam dan Manusia': '<g fill="#fff" fill-opacity=".14"><path d="M0 160c20-40 50-40 70-10s40 10 50-10v20z"/><circle cx="96" cy="26" r="16"/><path d="M20 60c10-20 30-20 40 0-10 6-30 6-40 0z"/></g>',
+  'Bahasa Inggeris': '<g fill="#fff" fill-opacity=".1" font-family="Georgia,serif" font-weight="700"><text x="-6" y="56" font-size="64">A</text><text x="64" y="150" font-size="70">b</text></g>',
+  'Bahasa Melayu': '<g fill="#fff" fill-opacity=".1" font-family="Georgia,serif" font-weight="700"><text x="-4" y="58" font-size="62">B</text><text x="62" y="152" font-size="66">m</text></g>',
+  'Sejarah': '<g fill="none" stroke="#f3dc9b" stroke-opacity=".25" stroke-width="1.4"><circle cx="96" cy="26" r="20"/><path d="M96 10v16l10 6"/><path d="M0 130h120M10 130v-24h20v24M44 130v-36h20v36M78 130v-28h20v28"/></g>',
+  'Pendidikan Jasmani': '<g fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.6"><path d="M0 120h120M0 140h120M60 120v40"/><circle cx="60" cy="140" r="14"/><circle cx="96" cy="30" r="18"/></g>',
+  'Pendidikan Kesihatan': '<g fill="#fff" fill-opacity=".12"><path d="M90 14h12v12h12v12h-12v12H90V38H78V26h12z"/><circle cx="20" cy="130" r="22"/></g>',
+  'Reka Bentuk dan Teknologi': '<g fill="none" stroke="#7dd3fc" stroke-opacity=".25" stroke-width="1"><path d="M0 20h120M0 40h120M0 60h120M0 80h120M0 100h120M0 120h120M0 140h120M20 0v160M40 0v160M60 0v160M80 0v160M100 0v160"/><circle cx="90" cy="124" r="18" stroke-width="2"/></g>',
+  'Bahasa Kadazandusun': '<g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2"><path d="M0 20l15 15 15-15 15 15 15-15 15 15 15-15 15 15 15-15M0 140l15 15 15-15 15 15 15-15 15 15 15-15 15 15 15-15"/></g>'
+};
+const chips = (id, keys, sel = []) => { const g = new Map();
+  [...keys].sort((a, b) => ORD(a) - ORD(b)).forEach(k => { const [s, l] = nameOf(k); if (!g.has(s)) g.set(s, []); g.get(s).push([k, l]); });
+  g.forEach(a => a.sort((x, y) => (parseInt(x[1].replace(/\D/g, '')) || 0) - (parseInt(y[1].replace(/\D/g, '')) || 0)));
+  $(id).innerHTML = '<div class="shelves">' + [...g].map(([s, a]) => { const [c1, c2] = WARNA[s] || ['#475569', '#1e293b'];
+    return `<section class="shelf"><h4>${P.esc(s)}<span class="hint">${a.length > 1 ? 'tekan buku tahun yang anda ajar' : 'tekan buku untuk pilih'}</span></h4><div class="rak">${a.map(([k, l]) => `
+      <label class="bk" style="--c1:${c1};--c2:${c2}"><input type="checkbox" value="${k}" ${sel.includes(k) ? 'checked' : ''} aria-label="${P.esc(s + (l === s ? '' : ' ' + l))}">
+        <span class="bkc" aria-hidden="true"><svg class="cr" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice">${CORAK[s] || ''}</svg>
+          <span class="rb">${P.esc(l === s ? (s === 'Prasekolah' ? '4–6 tahun' : l) : l)}</span>
+          <span class="ic"><svg viewBox="0 0 48 48" width="34" height="34">${IKON[s] || ''}</svg></span>
+          <b>${P.esc(s)}</b>
+          <span class="top">eRPH 2027</span>
+          <span class="tick"></span></span></label>`).join('')}</div></section>`; }).join('') + '</div>'; };
+const shelfOpen = keys => { const g = new Map();
+  [...keys].sort((a, b) => ORD(a) - ORD(b)).forEach(k => { const [s, l] = nameOf(k); if (!g.has(s)) g.set(s, []); g.get(s).push([k, l]); });
+  g.forEach(a => a.sort((x, y) => (parseInt(x[1].replace(/\D/g, '')) || 0) - (parseInt(y[1].replace(/\D/g, '')) || 0)));
+  return '<div class="shelves">' + [...g].map(([s, a]) => { const [c1, c2] = WARNA[s] || ['#475569', '#1e293b'];
+    return `<section class="shelf"><h4>${P.esc(s)}<span class="hint">tekan untuk buka</span></h4><div class="rak">${a.map(([k, l]) => `
+      <a class="bk on" href="${/^ppk/.test(k) ? 'ppk.html' : /^pm(bm|mt)$/.test(k) ? 'pemulihan.html' : /^c(bm|bi|mt|sn|pi|sj|rbt|pj|pk|mz|psv)\d\d$/.test(k) ? 'cantum.html' : 'rph.html'}#${k}" style="--c1:${c1};--c2:${c2};text-decoration:none;color:inherit"><span class="bkc"><svg class="cr" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice">${CORAK[s] || ''}</svg>
+        <span class="rb">${P.esc(l === s ? (s === 'Prasekolah' ? '4–6 tahun' : l) : l)}</span><span class="ic"><svg viewBox="0 0 48 48" width="34" height="34">${IKON[s] || ''}</svg></span>
+        <b>${P.esc(s)}</b><span class="top">Buka eRPH</span><span class="tick"></span></span></a>`).join('')}</div></section>`; }).join('') + '</div>'; };
+const picked = id => [...document.querySelectorAll(id + ' input:checked')].map(x => x.value);
+chips('#pk2', Object.keys(P.config.produk));
+
+let ME = null, ALL = false, NOTON = [];
+const pakejDraw = () => { const v = (document.querySelector('input[name="pakej"]:checked') || {}).value;
+  $('#buy').hidden = ALL || v !== 'individu' || !NOTON.length; $('#premBox').hidden = ALL || v !== 'premium'; $('#promoBox').hidden = ALL || !v; };
+document.querySelectorAll('input[name="pakej"]').forEach(r => r.addEventListener('change', () => { pakejDraw();
+  const el = r.value === 'premium' ? $('#premBox') : $('#buy'); if (!el.hidden) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }));
+const showDash = async () => {
+  const p = await P.profile(); if (!p) { msg('Log masuk berjaya, tetapi profil akaun tidak dapat dibaca. Pastikan setup.sql (termasuk bahagian kebenaran) telah dijalankan di Supabase.', 1); return; }
+  document.body.classList.add('in'); $('#navAk').textContent = 'Akaun saya'; $('#navPk').hidden = true;
+  $('#auth').hidden = true; $('#dash').hidden = false;
+  $('#hi').textContent = 'Selamat datang, ' + (p.nama || 'cikgu');
+  $('#av').textContent = (p.nama || p.email || 'C').trim().charAt(0).toUpperCase();
+  $('#em').textContent = p.email + (p.sekolah ? ' · ' + p.sekolah : '');
+  const on = P.access(p), all = p.is_admin || (on && (p.produk || []).includes('*'));
+  const alrTxt = !p.is_admin && all ? (p.aliran === 'cantum' ? ' · Premium Kelas Cantum' : ' · Premium Kelas Biasa') : '';
+  $('#st').textContent = p.is_admin ? 'Admin' : on ? 'Aktif' + (p.tamat ? ' hingga ' + p.tamat : '') + alrTxt : p.tamat && p.tamat < P.today() ? 'Tamat langganan' : 'Belum aktif';
+  $('#st').className = 'st ' + (on ? 'on' : 'off');
+  const rphOn = [...P.config.rph, ...(P.config.ppk || []), ...(P.config.pem || []), ...(P.config.cantum || [])].filter(k => P.access(p, k));
+  $('#prod').innerHTML = rphOn.length
+    ? `<p class="small">${all ? (p.is_admin ? 'Semua subjek dibuka (admin).' : p.aliran === 'cantum' ? 'Premium Kelas Cantum: Tahun 1 & 6, RPH Kelas Cantum Tahun 2–5, Pembentukan Karakter dan Pemulihan Khas.' : 'Premium Kelas Biasa: semua subjek dibuka.') : rphOn.length + ' subjek aktif:'}</p>${shelfOpen(rphOn)}<div style="display:flex;gap:10px;flex-wrap:wrap">${rphOn.some(k => /^c(bm|bi|mt|sn|pi|sj|rbt|pj|pk|mz|psv)\d\d$/.test(k)) ? '<a class="btn" href="cantum.html" style="background:#b45309;color:#fff">Buka RPH Kelas Cantum →</a>' : ''}${rphOn.some(k => !/^ppk|^pm(bm|mt)$|^c(bm|bi|mt|sn|pi|sj|rbt|pj|pk|mz|psv)\d\d$/.test(k)) ? '<a class="btn gold" href="rph.html">Buka eRPH 2027 →</a>' : ''}${rphOn.some(k => /^pm(bm|mt)$/.test(k)) ? '<a class="btn" href="pemulihan.html" style="background:#0f766e;color:#fff">Buka RPH Pemulihan Khas →</a>' : ''}${rphOn.some(k => /^ppk/.test(k)) ? '<a class="btn" href="ppk.html" style="background:#8b3fd1;color:#fff">Buka Borang Pembentukan Karakter →</a>' : ''}</div>`
+    : `<p class="small">Belum ada subjek aktif. Pilih pakej di bawah dan bayar melalui DuitNow QR untuk mula menggunakan eRPH 2027.</p>`;
+  const notOn = Object.keys(P.config.produk).filter(k => !P.access(p, k));
+  chips('#pk3', notOn, p.minta || []);
+  ALL = all; NOTON = notOn; $('#pakej').hidden = $('#kodBox').hidden = all; pakejDraw();
+  $('#sk').value = $('#sk').value || p.sekolah || '';
+  $('#l3').value = p.minta_lain || '';
+  total();
+  const { data: sk } = await P.sb.from('sekolah').select('kod,nama,tamat').eq('pembeli', p.id);
+  $('#kodku').innerHTML = (sk || []).map(r => `<div class="kod">Kod sekolah Premium${r.nama ? ' — ' + P.esc(r.nama) : ''} (sah hingga ${P.esc(r.tamat)})<b>${P.esc(r.kod)}</b>Kongsi kod ini dengan guru sekolah anda. Mereka daftar akaun, kemudian masukkan kod di halaman Akaun saya.</div>`).join('');
+  ME = p;
+  const { data: tunggu } = await P.sb.from('bayaran').select('amaun,pakej').eq('pengguna', p.id).eq('status', 'semakan');
+  $('#tunggu').innerHTML = (tunggu || []).map(t => `<div class="wait"><b>Bayaran RM${(t.amaun / 100).toFixed(2)} sedang disahkan</b>Akaun anda akan diaktifkan sebaik sahaja bayaran disahkan, biasanya dalam masa 1 jam. Anda akan menerima email apabila akaun aktif.</div>`).join('');
+  $('#adm').hidden = !p.is_admin;
+  if (location.hash === '#langgan') setTimeout(() => $('#pakej').scrollIntoView({ behavior: 'smooth' }), 100);
+  if (next === 'rpt') { location.href = 'rph.html?rpt=1'; return; }
+  const n = safeNext(next); if (n && P.access(p, n === 'rph.html' ? P.config.rph : n === 'ppk.html' ? P.config.ppk : n === 'pemulihan.html' ? P.config.pem : n === 'cantum.html' ? P.config.cantum : n.replace('.html', ''))) location.href = n;
+};
+
+// ---- Lupa kata laluan / tukar kata laluan ----
+const lmsg = (t, e) => { $('#lupaMsg').textContent = t; $('#lupaMsg').classList.toggle('e', !!e); };
+$('#lupaBtn').addEventListener('click', () => { $('#le').value = $('#e1').value.trim(); lmsg(''); $('#lupaSend').disabled = false; $('#lupaDlg').showModal(); });
+$('#fLupa').addEventListener('submit', async e => { e.preventDefault();
+  const em = $('#le').value.trim(), nm = $('#ln').value.trim(), tp = $('#lt').value.replace(/[^\d+]/g, '');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) || !nm || tp.replace(/\D/g, '').length < 9) { lmsg('Sila isi email, nama dan nombor telefon yang sah.', 1); return; }
+  if (!P.ready) { lmsg('Sistem belum disambungkan.', 1); return; }
+  $('#lupaSend').disabled = true; lmsg('Menghantar…');
+  const { data, error } = await P.sb.rpc('mohon_reset', { p_email: em, p_nama: nm, p_telefon: tp });
+  $('#lupaSend').disabled = false;
+  if (error || data) { lmsg(data || 'Permohonan gagal dihantar. Cuba lagi sebentar.', 1); return; }
+  $('#fLupa').reset(); $('#lupaDlg').close(); $('#lupaOk').showModal(); });
+const pmsg = (t, e) => { $('#pwMsg').textContent = t; $('#pwMsg').classList.toggle('e', !!e); };
+$('#pwBtn').addEventListener('click', () => { $('#fPw').reset(); pmsg(''); $('#pwDlg').showModal(); });
+$('#fPw').addEventListener('submit', async e => { e.preventDefault();
+  const a = $('#pw1').value, b = $('#pw2').value;
+  if (a.length < 8) { pmsg('Kata laluan sekurang-kurangnya 8 aksara.', 1); return; }
+  if (a !== b) { pmsg('Kedua-dua kata laluan tidak sama.', 1); return; }
+  $('#pwSend').disabled = true; pmsg('Menyimpan…');
+  const { error } = await P.sb.auth.updateUser({ password: a });
+  $('#pwSend').disabled = false;
+  if (error) { pmsg(/same|different/i.test(error.message) ? 'Kata laluan baharu mesti berbeza daripada yang lama.' : 'Gagal menyimpan: ' + error.message, 1); return; }
+  pmsg('Kata laluan berjaya ditukar.'); setTimeout(() => $('#pwDlg').close(), 1200); });
+
+$('#fIn').addEventListener('submit', async e => { e.preventDefault(); if (!P.ready) { msg('Sistem belum disambungkan ke Supabase. Isi url dan key dalam fail auth.js (rujuk PANDUAN.md).', 1); return; }
+  const b = e.submitter || $('#fIn .btn'); b.disabled = true; msg('Sedang log masuk…');
+  const { error } = await P.sb.auth.signInWithPassword({ email: $('#e1').value.trim(), password: $('#p1').value });
+  b.disabled = false;
+  if (error) { msg(/confirm/i.test(error.message) ? 'Email belum disahkan. Sila semak peti masuk email anda.' : 'Email atau kata laluan tidak betul.', 1); return; }
+  await P.claim(); msg(''); await showDash(); semakBayaran(); });
+
+$('#fUp').addEventListener('submit', async e => { e.preventDefault(); if (!P.ready) { msg('Sistem belum disambungkan ke Supabase. Isi url dan key dalam fail auth.js (rujuk PANDUAN.md).', 1); return; }
+  const v = id => $(id).value.trim();
+  if (!v('#n2') || !v('#t2') || !v('#e2') || $('#p2').value.length < 8) { msg('Sila lengkapkan semua maklumat. Kata laluan sekurang-kurangnya 8 aksara.', 1); return; }
+  if (!picked('#pk2').length && !v('#l2')) { msg('Sila pilih sekurang-kurangnya satu subjek.', 1); return; }
+  const b = e.submitter || $('#fUp .btn'); b.disabled = true; msg('Sedang mendaftar…');
+  const { data, error } = await P.sb.auth.signUp({ email: v('#e2'), password: $('#p2').value, options: { data: { nama: v('#n2'), telefon: v('#t2'), sekolah: v('#s2'), minta: picked('#pk2'), minta_lain: v('#l2') } } });
+  b.disabled = false;
+  if (error) { msg(/registered/i.test(error.message) ? 'Email ini sudah didaftarkan. Sila log masuk.' : 'Pendaftaran gagal: ' + error.message, 1); return; }
+  if (!data.session) { msg('Pendaftaran berjaya. Sila sahkan email anda melalui pautan yang dihantar, kemudian log masuk.'); return; }
+  await P.claim(); showDash(); });
+
+$('#out').addEventListener('click', () => P.logout());
+$('#ask').addEventListener('click', async () => { const l = $('#l3').value.trim(); if (!l) return;
+  const { error } = await P.sb.rpc('minta_subjek', { m: (ME && ME.minta) || [], lain: l });
+  $('#amsg').textContent = error ? 'Gagal menghantar permohonan.' : '✓ Permohonan dihantar. Kami akan maklumkan apabila subjek ini tersedia.'; });
+
+const H = P.config.harga, bmsg = (t, e) => { $('#bmsg').textContent = t; $('#bmsg').classList.toggle('e', !!e); };
+let PROMO = '', DISK = 0;
+const lepasDiskaun = rm => Math.round(rm * (100 - DISK)) / 100;
+const rmTxt = v => 'RM' + (Number.isInteger(v) ? v : v.toFixed(2));
+function total() { const n = picked('#pk3').length, j = lepasDiskaun(n * H.basic);
+  $('#tot').innerHTML = n ? `${n} subjek · ${rmTxt(j)}<s>RM${n * H.basicAsal}</s>` : 'Tiada subjek dipilih';
+  $('#fpx').disabled = !n; $('#fpx').textContent = n ? `FPX ${rmTxt(j)}` : 'FPX'; $('#tngB').disabled = !n; $('#tngB').textContent = n ? `DuitNow QR ${rmTxt(j)}` : 'DuitNow QR';
+  $('#prem').textContent = `Bayar ${rmTxt(lepasDiskaun(H.premium))} dengan FPX`; $('#tngP').textContent = `Bayar ${rmTxt(lepasDiskaun(H.premium))} dengan DuitNow QR`; }
+async function gunaPromo(k, senyap) { k = (k || '').trim().toUpperCase(); $('#promo').value = k;
+  if (!k) { PROMO = ''; DISK = 0; $('#pmsg').textContent = ''; total(); return; }
+  const { data, error } = await P.sb.rpc('semak_promo', { k });
+  if (error || data === null) { PROMO = ''; DISK = 0; if (!senyap) { $('#pmsg').textContent = 'Kod promo tidak sah atau sudah tamat.'; $('#pmsg').style.color = 'var(--err)'; } total(); return; }
+  PROMO = k; DISK = data; $('#pmsg').style.color = 'var(--ok)';
+  $('#pmsg').textContent = DISK ? `✓ Kod ${k} diterima: potongan ${DISK}%.` : `✓ Kod ${k} diterima.`; total(); }
+$('#pcek').addEventListener('click', () => gunaPromo($('#promo').value));
+$('#promo').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); gunaPromo($('#promo').value); } });
+$('#pk3').addEventListener('change', total);
+async function bayar(body, btn) { btn.disabled = true; bmsg('Menyediakan bil FPX…');
+  try { const { data, error } = await P.sb.functions.invoke('bayar', { body: { action: 'cipta', ...body } });
+    let m = data && data.error; if (error) { try { m = (await error.context.json()).error; } catch (_) { m = m || error.message; } }
+    if (!data || !data.url) throw new Error(m || 'Tidak dapat menyediakan bil.');
+    bmsg('Membawa anda ke halaman FPX…'); location.href = data.url;
+  } catch (e) { bmsg('Pembayaran tidak dapat dimulakan: ' + e.message, 1); btn.disabled = false; total(); } }
+$('#fpx').addEventListener('click', () => bayar({ pakej: 'basic', produk: picked('#pk3'), promo: PROMO }, $('#fpx')));
+// DuitNow QR: rekod bayaran → pembeli bayar & maklumkan → admin sahkan
+let TNG = null;
+async function tngMula(body, btn, ket) { btn.disabled = true; bmsg('Menyediakan bayaran DuitNow QR…');
+  try { const { data, error } = await P.sb.functions.invoke('bayar', { body: { action: 'cipta', kaedah: 'tng', ...body } });
+    let m = data && data.error; if (error) { try { m = (await error.context.json()).error; } catch (_) { m = m || error.message; } }
+    if (!data || !data.id) throw new Error(m || 'Tidak dapat menyediakan bayaran.');
+    TNG = data; bmsg(''); $('#tngAmt').textContent = 'RM' + (data.amaun / 100).toFixed(2);
+    $('#tngFor').textContent = ket + (data.promo ? ' · kod ' + data.promo : ''); $('#tngMsg').textContent = ''; $('#tngFile').value = ''; $('#tngFileTxt').textContent = 'Pilih gambar resit'; $('#tngFile').parentElement.classList.remove('ok');
+    $('#tngSend').disabled = false; $('#tngDlg').showModal();
+  } catch (e) { bmsg('Bayaran tidak dapat dimulakan: ' + e.message, 1); }
+  btn.disabled = false; total(); }
+$('#tngB').addEventListener('click', () => { const p = picked('#pk3'); if (!p.length) { bmsg('Sila pilih sekurang-kurangnya satu subjek.', 1); return; } tngMula({ pakej: 'basic', produk: p, promo: PROMO }, $('#tngB'), p.length + ' subjek Basic'); });
+$('#tngP').addEventListener('click', () => { const s = $('#sk').value.trim(); if (!s) { bmsg('Sila isi nama sekolah.', 1); $('#sk').focus(); return; } tngMula({ pakej: 'premium', sekolah: s, promo: PROMO, aliran: aliran() }, $('#tngP'), 'Premium Sekolah (' + (aliran() === 'cantum' ? 'Kelas Cantum' : 'Kelas Biasa') + ') — ' + s); });
+$('#tngFile').addEventListener('change', () => { const f = $('#tngFile').files[0]; $('#tngFileTxt').textContent = f ? '✓ ' + f.name : 'Pilih gambar resit'; $('#tngFile').parentElement.classList.toggle('ok', !!f); });
+$('#tngSend').addEventListener('click', async () => { const m = $('#tngMsg'), f = $('#tngFile').files[0];
+  if (!f) { m.className = 'msg e'; m.textContent = 'Sila muat naik gambar resit pembayaran dahulu.'; return; }
+  if (f.size > 5 * 1024 * 1024) { m.className = 'msg e'; m.textContent = 'Saiz fail terlalu besar (had 5 MB).'; return; }
+  $('#tngSend').disabled = true; m.className = 'msg'; m.textContent = 'Memuat naik resit…';
+  const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
+  const path = ME.id + '/' + TNG.id + '.' + ext;
+  const { error: ue } = await P.sb.storage.from('resit').upload(path, f, { upsert: true, contentType: f.type || undefined });
+  if (ue) { m.className = 'msg e'; m.textContent = 'Gagal memuat naik resit: ' + ue.message; $('#tngSend').disabled = false; return; }
+  m.textContent = 'Menghantar…';
+  const { data, error } = await P.sb.functions.invoke('bayar', { body: { action: 'tng_hantar', id: TNG.id, resit: path } });
+  if (error || !data || data.error) { let e = data && data.error; try { e = e || (await error.context.json()).error; } catch (_) {} m.className = 'msg e'; m.textContent = e || 'Gagal menghantar. Cuba lagi.'; $('#tngSend').disabled = false; return; }
+  $('#tngDlg').close(); await showDash(); $('#okDlg').showModal(); });
+const ALRT = { biasa: '<b>Dapat:</b> semua eRPH Tahun 1–6 dan Prasekolah, Borang Pembentukan Karakter (RPH Tahun 1–6) dan RPH Pemulihan Khas.',
+  cantum: '<b>Dapat:</b> eRPH Tahun 1 penuh, eRPH Tahun 6 penuh, <b>RPH Kelas Cantum Tahun 2–5</b>, Borang Pembentukan Karakter (RPH Tahun 1–6), RPH Pemulihan Khas dan Prasekolah.' };
+const aliran = () => (document.querySelector('input[name="aliran"]:checked') || {}).value === 'cantum' ? 'cantum' : 'biasa';
+const alrDraw = () => { $('#alrInfo').innerHTML = ALRT[aliran()]; };
+document.querySelectorAll('input[name="aliran"]').forEach(r => r.addEventListener('change', alrDraw)); alrDraw();
+$('#prem').addEventListener('click', () => { const s = $('#sk').value.trim(); if (!s) { bmsg('Sila isi nama sekolah.', 1); $('#sk').focus(); return; } bayar({ pakej: 'premium', sekolah: s, promo: PROMO, aliran: aliran() }, $('#prem')); });
+$('#gk').addEventListener('click', async () => { const k = $('#kd').value.trim(); if (!k) return;
+  const { data, error } = await P.sb.rpc('guna_kod', { k });
+  if (error || data !== 'ok') { bmsg(error ? 'Kod tidak dapat disemak.' : data, 1); return; }
+  bmsg('✓ Kod sekolah diterima. Semua subjek eRPH 2027 kini dibuka.'); showDash(); });
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { if (ME) { $('#dash').scrollIntoView({ behavior: 'smooth' }); return; } document.querySelector('[data-t=up]').click(); $('#akaun').scrollIntoView({ behavior: 'smooth' }); $('#n2').focus({ preventScroll: true }); }));
+
+// Pulang dari halaman FPX: ?status_id=1&billcode=XXXX
+const Q = new URLSearchParams(location.search), BC = Q.get('billcode');
+async function semakBayaran() { if (!BC) return;
+  history.replaceState(null, '', location.pathname);
+  if (Q.get('status_id') === '3') { bmsg('Pembayaran tidak berjaya atau dibatalkan. Anda boleh cuba lagi.', 1); return; }
+  bmsg('Mengesahkan pembayaran anda…');
+  for (let i = 0; i < 8; i++) {
+    const { data } = await P.sb.functions.invoke('bayar', { body: { action: 'semak', billcode: BC } });
+    if (data && data.status === 'berjaya') { await showDash(); bmsg('✓ Pembayaran berjaya. Akaun anda telah diaktifkan — terima kasih!'); return; }
+    await new Promise(r => setTimeout(r, 3000)); }
+  bmsg('Pembayaran masih diproses oleh bank. Muat semula halaman ini dalam beberapa minit.', 1); }
+(async () => { if (P.ready && await P.user()) { await showDash(); semakBayaran(); } else if (BC) msg('Sila log masuk untuk melihat status pembayaran anda.'); })();
+}
+</script>
+</body>
+</html>
