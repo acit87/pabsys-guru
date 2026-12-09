@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a1330">
 <title>eRPH Guru · RPH 2027</title>
+<meta name="description" content="eRPH Guru: jana RPH dan RPT 2027 sekolah rendah secara automatik untuk 72 subjek. KSSR Tahun 2–6, KP2027 Tahun 1 dan Prasekolah. RPT 2027 percuma, RPH dari RM35 satu subjek.">
+<link rel="canonical" href="https://pabsys.my/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -137,20 +139,22 @@ body.in .intro,body.in .harga{display:none}
 .prow{display:flex;gap:10px}.prow input{flex:1}.prow .btn{width:auto;margin:0;padding:0 20px;min-height:48px}
 .btn.tng{background:#005abb;box-shadow:0 10px 24px -12px rgba(0,90,187,.8)}
 .paybtn{display:flex;gap:10px;flex-wrap:wrap}.paybtn .btn{width:auto;margin:0;padding:0 20px}
-dialog#tngDlg{border:0;border-radius:24px;padding:24px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 40px 80px -30px rgba(0,0,0,.6);color:var(--ink)}
-dialog#tngDlg::backdrop{background:rgba(10,19,48,.7)}
-#tngDlg h2{font:800 22px "Playfair Display",serif;margin:0 30px 6px 0}
-#tngDlg .x{position:absolute;right:14px;top:14px}#tngDlg .x button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer}
+dialog#tngDlg,dialog#lupaDlg,dialog#pwDlg{border:0;border-radius:24px;padding:24px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 40px 80px -30px rgba(0,0,0,.6);color:var(--ink)}
+dialog#tngDlg::backdrop,dialog#lupaDlg::backdrop,dialog#pwDlg::backdrop{background:rgba(10,19,48,.7)}
+#tngDlg h2,#lupaDlg h2,#pwDlg h2{font:800 22px "Playfair Display",serif;margin:0 30px 6px 0}
+#tngDlg .x,#lupaDlg .x,#pwDlg .x{position:absolute;right:14px;top:14px}#tngDlg .x button,#lupaDlg .x button,#pwDlg .x button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer}
 #tngDlg .steps{padding-left:20px;margin:10px 0;font-size:14px;color:var(--mut)}#tngDlg .steps li{margin:6px 0}
 #tngDlg .qr{display:block;width:min(280px,100%);height:auto;margin:6px auto;border-radius:16px}
 #tngDlg .amt{background:#eef5ff;border-radius:14px;padding:12px 14px;text-align:center;font-size:13px;color:var(--mut)}#tngDlg .amt b{display:block;font:800 28px Inter,sans-serif;color:#005abb}#tngDlg .amt small{display:block}
 .wait{background:#eef5ff;border:1px solid #c9dcf7;border-radius:16px;padding:14px 16px;margin-top:16px;font-size:14px;color:#1e3a8a}.wait b{display:block;font-size:15px;margin-bottom:2px}
 #tngDlg .up{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:2px dashed #b9c8e6;border-radius:14px;padding:10px;margin-top:6px;cursor:pointer;font-weight:700;color:#005abb;text-align:center;overflow-wrap:anywhere}
 #tngDlg .up.ok{border-style:solid;border-color:#0f7a5f;color:#0f7a5f;background:#e3f6ef}#tngDlg .up input{position:absolute;opacity:0;width:1px;height:1px}#tngDlg .up:focus-within{outline:3px solid var(--gold)}
-dialog#okDlg{border:0;border-radius:24px;padding:28px 24px 22px;width:min(400px,calc(100vw - 24px));text-align:center;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);color:var(--ink)}
-dialog#okDlg::backdrop{background:rgba(10,19,48,.7)}
-#okDlg .okI{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:linear-gradient(135deg,#16a34a,#0f7a5f);box-shadow:0 10px 24px -10px rgba(15,122,95,.8)}
-#okDlg h2{font:800 24px "Playfair Display",serif;margin:0 0 8px}#okDlg p{margin:0;color:var(--mut)}
+dialog#okDlg,dialog#lupaOk{border:0;border-radius:24px;padding:28px 24px 22px;width:min(400px,calc(100vw - 24px));text-align:center;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);color:var(--ink)}
+dialog#okDlg::backdrop,dialog#lupaOk::backdrop{background:rgba(10,19,48,.7)}
+#okDlg .okI,#lupaOk .okI{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:linear-gradient(135deg,#16a34a,#0f7a5f);box-shadow:0 10px 24px -10px rgba(15,122,95,.8)}
+#okDlg h2,#lupaOk h2{font:800 24px "Playfair Display",serif;margin:0 0 8px}#okDlg p,#lupaOk p{margin:0;color:var(--mut)}
+.lupa{display:block;margin:10px auto 0;background:none;border:0;color:#005abb;font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline;padding:8px}
+#lupaDlg p.s,#pwDlg p.s{margin:0 0 6px;color:var(--mut);font-size:14px}
 .kod{background:linear-gradient(135deg,#fff8e6,#fdf0cc);border:1px solid #f0d998;border-radius:16px;padding:14px 16px;margin-top:16px;font-size:14px}
 .kod b{font:800 26px "Playfair Display",serif;letter-spacing:.06em;display:block;color:var(--navy);margin:4px 0}
 .more{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:12px 16px}
@@ -229,6 +233,7 @@ dialog#okDlg::backdrop{background:rgba(10,19,48,.7)}
           <label class="f" for="e1">Email</label><input id="e1" type="email" autocomplete="email" required>
           <label class="f" for="p1">Kata laluan</label><input id="p1" type="password" autocomplete="current-password" required>
           <button class="btn" type="submit">Log masuk</button>
+          <button class="lupa" type="button" id="lupaBtn">Lupa kata laluan?</button>
         </form>
         <form id="fUp" novalidate hidden>
           <label class="f" for="n2">Nama penuh</label><input id="n2" autocomplete="name" required>
@@ -292,6 +297,7 @@ dialog#okDlg::backdrop{background:rgba(10,19,48,.7)}
 
         <div class="foot">
           <a class="btn o" id="adm" href="admin.html" hidden>Halaman admin</a>
+          <button class="btn o" type="button" id="pwBtn">Tukar kata laluan</button>
           <a class="btn o" id="pay" target="_blank" rel="noopener">Hubungi kami di WhatsApp</a>
           <button class="btn o" type="button" id="out">Log keluar</button>
         </div>
@@ -337,7 +343,7 @@ dialog#okDlg::backdrop{background:rgba(10,19,48,.7)}
     </div>
   </section>
 
-  <footer class="site-foot"><span>© 2027 eRPH Guru</span><a id="waFoot" target="_blank" rel="noopener">Hubungi kami di WhatsApp</a></footer>
+  <footer class="site-foot"><span>© 2026 eRPH Guru</span><a id="waFoot" target="_blank" rel="noopener">Hubungi kami di WhatsApp</a></footer>
 </div>
 
 <dialog id="tngDlg" aria-labelledby="tngH">
@@ -362,6 +368,35 @@ dialog#okDlg::backdrop{background:rgba(10,19,48,.7)}
   <p>Terima kasih! Resit pembayaran anda telah dihantar. Sila tunggu pengesahan admin. Akaun anda akan diaktifkan sebaik sahaja bayaran disahkan, dan anda akan menerima email apabila akaun aktif.</p>
   <form method="dialog"><button class="btn gold">Baik, faham</button></form>
 </dialog>
+<dialog id="lupaDlg" aria-labelledby="lupaH">
+  <form method="dialog" class="x"><button aria-label="Tutup">✕</button></form>
+  <h2 id="lupaH">Lupa kata laluan</h2>
+  <p class="s">Isi maklumat akaun anda. Admin akan menyemak permohonan dan menghantar kata laluan sementara ke WhatsApp anda.</p>
+  <form id="fLupa" novalidate>
+    <label class="f" for="le">Email akaun</label><input id="le" type="email" autocomplete="email" required>
+    <label class="f" for="ln">Nama penuh</label><input id="ln" autocomplete="name" required>
+    <label class="f" for="lt">No. telefon (WhatsApp)</label><input id="lt" type="tel" inputmode="tel" autocomplete="tel" placeholder="Contoh: 0123456789" required>
+    <button class="btn" type="submit" id="lupaSend">Hantar</button>
+    <p class="msg" id="lupaMsg" role="status"></p>
+  </form>
+</dialog>
+<dialog id="lupaOk" aria-labelledby="lupaOkH">
+  <div class="okI" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h2 id="lupaOkH">Permohonan dihantar</h2>
+  <p>Permohonan anda akan disemak oleh admin. Kata laluan sementara akan dihantar ke WhatsApp anda. Selepas log masuk, sila tukar kata laluan di <b>Akaun saya → Tukar kata laluan</b>.</p>
+  <form method="dialog"><button class="btn gold">Baik, faham</button></form>
+</dialog>
+<dialog id="pwDlg" aria-labelledby="pwH">
+  <form method="dialog" class="x"><button aria-label="Tutup">✕</button></form>
+  <h2 id="pwH">Tukar kata laluan</h2>
+  <p class="s">Sekurang-kurangnya 8 aksara.</p>
+  <form id="fPw" novalidate>
+    <label class="f" for="pw1">Kata laluan baharu</label><input id="pw1" type="password" autocomplete="new-password" required>
+    <label class="f" for="pw2">Ulang kata laluan baharu</label><input id="pw2" type="password" autocomplete="new-password" required>
+    <button class="btn" type="submit" id="pwSend">Simpan kata laluan</button>
+    <p class="msg" id="pwMsg" role="status"></p>
+  </form>
+</dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="auth.js"></script>
 <script>
@@ -379,10 +414,11 @@ if (next === 'rpt') setTimeout(() => { msg('Daftar akaun percuma (atau log masuk
 if (!P.ready) msg('Tetapan Supabase belum diisi dalam auth.js. Rujuk PANDUAN.md.', 1);
 
 // Subjek dikumpulkan ikut mata pelajaran: Matematik → [Tahun 1] [Tahun 2] …
-const ORD = k => { const i = (P.config.rph || []).indexOf(k); return i < 0 ? 999 : i; };
+const ORD = k => { const i = [...(P.config.rph || []), ...(P.config.ppk || [])].indexOf(k); return i < 0 ? 999 : i; };
 const nameOf = k => { const t = String(P.config.produk[k] || k).replace(/^eRPH /, ''), m = t.match(/^(.*?) Tahun (\d)/); return m ? [m[1], 'Tahun ' + m[2]] : [t, t]; };
 // Pilihan subjek dalam bentuk buku: satu kulit buku bagi setiap mata pelajaran, tahun dipilih di bawahnya
 const IKON = {
+  'Pembentukan Karakter': '<path d="M24 40s-13-8-16-16a8 8 0 0 1 16-6 8 8 0 0 1 16 6c-3 8-16 16-16 16z" fill="#fff2" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 24l4 4 8-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
   'Bahasa Melayu': '<path d="M8 14h32v20H8z" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M14 22h20M14 28h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><text x="24" y="47" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">BM</text>',
   'Bahasa Inggeris': '<path d="M8 10h26l6 6v18H18l-8 7v-7H8z" fill="#fff2" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><text x="24" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">ABC</text>',
   'Matematik': '<g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M10 15h10M15 10v10M28 15h10M11 29l8 8M19 29l-8 8M28 33h10"/></g><circle cx="33" cy="29" r="1.6" fill="#fff"/><circle cx="33" cy="37" r="1.6" fill="#fff"/>',
@@ -400,9 +436,10 @@ const IKON = {
   'Reka Bentuk dan Teknologi': '<path d="M10 36l20-20 6 6-20 20H10z" fill="#fff2" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M28 14l6-6 6 6-6 6M14 30l4 4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   'Prasekolah': '<rect x="8" y="26" width="13" height="13" rx="2" fill="#fff2" stroke="#fff" stroke-width="2"/><rect x="27" y="26" width="13" height="13" rx="2" fill="#fff2" stroke="#fff" stroke-width="2"/><rect x="17.5" y="10" width="13" height="13" rx="2" fill="#fff2" stroke="#fff" stroke-width="2"/><text x="14.5" y="36" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">A</text><text x="33.5" y="36" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">C</text><text x="24" y="20" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">B</text>'
 };
-const WARNA = { 'Prasekolah': ['#f59e0b', '#b45309'], 'Bahasa Melayu': ['#c2410c', '#7c2d12'], 'Bahasa Inggeris': ['#2563eb', '#1e3a8a'], 'Matematik': ['#0d9488', '#134e4a'], 'Alam dan Manusia': ['#65a30d', '#365314'], 'Sains': ['#16a34a', '#14532d'], 'Pendidikan Islam': ['#047857', '#022c22'], 'Bahasa Arab': ['#0891b2', '#164e63'], 'Pendidikan Moral': ['#d97706', '#78350f'], 'Bahasa Kadazandusun': ['#7c3aed', '#3b0764'], 'Pendidikan Muzik': ['#c026d3', '#581c87'], 'Pendidikan Seni Visual': ['#e11d48', '#881337'], 'Sejarah': ['#a16207', '#451a03'], 'Pendidikan Jasmani': ['#0284c7', '#0c4a6e'], 'Pendidikan Kesihatan': ['#e11d48', '#4c0519'], 'Reka Bentuk dan Teknologi': ['#475569', '#0f172a'] };
+const WARNA = { 'Pembentukan Karakter': ['#8b3fd1', '#4c1d95'], 'Prasekolah': ['#f59e0b', '#b45309'], 'Bahasa Melayu': ['#c2410c', '#7c2d12'], 'Bahasa Inggeris': ['#2563eb', '#1e3a8a'], 'Matematik': ['#0d9488', '#134e4a'], 'Alam dan Manusia': ['#65a30d', '#365314'], 'Sains': ['#16a34a', '#14532d'], 'Pendidikan Islam': ['#047857', '#022c22'], 'Bahasa Arab': ['#0891b2', '#164e63'], 'Pendidikan Moral': ['#d97706', '#78350f'], 'Bahasa Kadazandusun': ['#7c3aed', '#3b0764'], 'Pendidikan Muzik': ['#c026d3', '#581c87'], 'Pendidikan Seni Visual': ['#e11d48', '#881337'], 'Sejarah': ['#a16207', '#451a03'], 'Pendidikan Jasmani': ['#0284c7', '#0c4a6e'], 'Pendidikan Kesihatan': ['#e11d48', '#4c0519'], 'Reka Bentuk dan Teknologi': ['#475569', '#0f172a'] };
 // Corak latar kulit buku (grafik hiasan), ikut mata pelajaran
 const CORAK = {
+  'Pembentukan Karakter': '<g fill="#fff" fill-opacity=".14"><path d="M96 30s-14-9-17-17a8 8 0 0 1 17-6 8 8 0 0 1 17 6c-3 8-17 17-17 17zM24 150s-10-6-12-12a6 6 0 0 1 12-4 6 6 0 0 1 12 4c-2 6-12 12-12 12z"/></g>',
   'Matematik': '<g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.5"><path d="M0 30h120M0 60h120M0 90h120M0 120h120M30 0v160M60 0v160M90 0v160"/><circle cx="96" cy="30" r="22"/><path d="M10 150l40-40 40 40z"/></g>',
   'Sains': '<g fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.6"><ellipse cx="80" cy="40" rx="34" ry="12"/><ellipse cx="80" cy="40" rx="34" ry="12" transform="rotate(60 80 40)"/><ellipse cx="80" cy="40" rx="34" ry="12" transform="rotate(120 80 40)"/><path d="M0 130c20-20 40 20 60 0s40 20 60 0"/></g>',
   'Pendidikan Islam': '<g fill="none" stroke="#f3dc9b" stroke-opacity=".28" stroke-width="1.4"><path d="M60 12l10 18 20 3-14 14 3 20-19-9-19 9 3-20-14-14 20-3z"/><path d="M0 160V120a60 60 0 0 1 120 0v40"/><path d="M20 160v-36a40 40 0 0 1 80 0v36"/></g>',
@@ -437,7 +474,7 @@ const shelfOpen = keys => { const g = new Map();
   g.forEach(a => a.sort((x, y) => (parseInt(x[1].replace(/\D/g, '')) || 0) - (parseInt(y[1].replace(/\D/g, '')) || 0)));
   return '<div class="shelves">' + [...g].map(([s, a]) => { const [c1, c2] = WARNA[s] || ['#475569', '#1e293b'];
     return `<section class="shelf"><h4>${P.esc(s)}<span class="hint">tekan untuk buka</span></h4><div class="rak">${a.map(([k, l]) => `
-      <a class="bk on" href="rph.html#${k}" style="--c1:${c1};--c2:${c2};text-decoration:none;color:inherit"><span class="bkc"><svg class="cr" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice">${CORAK[s] || ''}</svg>
+      <a class="bk on" href="${/^ppk/.test(k) ? 'ppk.html' : 'rph.html'}#${k}" style="--c1:${c1};--c2:${c2};text-decoration:none;color:inherit"><span class="bkc"><svg class="cr" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice">${CORAK[s] || ''}</svg>
         <span class="rb">${P.esc(l === s ? (s === 'Prasekolah' ? '4–6 tahun' : l) : l)}</span><span class="ic"><svg viewBox="0 0 48 48" width="34" height="34">${IKON[s] || ''}</svg></span>
         <b>${P.esc(s)}</b><span class="top">Buka eRPH</span><span class="tick"></span></span></a>`).join('')}</div></section>`; }).join('') + '</div>'; };
 const picked = id => [...document.querySelectorAll(id + ' input:checked')].map(x => x.value);
@@ -454,7 +491,7 @@ const showDash = async () => {
   const on = P.access(p), all = p.is_admin || (on && (p.produk || []).includes('*'));
   $('#st').textContent = p.is_admin ? 'Admin' : on ? 'Aktif' + (p.tamat ? ' hingga ' + p.tamat : '') : p.tamat && p.tamat < P.today() ? 'Tamat langganan' : 'Belum aktif';
   $('#st').className = 'st ' + (on ? 'on' : 'off');
-  const rphOn = P.config.rph.filter(k => P.access(p, k));
+  const rphOn = [...P.config.rph, ...(P.config.ppk || [])].filter(k => P.access(p, k));
   $('#prod').innerHTML = rphOn.length
     ? `<p class="small">${all ? 'Semua subjek dibuka.' : rphOn.length + ' subjek aktif:'}</p>${shelfOpen(rphOn)}<a class="btn gold" href="rph.html">Buka eRPH 2027 →</a>`
     : `<p class="small">Belum ada subjek aktif. Pilih subjek di bawah dan bayar melalui FPX untuk mula menggunakan eRPH 2027.</p>`;
@@ -474,8 +511,32 @@ const showDash = async () => {
   $('#adm').hidden = !p.is_admin;
   if (location.hash === '#langgan') setTimeout(() => $('#buy').scrollIntoView({ behavior: 'smooth' }), 100);
   if (next === 'rpt') { location.href = 'rph.html?rpt=1'; return; }
-  const n = safeNext(next); if (n && P.access(p, n === 'rph.html' ? P.config.rph : n.replace('.html', ''))) location.href = n;
+  const n = safeNext(next); if (n && P.access(p, n === 'rph.html' ? P.config.rph : n === 'ppk.html' ? P.config.ppk : n.replace('.html', ''))) location.href = n;
 };
+
+// ---- Lupa kata laluan / tukar kata laluan ----
+const lmsg = (t, e) => { $('#lupaMsg').textContent = t; $('#lupaMsg').classList.toggle('e', !!e); };
+$('#lupaBtn').addEventListener('click', () => { $('#le').value = $('#e1').value.trim(); lmsg(''); $('#lupaSend').disabled = false; $('#lupaDlg').showModal(); });
+$('#fLupa').addEventListener('submit', async e => { e.preventDefault();
+  const em = $('#le').value.trim(), nm = $('#ln').value.trim(), tp = $('#lt').value.replace(/[^\d+]/g, '');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) || !nm || tp.replace(/\D/g, '').length < 9) { lmsg('Sila isi email, nama dan nombor telefon yang sah.', 1); return; }
+  if (!P.ready) { lmsg('Sistem belum disambungkan.', 1); return; }
+  $('#lupaSend').disabled = true; lmsg('Menghantar…');
+  const { data, error } = await P.sb.rpc('mohon_reset', { p_email: em, p_nama: nm, p_telefon: tp });
+  $('#lupaSend').disabled = false;
+  if (error || data) { lmsg(data || 'Permohonan gagal dihantar. Cuba lagi sebentar.', 1); return; }
+  $('#fLupa').reset(); $('#lupaDlg').close(); $('#lupaOk').showModal(); });
+const pmsg = (t, e) => { $('#pwMsg').textContent = t; $('#pwMsg').classList.toggle('e', !!e); };
+$('#pwBtn').addEventListener('click', () => { $('#fPw').reset(); pmsg(''); $('#pwDlg').showModal(); });
+$('#fPw').addEventListener('submit', async e => { e.preventDefault();
+  const a = $('#pw1').value, b = $('#pw2').value;
+  if (a.length < 8) { pmsg('Kata laluan sekurang-kurangnya 8 aksara.', 1); return; }
+  if (a !== b) { pmsg('Kedua-dua kata laluan tidak sama.', 1); return; }
+  $('#pwSend').disabled = true; pmsg('Menyimpan…');
+  const { error } = await P.sb.auth.updateUser({ password: a });
+  $('#pwSend').disabled = false;
+  if (error) { pmsg(/same|different/i.test(error.message) ? 'Kata laluan baharu mesti berbeza daripada yang lama.' : 'Gagal menyimpan: ' + error.message, 1); return; }
+  pmsg('Kata laluan berjaya ditukar.'); setTimeout(() => $('#pwDlg').close(), 1200); });
 
 $('#fIn').addEventListener('submit', async e => { e.preventDefault(); if (!P.ready) { msg('Sistem belum disambungkan ke Supabase. Isi url dan key dalam fail auth.js (rujuk PANDUAN.md).', 1); return; }
   const b = e.submitter || $('#fIn .btn'); b.disabled = true; msg('Sedang log masuk…');
