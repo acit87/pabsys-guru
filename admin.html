@@ -45,7 +45,16 @@ a.wa{display:inline-flex;align-items:center;min-height:40px;border-radius:10px;p
 .pw{font:700 15px ui-monospace,Menlo,monospace;background:#fff7d6;border:1px dashed #e0b400;border-radius:8px;padding:4px 10px}
 .empty{color:var(--mut);margin:0}.tag{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:#eef2fb;color:var(--mut)}.tag.ok{background:#dff5ec;color:#0d6b55}.tag.no{background:#fde8e4;color:#c2412d}
 .auto{background:#f2fbf6;border:1px solid #cdebd9;border-radius:12px;padding:10px 12px;margin-bottom:6px}.auto p{margin:0 0 8px;font-size:14px}.auto .act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.auto summary{cursor:pointer;font-weight:700;margin-top:8px;font-size:14px}.lg{display:block;color:var(--mut);font-size:13px;padding:3px 0}
+button.mn{background:#fff7d6;color:#7a5200;border:1px solid #e9c96b;margin-top:6px}
 .hint td{text-align:center;color:var(--mut);padding:26px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.cp{background:#e8efff;color:#1f3f9e;border-radius:8px;padding:1px 7px;font-size:12px;font-weight:700}
+dialog#pilDlg{border:0;border-radius:20px;padding:18px 20px;width:min(860px,calc(100vw - 20px));max-height:calc(100dvh - 20px);display:none;flex-direction:column;gap:8px;color:var(--ink)}dialog#pilDlg[open]{display:flex}dialog#pilDlg::backdrop{background:rgba(10,19,48,.6)}
+.pilTop{display:flex;justify-content:space-between;align-items:center}.pilTop h2{margin:0;font:900 22px Nunito,sans-serif}.pilWho{margin:0;color:var(--mut);font-size:14px}
+.prem{display:flex;gap:8px;align-items:center;background:#fff7d6;border-radius:12px;padding:8px 12px}.prem input,.pilList input{min-height:0;width:18px;height:18px}
+.pilTools{display:flex;gap:8px;flex-wrap:wrap}.pilTools input{flex:1 1 220px}
+.pilList{overflow:auto;flex:1;border:1px solid var(--line);border-radius:12px;padding:6px 12px}.pilList h4{margin:10px 0 4px;font:900 15px Nunito,sans-serif;display:flex;gap:8px;align-items:center}.pilList h4 button{min-height:28px;font-size:12px;padding:0 8px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 12px}.pg label{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:8px;font-size:14px;cursor:pointer}.pg label:hover{background:#f3f6fd}.pg label.mt{background:#fff3c4}.pg label.mt::after{content:'★ diminta';margin-left:auto;font-size:11px;color:#8a5a00;font-weight:700}
+.pilBot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.pilBot input{min-height:36px;padding:4px 8px}#pilN{font-weight:700;color:var(--mut)}
 @media(max-width:700px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -73,6 +82,14 @@ a.wa{display:inline-flex;align-items:center;min-height:40px;border-radius:10px;p
   <h3 style="margin:20px 0 8px">Pelawat yang log masuk (terkini)</h3>
   <div class="scroll"><table><thead><tr><th>Masa</th><th>Email</th><th>Laman</th><th>Peranti</th></tr></thead><tbody id="tb5"></tbody></table></div>
 </main>
+<dialog id="pilDlg" aria-labelledby="pilH">
+  <div class="pilTop"><h2 id="pilH">Pilih subjek</h2><button type="button" class="o" id="pilX" aria-label="Tutup">✕</button></div>
+  <p id="pilWho" class="pilWho"></p>
+  <label class="prem"><input type="checkbox" id="pilPrem"> <b>Premium sekolah: semua subjek</b></label>
+  <div class="pilTools"><input id="pilQ" type="search" placeholder="Cari subjek… (cth: matematik, tahun 3)"><button type="button" class="y" id="pilMinta">★ Tandakan yang diminta</button><button type="button" class="o" id="pilKosong">Kosongkan</button></div>
+  <div id="pilList" class="pilList"></div>
+  <div class="pilBot"><span id="pilN"></span><span style="display:flex;gap:8px;align-items:center"><label style="font-weight:600;font-size:14px">Tamat <input type="date" id="pilTamat"></label><button type="button" id="pilSimpan">Simpan &amp; aktifkan</button></span></div>
+</dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="auth.js"></script>
 <script>
@@ -110,7 +127,7 @@ const drawPay = () => {
     <td><b>${esc(b.nama || '—')}</b><small>${esc(b.email || '')}</small>${b.sekolah ? `<small>${esc(b.sekolah)}</small>` : ''}</td>
     <td>${b.pakej === 'premium' ? 'Premium sekolah' : 'Basic'}<small>${b.pakej === 'premium' ? (b.kod_sekolah ? `Kod ${esc(b.kod_sekolah)} · ${guru(b.kod_sekolah)} guru` : '') : esc((b.produk || []).map(k => k.toUpperCase()).join(', '))}</small></td>
     <td><b>${rm(b.amaun)}</b>${b.promo ? `<small>Promo ${esc(b.promo)}${b.diskaun_sen ? ' (−' + rm(b.diskaun_sen) + ')' : ''}</small>` : ''}</td>
-    <td>${b._maya ? '<span class="st off">belum bayar</span><small>Belum tekan butang Bayar</small></td><td><small>—</small></td></tr>' : `<span class="st ${b.status === 'berjaya' ? 'on' : 'off'}">${esc(b.status === 'semakan' ? 'menunggu kelulusan' : b.status)}</span><small>${b.kaedah === 'tng' ? 'DuitNow QR' : 'FPX'}</small>${b.resit ? `<a href="#" data-resit="${esc(b.resit)}" class="rs">Lihat resit</a>` : ''}${b.kaedah === 'tng' && b.status === 'semakan' ? `<div class="tngAct"><button type="button" data-tng="${esc(b.id)}" data-ok="1">Sahkan</button><button type="button" data-tng="${esc(b.id)}" data-ok="" class="no">Tolak</button></div>` : ''}${b.status !== 'berjaya' ? `<div><button type="button" class="pd" data-padam="${esc(b.id)}" data-rf="${esc(b.resit || '')}">Padam</button></div>` : ''}</td>
+    <td>${b._maya ? `<span class="st off">belum bayar</span><small>Belum tekan butang Bayar</small><div><button type="button" class="mn" data-manual="${esc(b.pengguna)}">Aktifkan manual</button></div></td><td><small>—</small></td></tr>` : `<span class="st ${b.status === 'berjaya' ? 'on' : 'off'}">${esc(b.status === 'semakan' ? 'menunggu kelulusan' : b.status)}</span><small>${b.kaedah === 'tng' ? 'DuitNow QR' : 'FPX'}</small>${b.resit ? `<a href="#" data-resit="${esc(b.resit)}" class="rs">Lihat resit</a>` : ''}${b.kaedah === 'tng' && (b.status === 'semakan' || b.status === 'menunggu') ? `<div class="tngAct"><button type="button" data-tng="${esc(b.id)}" data-ok="1">Sahkan &amp; aktifkan</button><button type="button" data-tng="${esc(b.id)}" data-ok="" class="no">Tolak</button></div>` : ''}${b.status !== 'berjaya' && b.pengguna ? `<div><button type="button" class="mn" data-manual="${esc(b.pengguna)}" title="Pilih subjek dan aktifkan akaun tanpa rekod bayaran ini">Aktifkan manual</button></div>` : ''}${b.status !== 'berjaya' ? `<div><button type="button" class="pd" data-padam="${esc(b.id)}" data-rf="${esc(b.resit || '')}">Padam</button></div>` : ''}</td>
     <td><small>${esc(b.billcode || '')}</small><small>${esc(b.refno || '')}</small></td></tr>`}`).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">${kosong}</td></tr>`;
 };
 const loadStat = async (bay) => {
@@ -147,6 +164,7 @@ document.addEventListener('click', async e => {
   if (pd) { if (!arm(pd, 'Pasti padam?')) return; pd.disabled = true; const m = await padam([{ id: pd.dataset.padam, resit: pd.dataset.rf }]); pd.parentElement.textContent = m || '✓ Dipadam'; if (!m) setTimeout(loadPay, 800); return; }
   if (e.target.id === 'padamSemua') { const b = e.target; if (!arm(b, `Pasti padam ${(window.BELUM || []).length} rekod?`)) return; b.disabled = true; const m = await padam(window.BELUM || []); b.disabled = false; b.textContent = m || '✓ Dipadam'; if (!m) setTimeout(loadPay, 800); return; }
 });
+document.addEventListener('click', e => { const m = e.target.closest('[data-manual]'); if (!m) return; e.preventDefault(); const r = rows.find(x => x.id === m.dataset.manual); if (!r) { msg('Pengguna tidak dijumpai. Tekan Muat semula.', 1); return; } bukaPilih(r.id); });
 document.addEventListener('click', async e => { const r = e.target.closest('[data-resit]');
   if (r) { e.preventDefault(); const { data, error } = await P.sb.storage.from('resit').createSignedUrl(r.dataset.resit, 600); if (data) window.open(data.signedUrl, '_blank', 'noopener'); else r.textContent = 'Resit tidak dapat dibuka'; return; }
   const b = e.target.closest('[data-tng]'); if (!b) return;
@@ -199,7 +217,7 @@ const drawInbox = () => {
   // 2. Resit DuitNow menunggu kelulusan
   const sem = BAY.filter(b => b.status === 'semakan');
   out.push(sec('Resit pembayaran perlu disemak', sem.length, sem.length ? sem.map(b => `<div class="it"><div class="who"><b>${esc(b.nama || '—')}</b><small>${esc(b.email || '')} · ${esc((b.dicipta || '').slice(0, 16).replace('T', ' '))}</small><small>${b.pakej === 'premium' ? 'Premium sekolah' : 'Basic: ' + esc((b.produk || []).map(k => k.toUpperCase()).join(', '))} · <b>${RM(b.amaun)}</b></small></div>
-    <div class="act">${b.resit ? `<a href="#" data-resit="${esc(b.resit)}" class="rs" style="margin:0 6px 0 0">Lihat resit</a>` : ''}<div class="tngAct" style="margin:0"><button type="button" data-tng="${esc(b.id)}" data-ok="1">Sahkan</button><button type="button" data-tng="${esc(b.id)}" data-ok="" class="no">Tolak</button></div></div></div>`).join('') : '<p class="empty">Tiada resit menunggu.</p>'));
+    <div class="act">${b.resit ? `<a href="#" data-resit="${esc(b.resit)}" class="rs" style="margin:0 6px 0 0">Lihat resit</a>` : ''}<div class="tngAct" style="margin:0"><button type="button" data-tng="${esc(b.id)}" data-ok="1">Sahkan &amp; aktifkan</button><button type="button" data-tng="${esc(b.id)}" data-ok="" class="no">Tolak</button></div></div></div>`).join('') : '<p class="empty">Tiada resit menunggu.</p>'));
   // 3. Permintaan subjek tambahan (pengguna aktif)
   const ml = rows.filter(mintaLebih);
   out.push(sec('Minta subjek tambahan', ml.length, ml.length ? ml.map(r => { const lebih = (r.minta || []).filter(k => !(r.produk || []).includes(k));
@@ -221,7 +239,7 @@ const drawInbox = () => {
     const hari = Math.floor((Date.now() - new Date(r.dicipta)) / 864e5);
     return `<div class="it" data-u="${esc(r.id)}"><div class="who"><b>${esc(r.nama || '—')}</b><small>${esc(r.email)} · ${esc(r.telefon || 'tiada telefon')}</small><small>Daftar ${hari} hari lalu · ${esc(pakej)}${amaun ? ' · ' + amaun : ''}${bil ? ' · bil FPX belum dibayar' : ''}</small>
       ${r.peringatan ? `<small><span class="tag ok">Diingatkan ${r.peringatan_kali || 1}× · terakhir ${esc(new Date(r.peringatan).toLocaleDateString('ms-MY'))}</span></small>` : ''}</div>
-      <div class="act">${waBtn(r.telefon, msgIngat(r, pakej, amaun), 'WhatsApp manual', `data-ingat="${esc(r.id)}"`)}<button type="button" data-hantar="${esc(r.id)}" title="Hantar terus dari sistem">Hantar auto</button><button type="button" class="o" data-tutup="${esc(r.id)}" title="Keluarkan daripada senarai ini">Tutup</button></div></div>`; }).join('') : '<p class="empty">Semua pengguna sudah bayar atau dihantar resit.</p>')));
+      <div class="act">${waBtn(r.telefon, msgIngat(r, pakej, amaun), 'WhatsApp manual', `data-ingat="${esc(r.id)}"`)}<button type="button" data-hantar="${esc(r.id)}" title="Hantar terus dari sistem">Hantar auto</button><button type="button" class="mn" data-manual="${esc(r.id)}" title="Pembeli sudah bayar di luar sistem">Aktifkan</button><button type="button" class="o" data-tutup="${esc(r.id)}" title="Keluarkan daripada senarai ini">Tutup</button></div></div>`; }).join('') : '<p class="empty">Semua pengguna sudah bayar atau dihantar resit.</p>')));
   $('#inbox').innerHTML = out.join('');
 };
 $('#inbox').addEventListener('click', async e => {
@@ -265,6 +283,32 @@ $('#inbox').addEventListener('click', async e => {
 // Pengguna AKTIF yang meminta subjek yang belum dibuka, atau subjek yang belum ada dalam sistem.
 const mintaLebih = r => !r.is_admin && P.access(r) && ((r.minta || []).some(k => !(r.produk || []).includes('*') && !(r.produk || []).includes(k)) || !!(r.minta_lain || '').trim());
 $('#kpi').addEventListener('click', e => { const b = e.target.closest('[data-kf]'); if (!b) return; $('#f').value = b.dataset.kf; $('#q').value = ''; draw(); $('#q').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+// ---- Pemilih subjek (dikumpul ikut tahun) ----
+let PIL = null;
+const kumpulan = () => { const g = {}; Object.entries(P.config.produk).forEach(([k, v]) => { const m = v.match(/Tahun (\d)/), t = /prasekolah/i.test(v) ? 'Prasekolah' : m ? 'Tahun ' + m[1] : 'Lain-lain'; (g[t] = g[t] || []).push([k, v.replace(/^eRPH\s+/, '').replace(/\s*Tahun \d/, '')]); });
+  return Object.entries(g).sort((a, b) => (a[0] === 'Prasekolah' ? '0' : a[0]).localeCompare(b[0] === 'Prasekolah' ? '0' : b[0])); };
+const pilKira = () => { const n = document.querySelectorAll('#pilList [data-pk]:checked').length, pr = $('#pilPrem').checked;
+  $('#pilN').textContent = pr ? 'Premium: semua subjek' : `${n} subjek dipilih · RM${n * 35}`; $('#pilList').style.opacity = pr ? .4 : 1; };
+const pilDraw = () => { const q = $('#pilQ').value.trim().toLowerCase(), r = PIL, minta = new Set(r.minta || []), ada = new Set(r.produk || []);
+  const keep = new Set([...document.querySelectorAll('#pilList [data-pk]:checked')].map(x => x.dataset.pk)), first = !$('#pilList').dataset.init;
+  $('#pilList').innerHTML = kumpulan().map(([t, list]) => { const L = list.filter(([k, n]) => !q || (n + ' ' + t + ' ' + k).toLowerCase().includes(q)); if (!L.length) return '';
+    return `<h4>${t}<button type="button" class="o" data-semua="${t}">pilih semua</button></h4><div class="pg">${L.map(([k, n]) => `<label class="${minta.has(k) ? 'mt' : ''}"><input type="checkbox" data-pk="${k}" ${(first ? ada.has(k) : keep.has(k)) ? 'checked' : ''}>${esc(n)}</label>`).join('')}</div>`; }).join('') || '<p class="empty">Tiada subjek sepadan.</p>';
+  // kekalkan pilihan yang tersembunyi oleh carian
+  if (!first) keep.forEach(k => { if (!document.querySelector(`#pilList [data-pk="${k}"]`)) $('#pilList').insertAdjacentHTML('beforeend', `<input type="checkbox" data-pk="${k}" checked hidden>`); });
+  $('#pilList').dataset.init = 1; pilKira(); };
+const bukaPilih = id => { PIL = rows.find(x => x.id === id); delete $('#pilList').dataset.init; $('#pilQ').value = '';
+  $('#pilWho').innerHTML = `<b>${esc(PIL.nama || '—')}</b> · ${esc(PIL.email)}${(PIL.minta || []).length ? ` · diminta: ${(PIL.minta || []).length} subjek (★)` : ''}${PIL.minta_lain ? ' · lain: ' + esc(PIL.minta_lain) : ''}`;
+  $('#pilPrem').checked = (PIL.produk || []).includes('*'); $('#pilTamat').value = PIL.tamat && PIL.tamat > P.today() ? PIL.tamat : yearEnd();
+  pilDraw(); $('#pilDlg').showModal(); };
+$('#pilQ').addEventListener('input', pilDraw); $('#pilPrem').addEventListener('change', pilKira); $('#pilX').addEventListener('click', () => $('#pilDlg').close());
+$('#pilList').addEventListener('change', pilKira);
+$('#pilList').addEventListener('click', e => { const b = e.target.closest('[data-semua]'); if (!b) return; const box = b.parentElement.nextElementSibling.querySelectorAll('[data-pk]'), all = [...box].every(x => x.checked); box.forEach(x => x.checked = !all); pilKira(); });
+$('#pilMinta').addEventListener('click', () => { $('#pilQ').value = ''; pilDraw(); (PIL.minta || []).forEach(k => { const c = document.querySelector(`#pilList [data-pk="${k}"]`); if (c) c.checked = true; }); pilKira(); });
+$('#pilKosong').addEventListener('click', () => { $('#pilQ').value = ''; pilDraw(); document.querySelectorAll('#pilList [data-pk]').forEach(c => c.checked = false); $('#pilPrem').checked = false; pilKira(); });
+$('#pilSimpan').addEventListener('click', async () => {
+  const pr = $('#pilPrem').checked, list = pr ? ['*'] : [...new Set([...document.querySelectorAll('#pilList [data-pk]:checked')].map(x => x.dataset.pk))];
+  await save(PIL.id, { produk: list, aktif: list.length > 0, tamat: $('#pilTamat').value || null, minta: (PIL.minta || []).filter(k => !list.includes(k) && !pr) });
+  $('#pilDlg').close(); drawInbox(); });
 const draw = () => {
   const q = $('#q').value.trim().toLowerCase(), f = $('#f').value;
   const on = r => P.access(r);
@@ -276,7 +320,7 @@ const draw = () => {
     <td><b>${esc(r.nama || '—')}</b>${r.is_admin ? ' <span class="st on">admin</span>' : ''}<small>${esc(r.email)}</small><small>${esc(r.telefon || '')}${r.sekolah ? ' · ' + esc(r.sekolah) : ''}</small>${r.kod_sekolah ? `<small>Kod sekolah: <b>${esc(r.kod_sekolah)}</b></small>` : ''}${(r.minta || []).length || r.minta_lain ? `<small style="color:#8a5a00"><b>Minta:</b> ${esc([...(r.minta || []).map(k => k.toUpperCase()), r.minta_lain].filter(Boolean).join(', '))}</small>` : ''}</td>
     <td style="white-space:nowrap">${esc((r.dicipta || '').slice(0, 10))}</td>
     <td><label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" data-k="aktif" ${r.aktif ? 'checked' : ''} style="min-height:0;width:18px;height:18px"> Aktif</label><span class="st ${on(r) ? 'on' : 'off'}">${on(r) ? 'Boleh guna' : 'Tiada akses'}</span></td>
-    <td><div class="chk">${[['*', 'Premium: semua subjek'], ...Object.entries(P.config.produk)].map(([k, v]) => `<label title="${esc(v)}"><input type="checkbox" data-p="${k}" ${(r.produk || []).includes(k) ? 'checked' : ''}>${k === '*' ? 'SEMUA' : k.toUpperCase()}</label>`).join('')}</div></td>
+    <td style="min-width:200px">${(r.produk || []).length ? `<div class="chips">${(r.produk || []).map(k => `<span class="cp" title="${esc(P.config.produk[k] || '')}">${k === '*' ? 'PREMIUM: SEMUA' : esc(k.toUpperCase())}</span>`).join('')}</div>` : '<small>Tiada subjek</small>'}<button type="button" class="o" data-a="subjek" style="margin-top:6px">✎ Pilih subjek</button></td>
     <td><input type="date" data-k="tamat" value="${esc(r.tamat || '')}" aria-label="Tarikh tamat"></td>
     <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="y" type="button" data-a="minta">Aktifkan seperti diminta</button><button type="button" data-a="simpan">Simpan</button><button class="o" type="button" data-a="sesi" title="Benarkan log masuk semula di peranti baharu">Reset sesi</button>${r.is_admin ? '' : '<button class="o" type="button" data-a="pw">Reset kata laluan</button>'}${r.is_admin || r.id === ME ? '' : '<button class="pd" type="button" data-a="padam" style="margin:0">Padam</button>'}</div></td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:24px">Tiada pengguna.</td></tr>';
 };
@@ -291,7 +335,8 @@ $('#tb').addEventListener('click', e => {
   if (b.dataset.a === 'sesi') return save(id, { sesi: null });
   if (b.dataset.a === 'pw') { if (!arm(b, 'Pasti reset?')) return; return resetPw(id, b, b.parentElement); }
   if (b.dataset.a === 'padam') { if (!arm(b, 'Pasti padam?')) return; return padamUser([id], b); }
-  save(id, { aktif: tr.querySelector('[data-k=aktif]').checked, produk: [...tr.querySelectorAll('[data-p]:checked')].map(x => x.dataset.p), tamat: tr.querySelector('[data-k=tamat]').value || null });
+  if (b.dataset.a === 'subjek') return bukaPilih(id);
+  save(id, { aktif: tr.querySelector('[data-k=aktif]').checked, tamat: tr.querySelector('[data-k=tamat]').value || null });
 });
 // ---- Padam pengguna (satu / pukal). Akaun admin dan akaun sendiri tidak boleh dipadam.
 const SEL = new Set(); let ME = null;

@@ -414,10 +414,14 @@ if (next === 'rpt') setTimeout(() => { msg('Daftar akaun percuma (atau log masuk
 if (!P.ready) msg('Tetapan Supabase belum diisi dalam auth.js. Rujuk PANDUAN.md.', 1);
 
 // Subjek dikumpulkan ikut mata pelajaran: Matematik → [Tahun 1] [Tahun 2] …
-const ORD = k => { const i = [...(P.config.rph || []), ...(P.config.ppk || []), ...(P.config.pem || [])].indexOf(k); return i < 0 ? 999 : i; };
-const nameOf = k => { const t = String(P.config.produk[k] || k).replace(/^eRPH /, ''), m = t.match(/^(.*?) Tahun (\d)/); return m ? [m[1], 'Tahun ' + m[2]] : [t, t]; };
+const ORD = k => { const i = [...(P.config.rph || []), ...(P.config.ppk || []), ...(P.config.pem || []), ...(P.config.cantum || [])].indexOf(k); return i < 0 ? 999 : i; };
+const nameOf = k => { const t = String(P.config.produk[k] || k).replace(/^eRPH /, ''), m = t.match(/^(.*?) Tahun (\d(?: & \d)?)/); return m ? [m[1], 'Tahun ' + m[2]] : [t, t]; };
 // Pilihan subjek dalam bentuk buku: satu kulit buku bagi setiap mata pelajaran, tahun dipilih di bawahnya
 const IKON = {
+  'Kelas Cantum Bahasa Melayu': '<circle cx="17" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><circle cx="31" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M8 34c0-5 4-9 9-9s9 4 9 9M22 34c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#fff" stroke-width="2"/><text x="24" y="46" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">BM</text>',
+  'Kelas Cantum Bahasa Inggeris': '<circle cx="17" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><circle cx="31" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M8 34c0-5 4-9 9-9s9 4 9 9M22 34c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#fff" stroke-width="2"/><text x="24" y="46" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">BI</text>',
+  'Kelas Cantum Matematik': '<circle cx="17" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><circle cx="31" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M8 34c0-5 4-9 9-9s9 4 9 9M22 34c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#fff" stroke-width="2"/><text x="24" y="46" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">MT</text>',
+  'Kelas Cantum Pendidikan Islam': '<circle cx="17" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><circle cx="31" cy="15" r="5" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M8 34c0-5 4-9 9-9s9 4 9 9M22 34c0-5 4-9 9-9s9 4 9 9" fill="none" stroke="#fff" stroke-width="2"/><text x="24" y="46" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">PI</text>',
   'Pemulihan Khas Bahasa Melayu': '<path d="M24 6l4.5 9.2 10.1 1.5-7.3 7.1 1.7 10L24 29.1l-9 4.7 1.7-10-7.3-7.1 10.1-1.5z" fill="#fff2" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><text x="24" y="46" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">BM</text>',
   'Pemulihan Khas Matematik': '<path d="M24 6l4.5 9.2 10.1 1.5-7.3 7.1 1.7 10L24 29.1l-9 4.7 1.7-10-7.3-7.1 10.1-1.5z" fill="#fff2" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><text x="24" y="46" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">1+2</text>',
   'Pembentukan Karakter': '<path d="M24 40s-13-8-16-16a8 8 0 0 1 16-6 8 8 0 0 1 16 6c-3 8-16 16-16 16z" fill="#fff2" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 24l4 4 8-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -438,7 +442,7 @@ const IKON = {
   'Reka Bentuk dan Teknologi': '<path d="M10 36l20-20 6 6-20 20H10z" fill="#fff2" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M28 14l6-6 6 6-6 6M14 30l4 4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   'Prasekolah': '<rect x="8" y="26" width="13" height="13" rx="2" fill="#fff2" stroke="#fff" stroke-width="2"/><rect x="27" y="26" width="13" height="13" rx="2" fill="#fff2" stroke="#fff" stroke-width="2"/><rect x="17.5" y="10" width="13" height="13" rx="2" fill="#fff2" stroke="#fff" stroke-width="2"/><text x="14.5" y="36" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">A</text><text x="33.5" y="36" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">C</text><text x="24" y="20" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">B</text>'
 };
-const WARNA = { 'Pemulihan Khas Bahasa Melayu': ['#0d9488', '#134e4a'], 'Pemulihan Khas Matematik': ['#0f766e', '#042f2e'], 'Pembentukan Karakter': ['#8b3fd1', '#4c1d95'], 'Prasekolah': ['#f59e0b', '#b45309'], 'Bahasa Melayu': ['#c2410c', '#7c2d12'], 'Bahasa Inggeris': ['#2563eb', '#1e3a8a'], 'Matematik': ['#0d9488', '#134e4a'], 'Alam dan Manusia': ['#65a30d', '#365314'], 'Sains': ['#16a34a', '#14532d'], 'Pendidikan Islam': ['#047857', '#022c22'], 'Bahasa Arab': ['#0891b2', '#164e63'], 'Pendidikan Moral': ['#d97706', '#78350f'], 'Bahasa Kadazandusun': ['#7c3aed', '#3b0764'], 'Pendidikan Muzik': ['#c026d3', '#581c87'], 'Pendidikan Seni Visual': ['#e11d48', '#881337'], 'Sejarah': ['#a16207', '#451a03'], 'Pendidikan Jasmani': ['#0284c7', '#0c4a6e'], 'Pendidikan Kesihatan': ['#e11d48', '#4c0519'], 'Reka Bentuk dan Teknologi': ['#475569', '#0f172a'] };
+const WARNA = { 'Kelas Cantum Bahasa Melayu': ['#c2410c', '#451a03'], 'Kelas Cantum Bahasa Inggeris': ['#d97706', '#78350f'], 'Kelas Cantum Matematik': ['#b45309', '#422006'], 'Kelas Cantum Pendidikan Islam': ['#a16207', '#3f2a00'], 'Pemulihan Khas Bahasa Melayu': ['#0d9488', '#134e4a'], 'Pemulihan Khas Matematik': ['#0f766e', '#042f2e'], 'Pembentukan Karakter': ['#8b3fd1', '#4c1d95'], 'Prasekolah': ['#f59e0b', '#b45309'], 'Bahasa Melayu': ['#c2410c', '#7c2d12'], 'Bahasa Inggeris': ['#2563eb', '#1e3a8a'], 'Matematik': ['#0d9488', '#134e4a'], 'Alam dan Manusia': ['#65a30d', '#365314'], 'Sains': ['#16a34a', '#14532d'], 'Pendidikan Islam': ['#047857', '#022c22'], 'Bahasa Arab': ['#0891b2', '#164e63'], 'Pendidikan Moral': ['#d97706', '#78350f'], 'Bahasa Kadazandusun': ['#7c3aed', '#3b0764'], 'Pendidikan Muzik': ['#c026d3', '#581c87'], 'Pendidikan Seni Visual': ['#e11d48', '#881337'], 'Sejarah': ['#a16207', '#451a03'], 'Pendidikan Jasmani': ['#0284c7', '#0c4a6e'], 'Pendidikan Kesihatan': ['#e11d48', '#4c0519'], 'Reka Bentuk dan Teknologi': ['#475569', '#0f172a'] };
 // Corak latar kulit buku (grafik hiasan), ikut mata pelajaran
 const CORAK = {
   'Pembentukan Karakter': '<g fill="#fff" fill-opacity=".14"><path d="M96 30s-14-9-17-17a8 8 0 0 1 17-6 8 8 0 0 1 17 6c-3 8-17 17-17 17zM24 150s-10-6-12-12a6 6 0 0 1 12-4 6 6 0 0 1 12 4c-2 6-12 12-12 12z"/></g>',
@@ -476,7 +480,7 @@ const shelfOpen = keys => { const g = new Map();
   g.forEach(a => a.sort((x, y) => (parseInt(x[1].replace(/\D/g, '')) || 0) - (parseInt(y[1].replace(/\D/g, '')) || 0)));
   return '<div class="shelves">' + [...g].map(([s, a]) => { const [c1, c2] = WARNA[s] || ['#475569', '#1e293b'];
     return `<section class="shelf"><h4>${P.esc(s)}<span class="hint">tekan untuk buka</span></h4><div class="rak">${a.map(([k, l]) => `
-      <a class="bk on" href="${/^ppk/.test(k) ? 'ppk.html' : /^pm(bm|mt)$/.test(k) ? 'pemulihan.html' : 'rph.html'}#${k}" style="--c1:${c1};--c2:${c2};text-decoration:none;color:inherit"><span class="bkc"><svg class="cr" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice">${CORAK[s] || ''}</svg>
+      <a class="bk on" href="${/^ppk/.test(k) ? 'ppk.html' : /^pm(bm|mt)$/.test(k) ? 'pemulihan.html' : /^c(bm|bi|mt|pi)\d\d$/.test(k) ? 'cantum.html' : 'rph.html'}#${k}" style="--c1:${c1};--c2:${c2};text-decoration:none;color:inherit"><span class="bkc"><svg class="cr" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice">${CORAK[s] || ''}</svg>
         <span class="rb">${P.esc(l === s ? (s === 'Prasekolah' ? '4–6 tahun' : l) : l)}</span><span class="ic"><svg viewBox="0 0 48 48" width="34" height="34">${IKON[s] || ''}</svg></span>
         <b>${P.esc(s)}</b><span class="top">Buka eRPH</span><span class="tick"></span></span></a>`).join('')}</div></section>`; }).join('') + '</div>'; };
 const picked = id => [...document.querySelectorAll(id + ' input:checked')].map(x => x.value);
@@ -493,9 +497,9 @@ const showDash = async () => {
   const on = P.access(p), all = p.is_admin || (on && (p.produk || []).includes('*'));
   $('#st').textContent = p.is_admin ? 'Admin' : on ? 'Aktif' + (p.tamat ? ' hingga ' + p.tamat : '') : p.tamat && p.tamat < P.today() ? 'Tamat langganan' : 'Belum aktif';
   $('#st').className = 'st ' + (on ? 'on' : 'off');
-  const rphOn = [...P.config.rph, ...(P.config.ppk || []), ...(P.config.pem || [])].filter(k => P.access(p, k));
+  const rphOn = [...P.config.rph, ...(P.config.ppk || []), ...(P.config.pem || []), ...(P.config.cantum || [])].filter(k => P.access(p, k));
   $('#prod').innerHTML = rphOn.length
-    ? `<p class="small">${all ? 'Semua subjek dibuka.' : rphOn.length + ' subjek aktif:'}</p>${shelfOpen(rphOn)}<div style="display:flex;gap:10px;flex-wrap:wrap">${rphOn.some(k => !/^ppk|^pm(bm|mt)$/.test(k)) ? '<a class="btn gold" href="rph.html">Buka eRPH 2027 →</a>' : ''}${rphOn.some(k => /^pm(bm|mt)$/.test(k)) ? '<a class="btn" href="pemulihan.html" style="background:#0f766e;color:#fff">Buka RPH Pemulihan Khas →</a>' : ''}${rphOn.some(k => /^ppk/.test(k)) ? '<a class="btn" href="ppk.html" style="background:#8b3fd1;color:#fff">Buka Borang Pembentukan Karakter →</a>' : ''}</div>`
+    ? `<p class="small">${all ? 'Semua subjek dibuka.' : rphOn.length + ' subjek aktif:'}</p>${shelfOpen(rphOn)}<div style="display:flex;gap:10px;flex-wrap:wrap">${rphOn.some(k => /^c(bm|bi|mt|pi)\d\d$/.test(k)) ? '<a class="btn" href="cantum.html" style="background:#b45309;color:#fff">Buka RPH Kelas Cantum →</a>' : ''}${rphOn.some(k => !/^ppk|^pm(bm|mt)$|^c(bm|bi|mt|pi)\d\d$/.test(k)) ? '<a class="btn gold" href="rph.html">Buka eRPH 2027 →</a>' : ''}${rphOn.some(k => /^pm(bm|mt)$/.test(k)) ? '<a class="btn" href="pemulihan.html" style="background:#0f766e;color:#fff">Buka RPH Pemulihan Khas →</a>' : ''}${rphOn.some(k => /^ppk/.test(k)) ? '<a class="btn" href="ppk.html" style="background:#8b3fd1;color:#fff">Buka Borang Pembentukan Karakter →</a>' : ''}</div>`
     : `<p class="small">Belum ada subjek aktif. Pilih subjek di bawah dan bayar melalui FPX untuk mula menggunakan eRPH 2027.</p>`;
   const notOn = Object.keys(P.config.produk).filter(k => !P.access(p, k));
   chips('#pk3', notOn, p.minta || []);
@@ -513,7 +517,7 @@ const showDash = async () => {
   $('#adm').hidden = !p.is_admin;
   if (location.hash === '#langgan') setTimeout(() => $('#buy').scrollIntoView({ behavior: 'smooth' }), 100);
   if (next === 'rpt') { location.href = 'rph.html?rpt=1'; return; }
-  const n = safeNext(next); if (n && P.access(p, n === 'rph.html' ? P.config.rph : n === 'ppk.html' ? P.config.ppk : n === 'pemulihan.html' ? P.config.pem : n.replace('.html', ''))) location.href = n;
+  const n = safeNext(next); if (n && P.access(p, n === 'rph.html' ? P.config.rph : n === 'ppk.html' ? P.config.ppk : n === 'pemulihan.html' ? P.config.pem : n === 'cantum.html' ? P.config.cantum : n.replace('.html', ''))) location.href = n;
 };
 
 // ---- Lupa kata laluan / tukar kata laluan ----

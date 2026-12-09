@@ -27,6 +27,8 @@ html{scroll-behavior:smooth;scroll-padding-top:70px}
 nav{position:sticky;top:0;z-index:9;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px}
 .logo{display:flex;align-items:center;gap:10px;font:900 20px Nunito,sans-serif;color:var(--ink);text-decoration:none}
 .logo i{width:38px;height:38px;border-radius:11px;background:var(--b);display:grid;place-items:center}
+nav .mode{display:inline-flex;border:2px solid var(--line);border-radius:999px;overflow:hidden;flex:none}nav .mode a{padding:7px 13px;font:800 14px Nunito,sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap}nav .mode a.on{background:var(--b);color:#fff}
+@media(max-width:760px){nav .lk{display:none}}
 nav .lk{display:flex;gap:18px;flex-wrap:wrap}nav .lk a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:0;font:800 16px Nunito,sans-serif;cursor:pointer;background:var(--b);color:#fff;text-decoration:none}
 .btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.55;cursor:wait}
@@ -162,6 +164,7 @@ footer{font-size:14px}
 <nav>
   <a class="logo" href="#"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h5"/></svg></i>eRPH 2027</a>
   <div class="lk"><a href="#subjek">Subjek</a><a href="#cara">Cara guna</a><a href="#app">Buat RPH</a></div>
+  <div class="mode" role="group" aria-label="Jenis kelas"><a class="on" href="rph.html" aria-current="page">Kelas biasa</a><a href="cantum.html">Kelas cantum</a></div>
   <a class="btn sm y" href="index.html">Akaun saya</a>
 </nav>
 
