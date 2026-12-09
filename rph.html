@@ -967,8 +967,8 @@ const SUBJ = {
  pi4:{spo:JAWI_PI4, kando:JAWI_PI4, nama:'Pendidikan Islam', tahun:4, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'pai', kand:KAND_PI4, units:regang(PI4, 36), warna:'#15803d', tag:'7 bidang · 27 SK', desc:'Surah at-Takathur dan al-Qari\'ah, mim sakinah dan qalqalah, beriman kepada rasul, najis, azan dan iqamah, puasa Ramadan, Perjanjian Aqabah dan perkataan pinjaman Jawi.'},
  pi5:{spo:JAWI_PI5, kando:JAWI_PI5, nama:'Pendidikan Islam', tahun:5, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'pai', kand:KAND_PI5, units:regang(PI5, 36), warna:'#15803d', tag:'7 bidang · 24 SK', desc:'Surah al-Qadr dan at-Tin, mad dua harakat, Hari Akhirat, syirik dan sihir, tayammum, solat berjemaah, Jumaat dan hari raya, hijrah dan khat Nasakh.'},
  pi6:{spo:JAWI_PI6, kando:JAWI_PI6, nama:'Pendidikan Islam', tahun:6, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'pai', kand:KAND_PI6, units:regang(PI6, 36), warna:'#15803d', tag:'7 bidang · 25 SK', desc:'Surah al-Insyirah dan ad-Duha, hukum mad, qada dan qadar, khurafat dan riddah, hukum Islam, solat ketika sakit dan jenazah, negara Madinah dan khat Riq\'ah.'},
- ba1:{spo:ARAB_BA1K, nama:'Bahasa Arab', ar:true, lbl:'اللغة العربية - السنة الأولى', tahun:1, kur:'KP2027', jenis:'sp', tp:3, gaya:'bahasa', kmod:{1:'kemahiran mendengar',2:'kemahiran bertutur',3:'kemahiran membaca',4:'kemahiran menulis'}, kand:KAND_BA1K, units:regang(BA1K, 37), warna:'#1d4ed8', tag:'4 kemahiran · KP2027', desc:'Kurikulum baharu Tahun 1: huruf fokus, perkataan tema keluarga, kelas, alat tulis dan sekolah, ibarat harian, nombor 1–10 serta menyalin huruf dan perkataan.', transisi:true},
- ba2:{spo:KAND_BA2, nama:'Bahasa Arab', ar:true, lbl:'اللغة العربية - السنة الثانية', tahun:2, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'bahasa', kmod:{1:'kemahiran mendengar dan bertutur',2:'kemahiran membaca',3:'kemahiran menulis'}, kand:KAND_BA2, units:regang(BA2, 36), warna:'#1d4ed8', tag:'4 tema · 15 SK', desc:'Tema perkenalan, keluarga, alat tulis dan anggota badan; nombor 11–20; mendengar, membaca dan menyalin perkataan serta struktur ayat.'},
+ ba1:{spo:ARAB_BA1K, nama:'Bahasa Arab', ar:true, blok:true, lbl:'اللغة العربية - السنة الأولى', tahun:1, kur:'KP2027', jenis:'sp', tp:3, gaya:'bahasa', kmod:{1:'kemahiran mendengar',2:'kemahiran bertutur',3:'kemahiran membaca',4:'kemahiran menulis'}, kand:KAND_BA1K, units:regang(BA1K, 37), warna:'#1d4ed8', tag:'4 kemahiran · KP2027', desc:'Kurikulum baharu Tahun 1: huruf fokus, perkataan tema keluarga, kelas, alat tulis dan sekolah, ibarat harian, nombor 1–10 serta menyalin huruf dan perkataan.', transisi:true},
+ ba2:{spo:KAND_BA2, nama:'Bahasa Arab', ar:true, blok:true, lbl:'اللغة العربية - السنة الثانية', tahun:2, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'bahasa', kmod:{1:'kemahiran mendengar dan bertutur',2:'kemahiran membaca',3:'kemahiran menulis'}, kand:KAND_BA2, units:regang(BA2, 36), warna:'#1d4ed8', tag:'4 tema · 15 SK', desc:'Tema perkenalan, keluarga, alat tulis dan anggota badan; nombor 11–20; mendengar, membaca dan menyalin perkataan serta struktur ayat.'},
  sj4:{nama:'Sejarah', tahun:4, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'sejarah', kand:KAND_SJ4, units:regang(SJ4, 36), warna:'#92400e', tag:'Sejarah Awal Negara', desc:'Mari belajar sejarah, Zaman Air Batu, Zaman Prasejarah, Kerajaan Melayu Awal dan tokoh terbilang Kesultanan Melayu Melaka.'},
  sj5:{nama:'Sejarah', tahun:5, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'sejarah', kand:KAND_SJ5, units:regang(SJ5, 36), warna:'#92400e', tag:'Kedaulatan Negara', desc:'Warisan negara, perjuangan kemerdekaan, Yang di-Pertuan Agong serta lambang dan identiti negara.'},
  sj6:{nama:'Sejarah', tahun:6, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'sejarah', kand:KAND_SJ6, units:regang(SJ6, 36), warna:'#92400e', tag:'Kemakmuran Negara Kita', desc:'Pembentukan Malaysia, negeri-negeri, Rukun Negara, kaum dan perayaan, pemimpin, ekonomi, sukan serta Malaysia dan dunia.'},
@@ -1024,6 +1024,11 @@ const offOf = (w, k) => SUBJ[k].transisi && w.n <= 2 ? 'Minggu transisi Tahun 1'
 const PLAN = {};
 const plan = k => { if (PLAN[k]) return PLAN[k]; const S0 = SUBJ[k], teach = WEEKS.filter(w => w.n && !offOf(w, k)), map = {}; let i = 0;
   const put = o => { const w = teach[i++]; if (w) map[w.n] = o; };
+  if (S0.blok) { // Bahasa Arab: satu minggu = satu blok kemahiran (dengar/tutur, baca, tulis), peringkat aktiviti maju setiap minggu
+    const B = []; S0.units.forEach((u, ui) => { if (!B.length || u[0] <= S0.units[ui - 1][0]) B.push([]); B[B.length - 1].push(ui); });
+    const base = Math.floor(teach.length / B.length), rem = teach.length % B.length;
+    B.forEach((blk, bi) => { const of = base + (bi < rem ? 1 : 0); for (let k2 = 0; k2 < of; k2++) put({ui:blk[0], si:0, blk, bi, k:k2, of}); });
+    teach.slice(i).forEach(w => map[w.n] = {ulang:true}); return PLAN[k] = map; }
   S0.units.forEach((u, ui) => {
     if (S0.jenis === 'sp') u[3].forEach((sp, si) => { for (let k2 = 0; k2 < sp[2]; k2++) put({ui, si, k:k2, of:sp[2]}); });
     else { const wk = S0.jenis === 'psv' ? u[7] : u[3]; for (let k2 = 0; k2 < wk; k2++) put({ui, k:k2, of:wk}); }
@@ -1032,9 +1037,13 @@ const plan = k => { if (PLAN[k]) return PLAN[k]; const S0 = SUBJ[k], teach = WEE
 
 // ================= PELAJARAN =================
 // ov = pilihan guru (fokus/fasa/peringkat); idx = urutan pelajaran dalam minggu
+// Peringkat aktiviti blok mingguan: berubah setiap minggu (1 hingga 5, kemudian berulang dengan susunan kemahiran berbeza)
+const blokSt = mp => mp.of > 5 ? 1 + (mp.k % 5) : Math.min(5, 1 + Math.floor(mp.k * 5 / mp.of));
 function lesson(k, wn, idx, ov) {
   const S0 = SUBJ[k], w = WEEKS.find(x => x.n === wn), mp = plan(k)[wn];
   if (!mp || mp.ulang || offOf(w, k)) return {k, w, kosong:true, off:offOf(w, k) || 'Ulang kaji & pengukuhan'};
+  if (mp.blk) { const ui = mp.blk[(idx + (mp.of > 5 ? Math.floor(mp.k / 5) : 0)) % mp.blk.length], u = S0.units[ui];
+    return {k, w, mp, u, sp:u[3][0], st:ov || blokSt(mp)}; }
   const u = S0.units[mp.ui], L = {k, w, mp, u};
   if (S0.jenis === 'bm') L.fk = ov || (idx % 5) + 1;
   else if (S0.jenis === 'psv') L.ph = typeof u[0] !== 'number' ? 'projek' : (ov && ov !== 'projek' ? ov : ['bsv','karya','hayat'][Math.min(mp.k, 2)]);
@@ -1215,6 +1224,8 @@ const rptRows = (k, g) => { const mp = plan(k);
   return WEEKS.map(w => { if (w.cuti) return {cuti:w.cuti + ' (' + holRange(w.cuti, g) + ')'};
     const off = offOf(w, k); if (off) return {n:w.n, d:range(w, g), off};
     const m = mp[w.n]; if (!m || m.ulang) return {n:w.n, d:range(w, g), off:'Ulang kaji & pengukuhan'};
+    if (m.blk) { const S0 = SUBJ[k], Ls = m.blk.map(ui => ({k, u:S0.units[ui], sp:S0.units[ui][3][0]}));
+      return {n:w.n, d:range(w, g), a:Ls.map(L => unitText(L)).join(' · ') + ' — ' + (S0.ar ? STAGE_AR : STAGE)[blokSt(m)], b:temaText({...Ls[0], kosong:false}), sp:m.blk.map(ui => rptSP(k, {ui, si:0})).join(' • ')}; }
     const L = {k, u:SUBJ[k].units[m.ui], sp:SUBJ[k].jenis === 'sp' ? SUBJ[k].units[m.ui][3][m.si] : null};
     return {n:w.n, d:range(w, g), a:unitText(L), b:temaText({...L, kosong:false}), sp:rptSP(k, m)}; }); };
 
@@ -1341,7 +1352,7 @@ const drawRpt = () => { $('#rptT').textContent = 'RPT 2027 · ' + label(S.k) + '
   $('#rptTbl').innerHTML = `<thead><tr><th>${tl(S.k, 'Minggu')}</th><th>${tl(S.k, 'Tarikh')}</th><th>${unitLabel(S.k)}</th><th>${temaLabel(S.k)}</th><th>${tl(S.k, 'Standard pembelajaran')}</th><th></th></tr></thead><tbody>${rptRows(S.k, P.g).map(r => r.cuti ? `<tr class="cuti"><td colspan="6">${esc(r.cuti)}</td></tr>` : r.off ? `<tr><td class="w">M${r.n}</td><td style="white-space:nowrap">${r.d}</td><td colspan="4"><b>${esc(r.off)}</b></td></tr>` : `<tr><td class="w">M${r.n}</td><td style="white-space:nowrap">${r.d}</td><td><b>${esc(r.a)}</b></td><td>${esc(r.b)}</td><td>${esc(r.sp)}</td><td><button type="button" data-go="${r.n}">Buat RPH</button></td></tr>`).join('')}</tbody>`;
   drawYear(); };
 const rptPages = () => { const p = rptPages0(); return SUBJ[S.k].ar ? p.map(h => `<div dir="rtl" class="rtl">${arFix(h)}</div>`) : p; };
-const rptPages0 = () => { const rows = rptRows(S.k, P.g), pages = []; for (let i = 0; i < rows.length; i += 22) pages.push(rows.slice(i, i + 22));
+const rptPages0 = () => { const rows = rptRows(S.k, P.g), pages = [], per = SUBJ[S.k].blok ? 9 : 22; for (let i = 0; i < rows.length; i += per) pages.push(rows.slice(i, i + per));
   return pages.map((pg, pi) => `<div class="hd"><div><h4>${tl(S.k, 'RANCANGAN PENGAJARAN TAHUNAN 2027')}</h4><small>${esc(P.sek || 'Nama sekolah')} · ${esc(label(S.k))} · ${esc(SUBJ[S.k].kur)} · ${tl(S.k, 'Kumpulan')} ${P.g}</small></div><span class="tag">${tl(S.k, 'Muka')} ${pi + 1}/${pages.length}</span></div>
   <table class="rt"><tr><th>${tl(S.k, 'Minggu')}</th><th>${tl(S.k, 'Tarikh')}</th><th>${unitLabel(S.k)}</th><th>${temaLabel(S.k)}</th><th>${tl(S.k, 'Standard pembelajaran')}</th></tr>${pg.map(r => r.cuti ? `<tr class="cuti"><td colspan="5">${esc(r.cuti)}</td></tr>` : r.off ? `<tr><td>M${r.n}</td><td>${r.d}</td><td colspan="3"><b>${esc(r.off)}</b></td></tr>` : `<tr><td>M${r.n}</td><td style="white-space:nowrap">${r.d}</td><td><b>${esc(r.a)}</b></td><td>${esc(r.b)}</td><td>${esc(r.sp)}</td></tr>`).join('')}</table>
   <div class="ft"><div>${esc(SUBJ[S.k].kur)} · Takwim KPM 2027</div><div>${esc(P.guru || '')}</div></div>`); };
