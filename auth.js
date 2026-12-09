@@ -49,12 +49,13 @@ const PAB_CONFIG = {
     cpi23: 'eRPH Kelas Cantum Pendidikan Islam Tahun 2 & 3', cpi45: 'eRPH Kelas Cantum Pendidikan Islam Tahun 4 & 5',
     cpj23: 'eRPH Kelas Cantum Pendidikan Jasmani Tahun 2 & 3', cpj45: 'eRPH Kelas Cantum Pendidikan Jasmani Tahun 4 & 5',
     cpk23: 'eRPH Kelas Cantum Pendidikan Kesihatan Tahun 2 & 3', cpk45: 'eRPH Kelas Cantum Pendidikan Kesihatan Tahun 4 & 5',
-    cmz23: 'eRPH Kelas Cantum Pendidikan Muzik Tahun 2 & 3', cpsv45: 'eRPH Kelas Cantum Pendidikan Seni Visual Tahun 4 & 5'
+    cmz23: 'eRPH Kelas Cantum Pendidikan Muzik Tahun 2 & 3', cpsv45: 'eRPH Kelas Cantum Pendidikan Seni Visual Tahun 4 & 5',
+    cpsv23: 'eRPH Kelas Cantum Pendidikan Seni Visual Tahun 2 & 3', csn23: 'eRPH Kelas Cantum Sains Tahun 2 & 3', csn45: 'eRPH Kelas Cantum Sains Tahun 4 & 5', csj45: 'eRPH Kelas Cantum Sejarah Tahun 4 & 5', crbt45: 'eRPH Kelas Cantum Reka Bentuk dan Teknologi Tahun 4 & 5'
     // opr: 'Guru Satu Klik (OPR & Analisis)'   // modul tambahan, disembunyikan buat masa ini
   },
   ppk: ['ppk1', 'ppk2', 'ppk3', 'ppk4', 'ppk5', 'ppk6'],   // Program Pembentukan Karakter KP2027, dibuka dalam ppk.html
   pem: ['pmbm', 'pmmt'],
-  cantum: ['cbm23', 'cbm45', 'cbi23', 'cbi45', 'cmt23', 'cmt45', 'cpi23', 'cpi45', 'cpj23', 'cpj45', 'cpk23', 'cpk45', 'cmz23', 'cpsv45'],   // Kelas bercantum (SKM), dibuka dalam cantum.html   // Program Pemulihan Khas, dibuka dalam pemulihan.html
+  cantum: ['cbm23', 'cbm45', 'cbi23', 'cbi45', 'cmt23', 'cmt45', 'csn23', 'csn45', 'cpi23', 'cpi45', 'csj45', 'crbt45', 'cpj23', 'cpj45', 'cpk23', 'cpk45', 'cmz23', 'cpsv23', 'cpsv45'],   // Kelas bercantum (SKM), dibuka dalam cantum.html   // Program Pemulihan Khas, dibuka dalam pemulihan.html
   bayar: { fpx: false, tng: true },   // FPX: tukar kepada true selepas akaun ToyyibPay disahkan
   rph: ['pra', 'bm1', 'bm2', 'bm3', 'bm4', 'bm5', 'bm6', 'bi1', 'bi2', 'bi3', 'bi4', 'bi5', 'bi6', 'mt1', 'mt2', 'mt3', 'mt4', 'mt5', 'mt6', 'am1', 'sn2', 'sn3', 'sn4', 'sn5', 'sn6', 'psv2', 'mo1', 'mo2', 'mo3', 'mz3', 'kd1', 'kd2', 'kd3', 'pi1', 'pi2', 'pi3', 'pi4', 'pi5', 'pi6', 'ba1', 'ba2', 'sj4', 'sj5', 'sj6', 'pj6', 'pk6', 'mz6', 'psv6', 'mo4', 'mo5', 'kd4', 'kd5', 'kd6', 'mz2', 'mz5', 'pj1', 'pj2', 'pj3', 'pj4', 'pk2', 'pk3', 'pk4', 'psv3', 'psv4', 'psv5', 'rbt4', 'mo6', 'mz4', 'rbt5', 'rbt6', 'pj5', 'pk5']   // kod produk yang dibuka dalam rph.html
 };

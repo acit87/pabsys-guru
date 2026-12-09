@@ -54,6 +54,7 @@ dialog#pilDlg{border:0;border-radius:20px;padding:18px 20px;width:min(860px,calc
 .pilTools{display:flex;gap:8px;flex-wrap:wrap}.pilTools input{flex:1 1 220px}
 .pilList{overflow:auto;flex:1;border:1px solid var(--line);border-radius:12px;padding:6px 12px}.pilList h4{margin:10px 0 4px;font:900 15px Nunito,sans-serif;display:flex;gap:8px;align-items:center}.pilList h4 button{min-height:28px;font-size:12px;padding:0 8px}
 .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 12px}.pg label{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:8px;font-size:14px;cursor:pointer}.pg label:hover{background:#f3f6fd}.pg label.mt{background:#fff3c4}.pg label.mt::after{content:'★ diminta';margin-left:auto;font-size:11px;color:#8a5a00;font-weight:700}
+.pilRes{border:1px solid #e3e7f0;border-radius:12px;padding:10px 12px;background:#fbfaf5;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.pilRes input,.pilRes select{min-height:36px;padding:4px 8px}.pilRes .bx{font-weight:700;display:flex;gap:6px;align-items:center}.pilRes .bx input{width:18px;height:18px;min-height:0}.pilRes small{flex-basis:100%;color:var(--mut)}
 .pilBot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.pilBot input{min-height:36px;padding:4px 8px}#pilN{font-weight:700;color:var(--mut)}
 @media(max-width:700px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -88,6 +89,11 @@ dialog#pilDlg{border:0;border-radius:20px;padding:18px 20px;width:min(860px,calc
   <label class="prem"><input type="checkbox" id="pilPrem"> <b>Premium sekolah: semua subjek</b></label>
   <div class="pilTools"><input id="pilQ" type="search" placeholder="Cari subjek… (cth: matematik, tahun 3)"><button type="button" class="y" id="pilMinta">★ Tandakan yang diminta</button><button type="button" class="o" id="pilKosong">Kosongkan</button></div>
   <div id="pilList" class="pilList"></div>
+  <div class="pilRes"><label class="bx"><input type="checkbox" id="resOn" checked> Hantar resit bayaran ke emel pembeli</label>
+    <label>Jumlah RM <input type="number" id="resRM" min="0" step="0.01" style="width:100px"></label>
+    <label>Kaedah <select id="resKaedah"><option>Pindahan bank</option><option>DuitNow QR</option><option>Tunai</option><option>Lain-lain</option></select></label>
+    <label>No. rujukan <input id="resRuj" maxlength="60" placeholder="pilihan" style="width:150px"></label>
+    <small id="resNota">Jumlah dikira automatik bagi subjek baharu sahaja (RM35 setiap subjek, Premium RM299). Boleh diubah.</small></div>
   <div class="pilBot"><span id="pilN"></span><span style="display:flex;gap:8px;align-items:center"><label style="font-weight:600;font-size:14px">Tamat <input type="date" id="pilTamat"></label><button type="button" id="pilSimpan">Simpan &amp; aktifkan</button></span></div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -127,7 +133,7 @@ const drawPay = () => {
     <td><b>${esc(b.nama || '—')}</b><small>${esc(b.email || '')}</small>${b.sekolah ? `<small>${esc(b.sekolah)}</small>` : ''}</td>
     <td>${b.pakej === 'premium' ? 'Premium sekolah' : 'Basic'}<small>${b.pakej === 'premium' ? (b.kod_sekolah ? `Kod ${esc(b.kod_sekolah)} · ${guru(b.kod_sekolah)} guru` : '') : esc((b.produk || []).map(k => k.toUpperCase()).join(', '))}</small></td>
     <td><b>${rm(b.amaun)}</b>${b.promo ? `<small>Promo ${esc(b.promo)}${b.diskaun_sen ? ' (−' + rm(b.diskaun_sen) + ')' : ''}</small>` : ''}</td>
-    <td>${b._maya ? `<span class="st off">belum bayar</span><small>Belum tekan butang Bayar</small><div><button type="button" class="mn" data-manual="${esc(b.pengguna)}">Aktifkan manual</button></div></td><td><small>—</small></td></tr>` : `<span class="st ${b.status === 'berjaya' ? 'on' : 'off'}">${esc(b.status === 'semakan' ? 'menunggu kelulusan' : b.status)}</span><small>${b.kaedah === 'tng' ? 'DuitNow QR' : 'FPX'}</small>${b.resit ? `<a href="#" data-resit="${esc(b.resit)}" class="rs">Lihat resit</a>` : ''}${b.kaedah === 'tng' && (b.status === 'semakan' || b.status === 'menunggu') ? `<div class="tngAct"><button type="button" data-tng="${esc(b.id)}" data-ok="1">Sahkan &amp; aktifkan</button><button type="button" data-tng="${esc(b.id)}" data-ok="" class="no">Tolak</button></div>` : ''}${b.status !== 'berjaya' && b.pengguna ? `<div><button type="button" class="mn" data-manual="${esc(b.pengguna)}" title="Pilih subjek dan aktifkan akaun tanpa rekod bayaran ini">Aktifkan manual</button></div>` : ''}${b.status !== 'berjaya' ? `<div><button type="button" class="pd" data-padam="${esc(b.id)}" data-rf="${esc(b.resit || '')}">Padam</button></div>` : ''}</td>
+    <td>${b._maya ? `<span class="st off">belum bayar</span><small>Belum tekan butang Bayar</small><div><button type="button" class="mn" data-manual="${esc(b.pengguna)}">Aktifkan manual</button></div></td><td><small>—</small></td></tr>` : `<span class="st ${b.status === 'berjaya' ? 'on' : 'off'}">${esc(b.status === 'semakan' ? 'menunggu kelulusan' : b.status)}</span><small>${b.kaedah === 'tng' ? 'DuitNow QR' : b.kaedah === 'manual' ? 'Manual (admin)' : 'FPX'}</small>${b.resit ? `<a href="#" data-resit="${esc(b.resit)}" class="rs">Lihat resit</a>` : ''}${b.kaedah === 'tng' && (b.status === 'semakan' || b.status === 'menunggu') ? `<div class="tngAct"><button type="button" data-tng="${esc(b.id)}" data-ok="1">Sahkan &amp; aktifkan</button><button type="button" data-tng="${esc(b.id)}" data-ok="" class="no">Tolak</button></div>` : ''}${b.status !== 'berjaya' && b.pengguna ? `<div><button type="button" class="mn" data-manual="${esc(b.pengguna)}" title="Pilih subjek, aktifkan akaun dan hantar resit">Aktifkan manual</button></div>` : ''}${b.status === 'berjaya' && b.email ? `<div><button type="button" class="mn" data-semula="${esc(b.id)}" title="Hantar semula resit ke ${esc(b.email)}">Hantar semula resit</button></div>` : ''}${b.status !== 'berjaya' ? `<div><button type="button" class="pd" data-padam="${esc(b.id)}" data-rf="${esc(b.resit || '')}">Padam</button></div>` : ''}</td>
     <td><small>${esc(b.billcode || '')}</small><small>${esc(b.refno || '')}</small></td></tr>`}`).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">${kosong}</td></tr>`;
 };
 const loadStat = async (bay) => {
@@ -164,6 +170,11 @@ document.addEventListener('click', async e => {
   if (pd) { if (!arm(pd, 'Pasti padam?')) return; pd.disabled = true; const m = await padam([{ id: pd.dataset.padam, resit: pd.dataset.rf }]); pd.parentElement.textContent = m || '✓ Dipadam'; if (!m) setTimeout(loadPay, 800); return; }
   if (e.target.id === 'padamSemua') { const b = e.target; if (!arm(b, `Pasti padam ${(window.BELUM || []).length} rekod?`)) return; b.disabled = true; const m = await padam(window.BELUM || []); b.disabled = false; b.textContent = m || '✓ Dipadam'; if (!m) setTimeout(loadPay, 800); return; }
 });
+document.addEventListener('click', async e => { const s = e.target.closest('[data-semula]'); if (!s) return; e.preventDefault();
+  if (!arm(s, 'Pasti hantar?')) return; s.disabled = true;
+  const { data, error } = await P.sb.functions.invoke('bayar', { body: { action: 'resit_semula', id: s.dataset.semula } });
+  let m = data && data.error; if (error) { try { m = (await error.context.json()).error; } catch (_) { m = error.message; } }
+  s.parentElement.textContent = m ? 'Gagal: ' + m : '✓ Resit dihantar'; });
 document.addEventListener('click', e => { const m = e.target.closest('[data-manual]'); if (!m) return; e.preventDefault(); const r = rows.find(x => x.id === m.dataset.manual); if (!r) { msg('Pengguna tidak dijumpai. Tekan Muat semula.', 1); return; } bukaPilih(r.id); });
 document.addEventListener('click', async e => { const r = e.target.closest('[data-resit]');
   if (r) { e.preventDefault(); const { data, error } = await P.sb.storage.from('resit').createSignedUrl(r.dataset.resit, 600); if (data) window.open(data.signedUrl, '_blank', 'noopener'); else r.textContent = 'Resit tidak dapat dibuka'; return; }
@@ -271,8 +282,7 @@ $('#inbox').addEventListener('click', async e => {
     return; }
   const bk = e.target.closest('[data-buka]'), sp = e.target.closest('[data-siap]');
   if (bk) { const r = rows.find(x => x.id === bk.dataset.buka), add = (r.minta || []).filter(k => P.config.produk[k]);
-    if (!arm(bk, 'Pasti buka (tanpa bayaran)?')) return;
-    await save(r.id, { produk: [...new Set([...(r.produk || []), ...add])], minta: [], minta_lain: r.minta_lain || null }); drawInbox(); return; }
+    bukaPilih(r.id); $('#pilMinta').click(); return; } // dialog: tandakan subjek diminta + hantar resit
   if (sp) { if (!arm(sp, 'Pasti?')) return; const r = rows.find(x => x.id === sp.dataset.siap);
     await save(r.id, { minta: (r.minta || []).filter(k => (r.produk || []).includes(k)), minta_lain: null }); drawInbox(); return; }
   const tt = e.target.closest('[data-tutup]');
@@ -288,7 +298,11 @@ let PIL = null;
 const kumpulan = () => { const g = {}; Object.entries(P.config.produk).forEach(([k, v]) => { const m = v.match(/Tahun (\d)/), t = /prasekolah/i.test(v) ? 'Prasekolah' : m ? 'Tahun ' + m[1] : 'Lain-lain'; (g[t] = g[t] || []).push([k, v.replace(/^eRPH\s+/, '').replace(/\s*Tahun \d/, '')]); });
   return Object.entries(g).sort((a, b) => (a[0] === 'Prasekolah' ? '0' : a[0]).localeCompare(b[0] === 'Prasekolah' ? '0' : b[0])); };
 const pilKira = () => { const n = document.querySelectorAll('#pilList [data-pk]:checked').length, pr = $('#pilPrem').checked;
-  $('#pilN').textContent = pr ? 'Premium: semua subjek' : `${n} subjek dipilih · RM${n * 35}`; $('#pilList').style.opacity = pr ? .4 : 1; };
+  $('#pilN').textContent = pr ? 'Premium: semua subjek' : `${n} subjek dipilih · RM${n * 35}`; $('#pilList').style.opacity = pr ? .4 : 1;
+  if (PIL && !$('#resRM').dataset.ubah) { const baru = pilBaru(); $('#resRM').value = pr ? (PIL.produk || []).includes('*') ? 0 : 299 : baru.length * 35; } };
+const pilSenarai = () => $('#pilPrem').checked ? ['*'] : [...new Set([...document.querySelectorAll('#pilList [data-pk]:checked')].map(x => x.dataset.pk))];
+const pilBaru = () => { const ada = new Set(PIL.produk || []); return pilSenarai().filter(k => !ada.has(k)); };
+$('#resRM').addEventListener('input', e => e.target.dataset.ubah = 1);
 const pilDraw = () => { const q = $('#pilQ').value.trim().toLowerCase(), r = PIL, minta = new Set(r.minta || []), ada = new Set(r.produk || []);
   const keep = new Set([...document.querySelectorAll('#pilList [data-pk]:checked')].map(x => x.dataset.pk)), first = !$('#pilList').dataset.init;
   $('#pilList').innerHTML = kumpulan().map(([t, list]) => { const L = list.filter(([k, n]) => !q || (n + ' ' + t + ' ' + k).toLowerCase().includes(q)); if (!L.length) return '';
@@ -296,7 +310,7 @@ const pilDraw = () => { const q = $('#pilQ').value.trim().toLowerCase(), r = PIL
   // kekalkan pilihan yang tersembunyi oleh carian
   if (!first) keep.forEach(k => { if (!document.querySelector(`#pilList [data-pk="${k}"]`)) $('#pilList').insertAdjacentHTML('beforeend', `<input type="checkbox" data-pk="${k}" checked hidden>`); });
   $('#pilList').dataset.init = 1; pilKira(); };
-const bukaPilih = id => { PIL = rows.find(x => x.id === id); delete $('#pilList').dataset.init; $('#pilQ').value = '';
+const bukaPilih = id => { PIL = rows.find(x => x.id === id); delete $('#pilList').dataset.init; $('#pilQ').value = ''; delete $('#resRM').dataset.ubah; $('#resRuj').value = ''; $('#resOn').checked = true;
   $('#pilWho').innerHTML = `<b>${esc(PIL.nama || '—')}</b> · ${esc(PIL.email)}${(PIL.minta || []).length ? ` · diminta: ${(PIL.minta || []).length} subjek (★)` : ''}${PIL.minta_lain ? ' · lain: ' + esc(PIL.minta_lain) : ''}`;
   $('#pilPrem').checked = (PIL.produk || []).includes('*'); $('#pilTamat').value = PIL.tamat && PIL.tamat > P.today() ? PIL.tamat : yearEnd();
   pilDraw(); $('#pilDlg').showModal(); };
@@ -306,9 +320,22 @@ $('#pilList').addEventListener('click', e => { const b = e.target.closest('[data
 $('#pilMinta').addEventListener('click', () => { $('#pilQ').value = ''; pilDraw(); (PIL.minta || []).forEach(k => { const c = document.querySelector(`#pilList [data-pk="${k}"]`); if (c) c.checked = true; }); pilKira(); });
 $('#pilKosong').addEventListener('click', () => { $('#pilQ').value = ''; pilDraw(); document.querySelectorAll('#pilList [data-pk]').forEach(c => c.checked = false); $('#pilPrem').checked = false; pilKira(); });
 $('#pilSimpan').addEventListener('click', async () => {
-  const pr = $('#pilPrem').checked, list = pr ? ['*'] : [...new Set([...document.querySelectorAll('#pilList [data-pk]:checked')].map(x => x.dataset.pk))];
-  await save(PIL.id, { produk: list, aktif: list.length > 0, tamat: $('#pilTamat').value || null, minta: (PIL.minta || []).filter(k => !list.includes(k) && !pr) });
-  $('#pilDlg').close(); drawInbox(); });
+  const pr = $('#pilPrem').checked, list = pilSenarai(), baru = pilBaru(), r = PIL, tamat = $('#pilTamat').value || null;
+  const resit = $('#resOn').checked && list.length > 0, sen = Math.round(parseFloat($('#resRM').value || '0') * 100);
+  if (resit && !(sen >= 0)) { msg('Isi jumlah bayaran untuk resit.', 1); return; }
+  const btn = $('#pilSimpan'); btn.disabled = true;
+  const { error: e0 } = await P.sb.from('profiles').update({ produk: list, aktif: list.length > 0, tamat, minta: (r.minta || []).filter(k => !list.includes(k) && !pr) }).eq('id', r.id);
+  if (e0) { btn.disabled = false; msg('Gagal menyimpan: ' + e0.message, 1); return; }
+  Object.assign(r, { produk: list, aktif: list.length > 0, tamat, minta: (r.minta || []).filter(k => !list.includes(k) && !pr) });
+  let teks = '✓ Akaun ' + (r.nama || r.email) + ' diaktifkan';
+  if (resit) {
+    const { data, error } = await P.sb.functions.invoke('bayar', { body: { action: 'manual', pengguna: r.id, produk: pr ? ['*'] : (baru.length ? baru : list), amaun_sen: sen, kaedah: $('#resKaedah').value, rujukan: $('#resRuj').value, tamat } });
+    let m = data && data.error; if (error) { try { m = (await error.context.json()).error; } catch (_) { m = error.message; } }
+    if (data && data.kod) r.kod_sekolah = data.kod;
+    teks += m ? ' tetapi resit GAGAL: ' + m : data.emel ? ` · resit RM${(sen / 100).toFixed(2)} dihantar ke ${r.email}` : ' · rekod bayaran disimpan, tetapi emel resit tidak dihantar: ' + (data.sebab || 'semak Secrets Resend');
+    msg(teks, m || !data.emel ? 1 : 0); setTimeout(loadPay, 800);
+  } else msg(teks);
+  btn.disabled = false; $('#pilDlg').close(); draw(); drawInbox(); });
 const draw = () => {
   const q = $('#q').value.trim().toLowerCase(), f = $('#f').value;
   const on = r => P.access(r);
@@ -331,7 +358,7 @@ const save = async (id, patch) => {
 };
 $('#tb').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const tr = b.closest('tr'), id = tr.dataset.id;
-  if (b.dataset.a === 'minta') { const r = rows.find(z => z.id === id), add = (r.minta || []).filter(k => P.config.produk[k]); if (!add.length) { msg('Pengguna ini tiada permohonan subjek yang tersenarai. Tandakan produk secara manual.', 1); return; } return save(id, { aktif: true, produk: [...new Set([...(r.produk || []), ...add])], tamat: r.tamat && r.tamat > yearEnd() ? r.tamat : yearEnd() }); }
+  if (b.dataset.a === 'minta') { const r = rows.find(z => z.id === id), add = (r.minta || []).filter(k => P.config.produk[k]); if (!add.length) { msg('Pengguna ini tiada permohonan subjek yang tersenarai. Tandakan produk secara manual.', 1); return; } bukaPilih(id); $('#pilMinta').click(); return; } // buka dialog supaya resit dihantar sekali
   if (b.dataset.a === 'sesi') return save(id, { sesi: null });
   if (b.dataset.a === 'pw') { if (!arm(b, 'Pasti reset?')) return; return resetPw(id, b, b.parentElement); }
   if (b.dataset.a === 'padam') { if (!arm(b, 'Pasti padam?')) return; return padamUser([id], b); }
