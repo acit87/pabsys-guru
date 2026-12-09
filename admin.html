@@ -86,7 +86,7 @@ dialog#pilDlg{border:0;border-radius:20px;padding:18px 20px;width:min(860px,calc
 <dialog id="pilDlg" aria-labelledby="pilH">
   <div class="pilTop"><h2 id="pilH">Pilih subjek</h2><button type="button" class="o" id="pilX" aria-label="Tutup">✕</button></div>
   <p id="pilWho" class="pilWho"></p>
-  <label class="prem"><input type="checkbox" id="pilPrem"> <b>Premium sekolah: semua subjek</b></label>
+  <label class="prem"><input type="checkbox" id="pilPrem"> <b>Premium sekolah</b> <select id="pilAliran" style="margin-left:8px;min-height:32px"><option value="biasa">Kelas biasa (semua kecuali cantum)</option><option value="cantum">Kelas cantum (T1, T6, cantum T2–5)</option></select></label>
   <div class="pilTools"><input id="pilQ" type="search" placeholder="Cari subjek… (cth: matematik, tahun 3)"><button type="button" class="y" id="pilMinta">★ Tandakan yang diminta</button><button type="button" class="o" id="pilKosong">Kosongkan</button></div>
   <div id="pilList" class="pilList"></div>
   <div class="pilRes"><label class="bx"><input type="checkbox" id="resOn" checked> Hantar resit bayaran ke emel pembeli</label>
@@ -232,7 +232,7 @@ const drawInbox = () => {
   // 3. Permintaan subjek tambahan (pengguna aktif)
   const ml = rows.filter(mintaLebih);
   out.push(sec('Minta subjek tambahan', ml.length, ml.length ? ml.map(r => { const lebih = (r.minta || []).filter(k => !(r.produk || []).includes(k));
-    return `<div class="it" data-u="${esc(r.id)}"><div class="who"><b>${esc(r.nama || '—')}</b><small>${esc(r.email)} · aktif: ${esc((r.produk || []).map(k => k === '*' ? 'SEMUA' : k.toUpperCase()).join(', '))}</small>
+    return `<div class="it" data-u="${esc(r.id)}"><div class="who"><b>${esc(r.nama || '—')}</b><small>${esc(r.email)} · aktif: ${esc((r.produk || []).map(k => k === '*' ? (r.aliran === 'cantum' ? 'PREMIUM CANTUM' : 'PREMIUM') : k.toUpperCase()).join(', '))}</small>
       <small style="color:#8a5a00">${lebih.length ? '<b>Minta dibuka:</b> ' + esc(lebih.map(k => P.config.produk[k] || k.toUpperCase()).join(', ')) : ''}${r.minta_lain ? (lebih.length ? ' · ' : '') + '<b>Subjek belum ada:</b> ' + esc(r.minta_lain) : ''}</small></div>
       <div class="act">${lebih.some(k => P.config.produk[k]) ? `<button type="button" class="y" data-buka="${esc(r.id)}">Buka subjek diminta</button>` : ''}<button type="button" class="o" data-siap="${esc(r.id)}" title="Padam permintaan daripada senarai">Selesai</button></div></div>`; }).join('') : '<p class="empty">Tiada permintaan.</p>'));
   // 4. Belum bayar / belum muat naik resit
@@ -297,8 +297,8 @@ $('#kpi').addEventListener('click', e => { const b = e.target.closest('[data-kf]
 let PIL = null;
 const kumpulan = () => { const g = {}; Object.entries(P.config.produk).forEach(([k, v]) => { const m = v.match(/Tahun (\d)/), t = /prasekolah/i.test(v) ? 'Prasekolah' : m ? 'Tahun ' + m[1] : 'Lain-lain'; (g[t] = g[t] || []).push([k, v.replace(/^eRPH\s+/, '').replace(/\s*Tahun \d/, '')]); });
   return Object.entries(g).sort((a, b) => (a[0] === 'Prasekolah' ? '0' : a[0]).localeCompare(b[0] === 'Prasekolah' ? '0' : b[0])); };
-const pilKira = () => { const n = document.querySelectorAll('#pilList [data-pk]:checked').length, pr = $('#pilPrem').checked;
-  $('#pilN').textContent = pr ? 'Premium: semua subjek' : `${n} subjek dipilih · RM${n * 35}`; $('#pilList').style.opacity = pr ? .4 : 1;
+const pilKira = () => { const n = document.querySelectorAll('#pilList [data-pk]:checked').length, pr = $('#pilPrem').checked; $('#pilAliran').disabled = !pr;
+  $('#pilN').textContent = pr ? ($('#pilAliran').value === 'cantum' ? 'Premium Kelas Cantum' : 'Premium Kelas Biasa') : `${n} subjek dipilih · RM${n * 35}`; $('#pilList').style.opacity = pr ? .4 : 1;
   if (PIL && !$('#resRM').dataset.ubah) { const baru = pilBaru(); $('#resRM').value = pr ? (PIL.produk || []).includes('*') ? 0 : 299 : baru.length * 35; } };
 const pilSenarai = () => $('#pilPrem').checked ? ['*'] : [...new Set([...document.querySelectorAll('#pilList [data-pk]:checked')].map(x => x.dataset.pk))];
 const pilBaru = () => { const ada = new Set(PIL.produk || []); return pilSenarai().filter(k => !ada.has(k)); };
@@ -312,9 +312,9 @@ const pilDraw = () => { const q = $('#pilQ').value.trim().toLowerCase(), r = PIL
   $('#pilList').dataset.init = 1; pilKira(); };
 const bukaPilih = id => { PIL = rows.find(x => x.id === id); delete $('#pilList').dataset.init; $('#pilQ').value = ''; delete $('#resRM').dataset.ubah; $('#resRuj').value = ''; $('#resOn').checked = true;
   $('#pilWho').innerHTML = `<b>${esc(PIL.nama || '—')}</b> · ${esc(PIL.email)}${(PIL.minta || []).length ? ` · diminta: ${(PIL.minta || []).length} subjek (★)` : ''}${PIL.minta_lain ? ' · lain: ' + esc(PIL.minta_lain) : ''}`;
-  $('#pilPrem').checked = (PIL.produk || []).includes('*'); $('#pilTamat').value = PIL.tamat && PIL.tamat > P.today() ? PIL.tamat : yearEnd();
+  $('#pilPrem').checked = (PIL.produk || []).includes('*'); $('#pilAliran').value = PIL.aliran === 'cantum' ? 'cantum' : 'biasa'; $('#pilTamat').value = PIL.tamat && PIL.tamat > P.today() ? PIL.tamat : yearEnd();
   pilDraw(); $('#pilDlg').showModal(); };
-$('#pilQ').addEventListener('input', pilDraw); $('#pilPrem').addEventListener('change', pilKira); $('#pilX').addEventListener('click', () => $('#pilDlg').close());
+$('#pilQ').addEventListener('input', pilDraw); $('#pilPrem').addEventListener('change', pilKira); $('#pilAliran').addEventListener('click', e => e.stopPropagation()); $('#pilAliran').addEventListener('change', pilKira); $('#pilX').addEventListener('click', () => $('#pilDlg').close());
 $('#pilList').addEventListener('change', pilKira);
 $('#pilList').addEventListener('click', e => { const b = e.target.closest('[data-semua]'); if (!b) return; const box = b.parentElement.nextElementSibling.querySelectorAll('[data-pk]'), all = [...box].every(x => x.checked); box.forEach(x => x.checked = !all); pilKira(); });
 $('#pilMinta').addEventListener('click', () => { $('#pilQ').value = ''; pilDraw(); (PIL.minta || []).forEach(k => { const c = document.querySelector(`#pilList [data-pk="${k}"]`); if (c) c.checked = true; }); pilKira(); });
@@ -324,12 +324,15 @@ $('#pilSimpan').addEventListener('click', async () => {
   const resit = $('#resOn').checked && list.length > 0, sen = Math.round(parseFloat($('#resRM').value || '0') * 100);
   if (resit && !(sen >= 0)) { msg('Isi jumlah bayaran untuk resit.', 1); return; }
   const btn = $('#pilSimpan'); btn.disabled = true;
-  const { error: e0 } = await P.sb.from('profiles').update({ produk: list, aktif: list.length > 0, tamat, minta: (r.minta || []).filter(k => !list.includes(k) && !pr) }).eq('id', r.id);
+  const alr = $('#pilAliran').value === 'cantum' ? 'cantum' : 'biasa', upd = { produk: list, aktif: list.length > 0, tamat, minta: (r.minta || []).filter(k => !list.includes(k) && !pr) };
+  if (pr) upd.aliran = alr;
+  const { error: e0 } = await P.sb.from('profiles').update(upd).eq('id', r.id);
+  if (!e0 && pr && r.kod_sekolah && (r.aliran || 'biasa') !== alr) { await P.sb.from('sekolah').update({ aliran: alr }).eq('kod', r.kod_sekolah); await P.sb.from('profiles').update({ aliran: alr }).eq('kod_sekolah', r.kod_sekolah); }
   if (e0) { btn.disabled = false; msg('Gagal menyimpan: ' + e0.message, 1); return; }
-  Object.assign(r, { produk: list, aktif: list.length > 0, tamat, minta: (r.minta || []).filter(k => !list.includes(k) && !pr) });
+  Object.assign(r, upd);
   let teks = '✓ Akaun ' + (r.nama || r.email) + ' diaktifkan';
   if (resit) {
-    const { data, error } = await P.sb.functions.invoke('bayar', { body: { action: 'manual', pengguna: r.id, produk: pr ? ['*'] : (baru.length ? baru : list), amaun_sen: sen, kaedah: $('#resKaedah').value, rujukan: $('#resRuj').value, tamat } });
+    const { data, error } = await P.sb.functions.invoke('bayar', { body: { action: 'manual', pengguna: r.id, produk: pr ? ['*'] : (baru.length ? baru : list), aliran: alr, amaun_sen: sen, kaedah: $('#resKaedah').value, rujukan: $('#resRuj').value, tamat } });
     let m = data && data.error; if (error) { try { m = (await error.context.json()).error; } catch (_) { m = error.message; } }
     if (data && data.kod) r.kod_sekolah = data.kod;
     teks += m ? ' tetapi resit GAGAL: ' + m : data.emel ? ` · resit RM${(sen / 100).toFixed(2)} dihantar ke ${r.email}` : ' · rekod bayaran disimpan, tetapi emel resit tidak dihantar: ' + (data.sebab || 'semak Secrets Resend');
@@ -347,7 +350,7 @@ const draw = () => {
     <td><b>${esc(r.nama || '—')}</b>${r.is_admin ? ' <span class="st on">admin</span>' : ''}<small>${esc(r.email)}</small><small>${esc(r.telefon || '')}${r.sekolah ? ' · ' + esc(r.sekolah) : ''}</small>${r.kod_sekolah ? `<small>Kod sekolah: <b>${esc(r.kod_sekolah)}</b></small>` : ''}${(r.minta || []).length || r.minta_lain ? `<small style="color:#8a5a00"><b>Minta:</b> ${esc([...(r.minta || []).map(k => k.toUpperCase()), r.minta_lain].filter(Boolean).join(', '))}</small>` : ''}</td>
     <td style="white-space:nowrap">${esc((r.dicipta || '').slice(0, 10))}</td>
     <td><label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" data-k="aktif" ${r.aktif ? 'checked' : ''} style="min-height:0;width:18px;height:18px"> Aktif</label><span class="st ${on(r) ? 'on' : 'off'}">${on(r) ? 'Boleh guna' : 'Tiada akses'}</span></td>
-    <td style="min-width:200px">${(r.produk || []).length ? `<div class="chips">${(r.produk || []).map(k => `<span class="cp" title="${esc(P.config.produk[k] || '')}">${k === '*' ? 'PREMIUM: SEMUA' : esc(k.toUpperCase())}</span>`).join('')}</div>` : '<small>Tiada subjek</small>'}<button type="button" class="o" data-a="subjek" style="margin-top:6px">✎ Pilih subjek</button></td>
+    <td style="min-width:200px">${(r.produk || []).length ? `<div class="chips">${(r.produk || []).map(k => `<span class="cp" title="${esc(P.config.produk[k] || '')}">${k === '*' ? (r.aliran === 'cantum' ? 'PREMIUM: KELAS CANTUM' : 'PREMIUM: KELAS BIASA') : esc(k.toUpperCase())}</span>`).join('')}</div>` : '<small>Tiada subjek</small>'}<button type="button" class="o" data-a="subjek" style="margin-top:6px">✎ Pilih subjek</button></td>
     <td><input type="date" data-k="tamat" value="${esc(r.tamat || '')}" aria-label="Tarikh tamat"></td>
     <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="y" type="button" data-a="minta">Aktifkan seperti diminta</button><button type="button" data-a="simpan">Simpan</button><button class="o" type="button" data-a="sesi" title="Benarkan log masuk semula di peranti baharu">Reset sesi</button>${r.is_admin ? '' : '<button class="o" type="button" data-a="pw">Reset kata laluan</button>'}${r.is_admin || r.id === ME ? '' : '<button class="pd" type="button" data-a="padam" style="margin:0">Padam</button>'}</div></td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:24px">Tiada pengguna.</td></tr>';
 };

@@ -85,7 +85,20 @@ const PAB_CONFIG = {
 
   async function user() { if (!sb) return null; const { data } = await sb.auth.getSession(); return data.session ? data.session.user : null; }
   async function profile() { const u = await user(); if (!u) return null; const { data } = await sb.from('profiles').select('*').eq('id', u.id).single(); return data || null; }
-  function access(p, produk) { if (!p) return false; if (p.is_admin) return true; const list = [].concat(produk || []); return !!p.aktif && (!p.tamat || p.tamat >= today()) && (!list.length || ((p.produk || []).includes('*') || list.some(x => (p.produk || []).includes(x)))); }
+  // Aliran sekolah: 'biasa' (lalai) atau 'cantum'.
+  //  - Kelas cantum: Tahun 1 & Tahun 6 penuh, Tahun 2–5 hanya RPH Kelas Cantum, + PPK, Pemulihan Khas, Prasekolah.
+  //  - Kelas biasa : semua eRPH kecuali RPH Kelas Cantum.
+  // Had ini hanya untuk Premium ('*') dan senarai belian; subjek yang dibeli satu-satu sentiasa dibuka.
+  const jenis = k => /^c(bm|bi|mt|sn|pi|sj|rbt|pj|pk|mz|psv)\d\d$/.test(k) ? 'cantum' : /^ppk\d$|^pm(bm|mt)$|^pra$|^opr$/.test(k) ? 'umum' : 'tahun';
+  const tahunOf = k => +((k.match(/(\d)$/) || [])[1] || 0);
+  const aliranOf = p => (p && p.aliran === 'cantum') ? 'cantum' : 'biasa';
+  function sesuai(aliran, k) { const j = jenis(k); if (j === 'umum') return true;
+    if (j === 'cantum') return aliran === 'cantum';
+    return aliran === 'cantum' ? [1, 6].includes(tahunOf(k)) : true; }
+  function access(p, produk) { if (!p) return false; if (p.is_admin) return true; const list = [].concat(produk || []), mine = p.produk || [];
+    if (!p.aktif || (p.tamat && p.tamat < today())) return false;
+    if (!list.length) return true;
+    return list.some(x => mine.includes(x) || (mine.includes('*') && sesuai(aliranOf(p), x))); }
   async function claim() { const s = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); try { localStorage.setItem(SID, s); } catch (e) {} await sb.rpc('set_sesi', { s }); }
   async function logout() { if (sb) await sb.auth.signOut(); try { localStorage.removeItem(SID); } catch (e) {} location.href = 'index.html'; }
   function watch() {
@@ -125,5 +138,5 @@ const PAB_CONFIG = {
     try { await sb.auth.getSession(); await sb.rpc('catat_lawatan', { laman: location.pathname.split('/').pop() || 'index.html', ref: '', sumber, peranti: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'telefon' : 'komputer', sesi }); } catch (e) {}
   })();
 
-  window.PAB = { sb, ready, user, profile, access, claim, logout, gate, overlay, unlock, esc, waLink, today, config: PAB_CONFIG };
+  window.PAB = { sb, ready, user, profile, access, sesuai, aliranOf, jenis, claim, logout, gate, overlay, unlock, esc, waLink, today, config: PAB_CONFIG };
 })();

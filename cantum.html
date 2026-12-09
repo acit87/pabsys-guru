@@ -346,8 +346,8 @@ const dlYear = async e => { const b = e.currentTarget; b.disabled = true; msg('M
 $('#dlYear').addEventListener('click', dlYear); $('#dlYear2').addEventListener('click', dlYear);
 
 // ================= AKSES =================
-const mula = p => { const all = p.is_admin || (p.produk || []).includes('*');
-  ALLOW = SUBJS.filter(s => all || (p.produk || []).includes(KOD(s))); if (!ALLOW.length) ALLOW = SUBJS.slice(0, 1);
+const mula = p => {
+  ALLOW = SUBJS.filter(s => window.PAB && PAB.access ? PAB.access(p, KOD(s)) : (p.is_admin || (p.produk || []).includes('*') || (p.produk || []).includes(KOD(s)))); if (!ALLOW.length) ALLOW = SUBJS.slice(0, 1);
   const h = (location.hash.match(/^#c(\w+)/) || [])[1]; if (h && ALLOW.includes(h)) S.s = h;
   if (!S.guru && p.nama) S.guru = p.nama; if (!S.sek && p.sekolah) S.sek = p.sekolah; $('#guru').value = S.guru; $('#sek').value = S.sek; draw(); };
 window.CANTUMAPP = { mula, plan, PAIRS, S };

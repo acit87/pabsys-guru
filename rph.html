@@ -1541,7 +1541,7 @@ if (RPT_FREE) (async () => {
   window.RPHAPP.allow(PAB.config.rph); window.RPHAPP.setMeta({guru:p.nama, sek:p.sekolah});
 })();
 else PAB.gate(PAB.config.rph).then(p => { if (!p) return;
-  window.RPHAPP.allow(p.is_admin || (p.produk || []).includes('*') ? PAB.config.rph : (p.produk || []));
+  window.RPHAPP.allow(PAB.config.rph.filter(k => PAB.access(p, k)));
   window.RPHAPP.setMeta({guru:p.nama, sek:p.sekolah});
   window.RPHAPP.setShare(async pages => {
     const abc = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
