@@ -150,7 +150,7 @@ const setCat = (t, kod, v) => { try { v ? localStorage.setItem(catKey(t, kod), v
 // ================= JADUAL: 42 amalan diagih bergilir-gilir ikut elemen =================
 const order = t => { const by = {E1:[], E2:[], E3:[], E4:[]}; AM.filter(a => a.tahun === t).forEach(a => by[a.el].push(a));
   const out = []; while (out.length < 42 && Object.values(by).some(x => x.length)) ['E1','E2','E3','E4'].forEach(e => { if (by[e].length) out.push(by[e].shift()); }); return out; };
-const dayOf = (w, h) => add(w.mon, S.g === 'A' ? h - 2 : h - 1);   // h: 1=Isnin..5=Jumaat (B) / 0=Ahad..4=Khamis (A)
+const dayOf = (w, h) => add(w.mon, h - 1);   // h: 1=Isnin..5=Jumaat (B) / 0=Ahad..4=Khamis (A)
 const plan = t => { const list = order(t), wk = WEEKS.filter(w => w.n && w.n !== 1 && w.off !== 'Pentaksiran akhir tahun');
   const out = []; list.forEach((a, i) => { const w = wk[Math.min(i, wk.length - 1)], extra = Math.max(0, i - wk.length + 1);
     out.push({a, w, dt:add(dayOf(w, S.h), extra), ct:CT[a.kod], no:i + 1}); }); return out; };
@@ -264,7 +264,7 @@ const trow = (cells, head) => `<w:tr><w:trPr><w:cantSplit/>${head ? '<w:tblHeade
 
 const KW = [2300, 7906];
 const cellTxt = (t, o) => tcell(para(run(t, o)), o && o.w || KW[1]);
-const kv2 = (k, v) => trow([tcell(para(run(k, {b:true, c:'3B1A6B'})), KW[0], 'F3ECFC'), tcell(typeof v === 'string' ? para(run(v)) : v, KW[1])]);
+const kv2 = (k, v) => trow([tcell(para(run(k, {b:true, c:'3B1A6B'})), KW[0], 'F3ECFC'), tcell(String(v).startsWith('<w:') ? v : para(run(v)), KW[1])]);
 const docxBorang = (x, M, first) => { const a = x.a, f = isi(x), cat = getCat(a.tahun, a.kod);
   return para(run('PELAKSANAAN AKTIVITI PROGRAM PEMBENTUKAN KARAKTER (15 MINIT)', {b:true, c:'5B21B6', sz:26}), {pb:!first, after:20}) +
     para(run(`${M.sek || 'Nama sekolah'} · Sesi ${x.no}/42 · Minggu ${x.w.n}`, {c:'555555', sz:18}), {after:100}) +
