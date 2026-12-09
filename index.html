@@ -219,7 +219,7 @@ dialog#okDlg::backdrop,dialog#lupaOk::backdrop{background:rgba(10,19,48,.7)}
     <div class="intro">
       <span class="eyebrow">✦ Sesi persekolahan 2027</span>
       <h1>RPH 2027 anda, <em>siap dalam beberapa saat.</em></h1>
-      <p class="lead">RPH harian, RPH setahun dalam Word dan RPT 2027 — disusun mengikut DSKP dan Kurikulum Persekolahan 2027. Daftar, bayar melalui FPX, dan mula guna serta-merta.</p>
+      <p class="lead">RPH harian, RPH setahun dalam Word dan RPT 2027 — disusun mengikut DSKP dan Kurikulum Persekolahan 2027. Daftar, bayar melalui DuitNow QR, dan mula guna sebaik bayaran disahkan.</p>
       <div class="stats">
         <div><b>72</b>subjek, Prasekolah hingga Tahun 6</div>
         <div><b>DSKP</b>dan Dokumen Kurikulum KP2027</div>
@@ -328,7 +328,7 @@ dialog#okDlg::backdrop,dialog#lupaOk::backdrop{background:rgba(10,19,48,.7)}
           <li>RPH setahun dalam satu fail Word + RPT 2027</li>
           <li>Refleksi berstruktur dalam setiap RPH</li>
           <li>Muat turun PDF dan kongsi ke Google Classroom</li>
-          <li>Bayar FPX, akaun aktif serta-merta</li>
+          <li>Bayar DuitNow QR, akaun diaktifkan selepas disahkan</li>
         </ul>
         <button class="btn" type="button" data-go>Daftar &amp; langgan</button>
       </div>
@@ -415,7 +415,7 @@ const next = new URLSearchParams(location.search).get('next');
 const safeNext = n => n && /^[a-z]+\.html$/.test(n) ? n : null;
 $('#pay').href = $('#waFoot').href = P.waLink('');
 const KB = P.config.bayar || { fpx: true, tng: true };
-if (!KB.fpx) { $('#fpx').hidden = $('#prem').hidden = true; $('#tngP').style.marginTop = '0'; }
+if (!KB.fpx) { $('#fpx').hidden = $('#prem').hidden = true; $('#tngP').style.marginTop = '12px'; }
 if (!KB.tng) $('#tngB').hidden = $('#tngP').hidden = true;
 document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-selected', x === b)); $('#fIn').hidden = b.dataset.t !== 'in'; $('#fUp').hidden = b.dataset.t !== 'up'; msg(''); }));
 if (next === 'rpt') setTimeout(() => { msg('Daftar akaun percuma (atau log masuk) untuk memuat turun RPT 2027.'); const t = document.querySelector('[data-t="up"]'); if (t) t.click(); $('#auth') && $('#auth').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 400);
@@ -516,7 +516,7 @@ const showDash = async () => {
   const rphOn = [...P.config.rph, ...(P.config.ppk || []), ...(P.config.pem || []), ...(P.config.cantum || [])].filter(k => P.access(p, k));
   $('#prod').innerHTML = rphOn.length
     ? `<p class="small">${all ? (p.is_admin ? 'Semua subjek dibuka (admin).' : p.aliran === 'cantum' ? 'Premium Kelas Cantum: Tahun 1 & 6, RPH Kelas Cantum Tahun 2–5, Pembentukan Karakter dan Pemulihan Khas.' : 'Premium Kelas Biasa: semua subjek dibuka.') : rphOn.length + ' subjek aktif:'}</p>${shelfOpen(rphOn)}<div style="display:flex;gap:10px;flex-wrap:wrap">${rphOn.some(k => /^c(bm|bi|mt|sn|pi|sj|rbt|pj|pk|mz|psv)\d\d$/.test(k)) ? '<a class="btn" href="cantum.html" style="background:#b45309;color:#fff">Buka RPH Kelas Cantum →</a>' : ''}${rphOn.some(k => !/^ppk|^pm(bm|mt)$|^c(bm|bi|mt|sn|pi|sj|rbt|pj|pk|mz|psv)\d\d$/.test(k)) ? '<a class="btn gold" href="rph.html">Buka eRPH 2027 →</a>' : ''}${rphOn.some(k => /^pm(bm|mt)$/.test(k)) ? '<a class="btn" href="pemulihan.html" style="background:#0f766e;color:#fff">Buka RPH Pemulihan Khas →</a>' : ''}${rphOn.some(k => /^ppk/.test(k)) ? '<a class="btn" href="ppk.html" style="background:#8b3fd1;color:#fff">Buka Borang Pembentukan Karakter →</a>' : ''}</div>`
-    : `<p class="small">Belum ada subjek aktif. Pilih subjek di bawah dan bayar melalui FPX untuk mula menggunakan eRPH 2027.</p>`;
+    : `<p class="small">Belum ada subjek aktif. Pilih subjek di bawah dan bayar melalui DuitNow QR untuk mula menggunakan eRPH 2027.</p>`;
   const notOn = Object.keys(P.config.produk).filter(k => !P.access(p, k));
   chips('#pk3', notOn, p.minta || []);
   $('#buy').hidden = all || !notOn.length; $('#promoBox').hidden = all; $('#premBox').hidden = $('#kodBox').hidden = all;
@@ -633,7 +633,7 @@ $('#tngSend').addEventListener('click', async () => { const m = $('#tngMsg'), f 
   const { data, error } = await P.sb.functions.invoke('bayar', { body: { action: 'tng_hantar', id: TNG.id, resit: path } });
   if (error || !data || data.error) { let e = data && data.error; try { e = e || (await error.context.json()).error; } catch (_) {} m.className = 'msg e'; m.textContent = e || 'Gagal menghantar. Cuba lagi.'; $('#tngSend').disabled = false; return; }
   $('#tngDlg').close(); await showDash(); $('#okDlg').showModal(); });
-const ALRT = { biasa: '<b>Dapat:</b> semua eRPH Tahun 1–6 dan Prasekolah, Borang Pembentukan Karakter (RPH Tahun 1–6) dan RPH Pemulihan Khas. <i>RPH Kelas Cantum tidak termasuk.</i>',
+const ALRT = { biasa: '<b>Dapat:</b> semua eRPH Tahun 1–6 dan Prasekolah, Borang Pembentukan Karakter (RPH Tahun 1–6) dan RPH Pemulihan Khas.',
   cantum: '<b>Dapat:</b> eRPH Tahun 1 penuh, eRPH Tahun 6 penuh, <b>RPH Kelas Cantum Tahun 2–5</b>, Borang Pembentukan Karakter (RPH Tahun 1–6), RPH Pemulihan Khas dan Prasekolah. <i>RPH biasa Tahun 2–5 tidak dipaparkan.</i>' };
 const aliran = () => (document.querySelector('input[name="aliran"]:checked') || {}).value === 'cantum' ? 'cantum' : 'biasa';
 const alrDraw = () => { $('#alrInfo').innerHTML = ALRT[aliran()]; };

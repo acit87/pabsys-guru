@@ -120,8 +120,8 @@ const PAB_CONFIG = {
     if (!p) { location.href = 'index.html?next=' + encodeURIComponent(location.pathname.split('/').pop()); return null; }
     if (!access(p, produk)) {
       const nm = [].concat(produk).length > 1 ? 'mana-mana subjek RPH' : (PAB_CONFIG.produk[produk] || produk);
-      overlay(`<h2>Akses belum aktif</h2><p>Akaun <b>${esc(p.email)}</b> belum mempunyai akses kepada <b>${esc(nm)}</b>${p.tamat && p.tamat < today() ? ' (langganan tamat ' + esc(p.tamat) + ')' : ''}. Langgan subjek ini melalui FPX untuk mengaktifkannya serta-merta.</p>
-      <a class="b w" href="index.html#langgan">Langgan melalui FPX</a>
+      overlay(`<h2>Akses belum aktif</h2><p>Akaun <b>${esc(p.email)}</b> belum mempunyai akses kepada <b>${esc(nm)}</b>${p.tamat && p.tamat < today() ? ' (langganan tamat ' + esc(p.tamat) + ')' : ''}. Langgan subjek ini untuk mengaktifkannya.</p>
+      <a class="b w" href="index.html#langgan">Langgan sekarang</a>
       <a class="b" href="index.html">Kembali ke akaun saya</a><button class="o" type="button" id="pab-out">Log keluar</button>`);
       document.getElementById('pab-out').onclick = logout; return null;
     }
