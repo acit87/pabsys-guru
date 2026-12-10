@@ -8,9 +8,7 @@ const PAB_CONFIG = {
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2lqcG9zZnhla3BhaGR5anFqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMjgxNzYsImV4cCI6MjExMTkwNDE3Nn0.7KNYo6FATk6bXNEHiKj3eyYItLOofNBmKdj63m0Pe7c',
   wa: '60198707176',          // nombor WhatsApp untuk pembayaran / sokongan
   jenama: 'eRPH Guru',
-  harga: { basic: 35, basicAsal: 80, premium: 299 },
-  // eJadual Waktu Sekolah: harga sebenar dikira di pelayan (fungsi SQL ejadual_cipta). Nilai di sini untuk paparan sahaja.
-  ejadual: { kod: 'ejadual', nama: 'eJadual Waktu Sekolah', harga: 150, hargaAsal: 499 },
+  harga: { basic: 35, basicAsal: 80, premium: 299 },   // RM; harga sebenar dikira semula di pelayan (Edge Function)
   // Senarai produk yang boleh dilanggan. Subjek RPH baharu ditambah di sini apabila siap.
   produk: {
     mt1: 'eRPH Matematik Tahun 1 (KP2027)',
@@ -77,8 +75,14 @@ const PAB_CONFIG = {
   #pab-ov p{margin:0 0 14px;color:#4a5370}
   #pab-ov a.b,#pab-ov button{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:14px;border:0;font:800 16px Nunito,Inter,sans-serif;cursor:pointer;text-decoration:none;margin-top:10px;background:#1f4fd1;color:#fff}
   #pab-ov a.w{background:#1f9e57}#pab-ov button.o{background:transparent;color:#141b2d;border:2px solid #dde3f0}
-  .pab-bar{position:fixed;right:12px;bottom:12px;z-index:9000;display:flex;align-items:center;gap:8px;background:#141b2d;color:#fff;border-radius:999px;padding:6px 6px 6px 14px;font:600 13px Inter,system-ui,sans-serif;box-shadow:0 10px 24px -10px #0008}
-  .pab-bar button{min-height:34px;border:0;border-radius:999px;padding:0 12px;background:#ffcf3f;color:#141b2d;font:800 13px Nunito,Inter,sans-serif;cursor:pointer}`;
+  .pab-bar{display:flex;align-items:center;gap:8px;background:#141b2d;color:#fff;border-radius:999px;padding:4px 4px 4px 12px;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap;flex:none}
+  .pab-bar span{max-width:160px;overflow:hidden;text-overflow:ellipsis}
+  .pab-bar button{min-height:32px;border:0;border-radius:999px;padding:0 12px;background:#ffcf3f;color:#141b2d;font:800 13px Nunito,Inter,sans-serif;cursor:pointer}
+  .pab-bar.in{margin-left:12px}
+  .pab-bar.fx{position:fixed;right:12px;top:10px;z-index:9000;box-shadow:0 10px 24px -10px #0008}
+  .pab-strip{display:flex;justify-content:flex-end;padding:6px 12px;background:#f8fafc;border-bottom:1px solid #e2e8f0}
+  .pab-strip .pab-bar{font-size:12px}.pab-strip .pab-bar button{min-height:28px}
+  @media print{.pab-bar,.pab-strip{display:none!important}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   const overlay = html => { let o = document.getElementById('pab-ov'); if (!o) { o = document.createElement('div'); o.id = 'pab-ov'; document.body.appendChild(o); } o.innerHTML = `<div class="box">${html}</div>`; return o; };
@@ -98,13 +102,11 @@ const PAB_CONFIG = {
     if (j === 'cantum') return aliran === 'cantum';
     return aliran === 'cantum' ? [1, 6].includes(tahunOf(k)) : true; }
   function access(p, produk) { if (!p) return false; if (p.is_admin) return true; const list = [].concat(produk || []), mine = p.produk || [];
-    // eJadual: langganan berasingan (tidak dibuka oleh Premium eRPH '*'), dengan tarikh tamat sendiri
-    if (list.includes('ejadual')) return mine.includes('ejadual') && (!p.ejadual_tamat || p.ejadual_tamat >= today());
     if (!p.aktif || (p.tamat && p.tamat < today())) return false;
     if (!list.length) return true;
     return list.some(x => mine.includes(x) || (mine.includes('*') && sesuai(aliranOf(p), x))); }
   async function claim() { const s = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); try { localStorage.setItem(SID, s); } catch (e) {} await sb.rpc('set_sesi', { s }); }
-  async function logout() { if (sb) await sb.auth.signOut(); try { localStorage.removeItem(SID); } catch (e) {} location.href = /ejadual/.test(location.pathname) ? 'ejadual.html' : 'index.html'; }
+  async function logout() { if (sb) await sb.auth.signOut(); try { localStorage.removeItem(SID); } catch (e) {} location.href = 'index.html'; }
   function watch() {
     setInterval(async () => { const p = await profile(); let mine = null; try { mine = localStorage.getItem(SID); } catch (e) {}
       if (!p) return logout();
@@ -121,18 +123,22 @@ const PAB_CONFIG = {
     if (!sb) { overlay(`<h2>Tetapan belum lengkap</h2><p>Isi <b>url</b> dan <b>key</b> Supabase dalam fail auth.js. Rujuk PANDUAN.md.</p>`); return null; }
     overlay('<h2>Memeriksa akses…</h2><p>Sila tunggu sebentar.</p>');
     const p = await profile();
-    const EJ = [].concat(produk).includes('ejadual');
-    if (!p) { location.href = (EJ ? 'ejadual.html' : 'index.html') + '?next=' + encodeURIComponent(location.pathname.split('/').pop()); return null; }
+    if (!p) { location.href = 'index.html?next=' + encodeURIComponent(location.pathname.split('/').pop()); return null; }
     if (!access(p, produk)) {
-      const nm = EJ ? PAB_CONFIG.ejadual.nama : [].concat(produk).length > 1 ? 'mana-mana subjek RPH' : (PAB_CONFIG.produk[produk] || produk);
-      const tm = EJ ? p.ejadual_tamat : p.tamat;
-      overlay(`<h2>Akses belum aktif</h2><p>Akaun <b>${esc(p.email)}</b> belum mempunyai akses kepada <b>${esc(nm)}</b>${tm && tm < today() ? ' (langganan tamat ' + esc(tm) + ')' : ''}. ${EJ ? 'Langgan eJadual untuk mengaktifkannya.' : 'Langgan subjek ini untuk mengaktifkannya.'}</p>
-      <a class="b w" href="${EJ ? 'ejadual.html' : 'index.html#langgan'}">Langgan sekarang</a>
-      <a class="b" href="${EJ ? 'ejadual.html' : 'index.html'}">Kembali ke akaun saya</a><button class="o" type="button" id="pab-out">Log keluar</button>`);
+      const nm = [].concat(produk).length > 1 ? 'mana-mana subjek RPH' : (PAB_CONFIG.produk[produk] || produk);
+      overlay(`<h2>Akses belum aktif</h2><p>Akaun <b>${esc(p.email)}</b> belum mempunyai akses kepada <b>${esc(nm)}</b>${p.tamat && p.tamat < today() ? ' (langganan tamat ' + esc(p.tamat) + ')' : ''}. Langgan subjek ini untuk mengaktifkannya.</p>
+      <a class="b w" href="index.html#langgan">Langgan sekarang</a>
+      <a class="b" href="index.html">Kembali ke akaun saya</a><button class="o" type="button" id="pab-out">Log keluar</button>`);
       document.getElementById('pab-out').onclick = logout; return null;
     }
     unlock();
-    const bar = document.createElement('div'); bar.className = 'pab-bar'; bar.innerHTML = `<span>${esc(p.nama || p.email)}</span><button type="button">Log keluar</button>`; bar.querySelector('button').onclick = logout; document.body.appendChild(bar);
+    const bar = document.createElement('div'); bar.className = 'pab-bar'; bar.innerHTML = `<span>${esc(p.nama || p.email)}</span><button type="button">Log keluar</button>`; bar.querySelector('button').onclick = logout; bar.title = p.email || '';
+    // Letak di bar navigasi atas (kanan) jika ada; jika tiada, terapung di kanan atas.
+    const host = [...document.querySelectorAll('body > nav, body > header, nav, header, .topbar, .top')].find(e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.top < 40 && r.height > 30 && r.height < 140 && cs.display !== 'none'; });
+    const row = host && ([...host.querySelectorAll('*')].find(e => { const cs = getComputedStyle(e); return cs.display === 'flex' && e.children.length > 1 && e.getBoundingClientRect().width > host.getBoundingClientRect().width * 0.6; }) || host);
+    if (row && innerWidth >= 760) { bar.classList.add('in'); row.appendChild(bar); }
+    else if (host) { const s = document.createElement('div'); s.className = 'pab-strip'; s.appendChild(bar); host.after(s); }
+    else { bar.classList.add('fx'); document.body.appendChild(bar); }
     watch();
     return p;
   }
