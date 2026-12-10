@@ -227,6 +227,7 @@ footer{font-size:14px}
       <div class="g2"><div><label for="kelas">Kelas</label><input id="kelas" placeholder="Contoh: 4 Bestari"></div><div><label for="bil">Bilangan murid</label><input id="bil" type="number" min="1" inputmode="numeric" placeholder="30"></div></div>
       <label for="mg">Minggu</label><select id="mg"></select>
       <div id="unitBox"></div>
+      <label>Hari subjek ini diajar <span class="mut" style="font-weight:500">(tekan untuk pilih)</span></label><div class="seg" id="hDays"></div>
       <label>Hari</label><div class="seg" id="hari"></div>
       <div class="g2"><div><label for="m1">Masa mula</label><input id="m1" type="time" value="08:00"></div><div><label for="m2">Masa tamat</label><input id="m2" type="time" value="09:00"></div></div>
       <label id="fkL">Fokus</label><div class="seg" id="fokus"></div>
@@ -1240,8 +1241,15 @@ try { P = {...P, ...JSON.parse(localStorage.getItem('rph-p') || '{}')}; } catch(
 const saveP = () => { try { localStorage.setItem('rph-p', JSON.stringify(P)); } catch(e) {} };
 let ALLOW = Object.keys(SUBJ);
 const S = {k:'bm4', w:2, day:0, ov:null, kelas:'', bil:'', m1:'08:00', m2:'09:00', T:{}};
-const Y = {};
-const cur = () => lesson(S.k, S.w, S.day, S.ov);
+const Y = (() => { try { return JSON.parse(localStorage.getItem('rph-y') || '{}'); } catch(e) { return {}; } })();
+const saveY = () => { try { localStorage.setItem('rph-y', JSON.stringify(Y)); } catch(e) {} };
+// Hari lalai: subjek yang biasanya diajar sekali seminggu (Sejarah, RBT, PSV, Muzik, PK) → satu hari; guru boleh ubah
+const DEFD = k => SUBJ[k].jenis === 'psv' || /^(sj|rbt|psv|mz|pk)\d$/.test(k) ? [0] : [0,1,2,3,4];
+// Pelajaran mengikut kedudukan hari dalam hari yang dipilih guru (sama seperti Word setahun)
+const dayLesson = (k, wn, i, ovUser) => { const w = WEEKS.find(x => x.n === wn), sel = yDays().filter(d => dateFor(w, d) >= D(1,4)), j = Math.max(0, sel.indexOf(i)), K = sel.length || 1, S0 = SUBJ[k];
+  let ov = ovUser; if (ov == null) { if (S0.jenis === 'bm') ov = (j % 5) + 1; else if (S0.jenis === 'sp' && !S0.blok) ov = K === 1 ? 2 : j === K - 1 ? 5 : Math.min(4, j + 1); }
+  return lesson(k, wn, j, ov); };
+const cur = () => dayLesson(S.k, S.w, S.day, S.ov);
 const fill = () => { const g = gen(cur(), S.bil); KEYS.forEach(x => { S.T[x] = g[x] || ''; $('#t-' + x).value = S.T[x]; }); };
 const dayOffs = () => P.g === 'A' ? [-1,0,1,2,3] : [0,1,2,3,4];
 const dateFor = (w, i) => add(w.mon, dayOffs()[i]);
@@ -1308,9 +1316,11 @@ const drawWeeks = () => { const mp = plan(S.k);
     return `<option value="${w.n}" ${off ? 'disabled' : ''}>M${w.n} (${range(w, P.g)}) · ${esc(lab)}</option>`; }).join('');
   if (offOf(WEEKS.find(w => w.n === S.w), S.k)) S.w = firstTeach(S.k);
   $('#mg').value = S.w; };
-const drawDays = () => { const w = WEEKS.find(x => x.n === S.w);
-  $('#hari').innerHTML = dayOffs().map((o, i) => { const dt = add(w.mon, o), ok = dt >= D(1,4); return `<button type="button" data-d="${i}" aria-pressed="${i === S.day}" ${ok ? '' : 'disabled'}>${HARI[dt.getDay()]} ${dt.getDate()}/${dt.getMonth() + 1}</button>`; }).join('');
-  if (dateFor(w, S.day) < D(1,4)) { S.day = 1; drawDays(); } };
+const drawDays = () => { const w = WEEKS.find(x => x.n === S.w), sel = yDays(), NM = ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+  $('#hDays').innerHTML = dayOffs().map((o, i) => `<button type="button" data-hd="${i}" aria-pressed="${sel.includes(i)}">${NM[(o + 8) % 7]}</button>`).join('');
+  const ok = i => dateFor(w, i) >= D(1,4), avail = sel.filter(ok);
+  if (!avail.includes(S.day) && avail.length) { S.day = avail[0]; S.ov = null; }
+  $('#hari').innerHTML = sel.map(i => { const dt = dateFor(w, i); return `<button type="button" data-d="${i}" aria-pressed="${i === S.day}" ${ok(i) ? '' : 'disabled'}>${HARI[dt.getDay()]} ${dt.getDate()}/${dt.getMonth() + 1}</button>`; }).join('') || '<span class="mut">Pilih hari subjek ini diajar.</span>'; };
 const drawFocus = () => { const L = cur(), j = SUBJ[S.k].jenis;
   $('#fkL').textContent = j === 'bm' ? 'Fokus kemahiran' : j === 'psv' ? 'Fasa pembelajaran' : 'Peringkat pelajaran';
   if (L.kosong) { $('#fokus').innerHTML = ''; return; }
@@ -1361,7 +1371,7 @@ const rptPages0 = () => { const rows = rptRows(S.k, P.g), pages = [], per = SUBJ
   <div class="ft"><div>${esc(SUBJ[S.k].kur)} · Takwim KPM 2027</div><div>${esc(P.guru || '')}</div></div>`); };
 
 // ================= RPH SETAHUN =================
-const yDays = () => Y[S.k] || (Y[S.k] = SUBJ[S.k].jenis === 'psv' ? [0] : [0,1,2,3,4]);
+const yDays = () => (Y[S.k] && Y[S.k].length ? Y[S.k] : DEFD(S.k)).slice().sort((a, b) => a - b);
 function yearLessons(k, days) {
   const out = []; let c = 0;
   WEEKS.forEach(w => { if (!w.n) return; const off = offOf(w, k); if (off) return;
@@ -1462,8 +1472,8 @@ async function makePdf(pages, filename, sel, btn) {
   host.remove(); btn.disabled = false;
 }
 $('#dlOne').addEventListener('click', e => { const w = WEEKS.find(x => x.n === S.w), dt = dateFor(w, S.day); makePdf([pageHTML(cur(), S.T, dt, meta())], fname(`RPH ${label(S.k)} M${S.w} ${HARI[dt.getDay()]} ${dt.getDate()}-${dt.getMonth() + 1}-2027`) + '.pdf', '#msg', e.currentTarget); });
-$('#dlWeek').addEventListener('click', e => { const w = WEEKS.find(x => x.n === S.w), days = SUBJ[S.k].jenis === 'psv' ? [S.day] : [0,1,2,3,4].filter(i => dateFor(w, i) >= D(1,4));
-  const pages = days.map((i, j) => { const L = lesson(S.k, S.w, j, SUBJ[S.k].jenis === 'bm' ? j + 1 : null); return pageHTML(L, gen(L, S.bil), dateFor(w, i), meta()); });
+$('#dlWeek').addEventListener('click', e => { const w = WEEKS.find(x => x.n === S.w), days = yDays().filter(i => dateFor(w, i) >= D(1,4));
+  const pages = days.map((i, j) => { const L = dayLesson(S.k, S.w, i, null); return pageHTML(L, gen(L, S.bil), dateFor(w, i), meta()); });
   makePdf(pages, fname(`RPH Seminggu ${label(S.k)} M${S.w}`) + '.pdf', '#msg', e.currentTarget); });
 $('#dlRpt').addEventListener('click', e => makePdf(rptPages(), fname(`RPT 2027 ${label(S.k)} Kumpulan ${P.g}`) + '.pdf', '#rmsg', e.currentTarget));
 $('#dlYear').addEventListener('click', async e => { const d = yDays(); if (!d.length) { msg('#ymsg', 'Pilih sekurang-kurangnya satu hari.', 1); return; }
@@ -1479,8 +1489,8 @@ const payload = (L, T, dt, M) => { const s = std(L); return {tag:label(L.k), sub
   rows:[[temaLabel(L.k), temaText(L)], [unitLabel(L.k), unitText(L)], [tl(L.k, 'Fokus'), focusName(L)], [s[0], s[1]], [s[2], s[3]], [tl(L.k, 'Objektif'), T.obj], [tl(L.k, 'Kriteria kejayaan'), T.kk], [tl(L.k, 'Aktiviti'), T.akt], [tl(L.k, 'BBM'), T.bbm], [tl(L.k, 'EMK'), T.emk], [tl(L.k, 'PAK21 / KBAT / i-THINK'), T.pak], [tl(L.k, 'Nilai murni'), T.nilai], [tl(L.k, 'Pentaksiran'), T.pen], [tl(L.k, 'Refleksi'), T.ref]], guru:M.guru || ''}; };
 const sharePages = () => { const w = WEEKS.find(x => x.n === S.w);
   if (SW === 'one') return [payload(cur(), S.T, dateFor(w, S.day), meta())];
-  const days = SUBJ[S.k].jenis === 'psv' ? [S.day] : [0,1,2,3,4].filter(i => dateFor(w, i) >= D(1,4));
-  return days.map((i, j) => { const L = lesson(S.k, S.w, j, SUBJ[S.k].jenis === 'bm' ? j + 1 : null); return payload(L, gen(L, S.bil), dateFor(w, i), meta()); }); };
+  const days = yDays().filter(i => dateFor(w, i) >= D(1,4));
+  return days.map((i, j) => { const L = dayLesson(S.k, S.w, i, null); return payload(L, gen(L, S.bil), dateFor(w, i), meta()); }); };
 $('#shBtn').addEventListener('click', () => { $('#shv').hidden = false; $('#shOut').hidden = true; msg('#shMsg', SHARE ? '' : 'Pautan perkongsian dijana dalam versi langganan eRPH Guru, yang menyimpan eRPH dalam talian supaya boleh dibuka di Google Classroom tanpa log masuk.', !SHARE); $('#shGo').disabled = !SHARE; });
 $('#shX').addEventListener('click', () => { $('#shv').hidden = true; });
 $('#shv').addEventListener('click', e => { if (e.target.id === 'shv') $('#shv').hidden = true; });
@@ -1507,7 +1517,8 @@ $('#fokus').addEventListener('click', e => { const b = e.target.closest('[data-o
 document.querySelectorAll('[data-t]').forEach(t => t.addEventListener('input', () => { S.T[t.dataset.t] = t.value; render(); }));
 $('#regen').addEventListener('click', () => { fill(); render(); });
 $('#subs').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; setSubj(b.dataset.pick); $('#app').scrollIntoView({behavior:'smooth'}); });
-$('#yDays').addEventListener('click', e => { const b = e.target.closest('[data-yd]'); if (!b) return; const d = yDays(), i = +b.dataset.yd; Y[S.k] = d.includes(i) ? d.filter(x => x !== i) : [...d, i].sort(); drawYear(); });
+$('#hDays').addEventListener('click', e => { const b = e.target.closest('[data-hd]'); if (!b) return; const d = yDays(), i = +b.dataset.hd, nx = d.includes(i) ? d.filter(x => x !== i) : [...d, i]; if (!nx.length) return; Y[S.k] = nx; saveY(); S.ov = null; drawDays(); drawFocus(); fill(); render(); drawYear(); });
+$('#yDays').addEventListener('click', e => { const b = e.target.closest('[data-yd]'); if (!b) return; const d = yDays(), i = +b.dataset.yd, nx = d.includes(i) ? d.filter(x => x !== i) : [...d, i]; if (!nx.length) return; Y[S.k] = nx; saveY(); S.ov = null; drawDays(); drawFocus(); fill(); render(); drawYear(); });
 document.querySelectorAll('.tabs [data-v]').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.tabs [data-v]').forEach(x => x.setAttribute('aria-selected', x === b)); $('#v-rph').hidden = b.dataset.v !== 'rph'; $('#v-rpt').hidden = b.dataset.v !== 'rpt'; if (b.dataset.v === 'rpt') drawRpt(); else fit(); }));
 $('#rptTbl').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; S.w = +b.dataset.go; S.ov = null; document.querySelector('.tabs [data-v="rph"]').click(); refresh(); $('#app').scrollIntoView({behavior:'smooth'}); });
 new ResizeObserver(fit).observe(document.body);
