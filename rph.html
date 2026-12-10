@@ -162,7 +162,7 @@ footer{font-size:14px}
 </head>
 <body>
 <nav>
-  <a class="logo" href="#"><i style="background:none;padding:0;overflow:hidden;width:48px;height:48px;border-radius:13px;box-shadow:0 6px 18px -6px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.18)"><img src="logo-erph.jpg" alt="" width="48" height="48" style="width:100%;height:100%;object-fit:cover;display:block"></i>eRPH 2027</a>
+  <a class="logo" href="#"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h5"/></svg></i>eRPH 2027</a>
   <div class="lk"><a href="#subjek">Subjek</a><a href="#cara">Cara guna</a><a href="#app">Buat RPH</a></div>
   <div class="mode" role="group" aria-label="Jenis kelas"><a class="on" href="rph.html" aria-current="page">Kelas biasa</a><a href="cantum.html">Kelas cantum</a></div>
   <a class="btn sm y" href="index.html">Akaun saya</a>
@@ -971,7 +971,7 @@ const SUBJ = {
  pi4:{spo:JAWI_PI4, kando:JAWI_PI4, nama:'Pendidikan Islam', tahun:4, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'pai', kand:KAND_PI4, units:regang(PI4, 36), warna:'#15803d', tag:'7 bidang · 27 SK', desc:'Surah at-Takathur dan al-Qari\'ah, mim sakinah dan qalqalah, beriman kepada rasul, najis, azan dan iqamah, puasa Ramadan, Perjanjian Aqabah dan perkataan pinjaman Jawi.'},
  pi5:{spo:JAWI_PI5, kando:JAWI_PI5, nama:'Pendidikan Islam', tahun:5, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'pai', kand:KAND_PI5, units:regang(PI5, 36), warna:'#15803d', tag:'7 bidang · 24 SK', desc:'Surah al-Qadr dan at-Tin, mad dua harakat, Hari Akhirat, syirik dan sihir, tayammum, solat berjemaah, Jumaat dan hari raya, hijrah dan khat Nasakh.'},
  pi6:{spo:JAWI_PI6, kando:JAWI_PI6, nama:'Pendidikan Islam', tahun:6, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'pai', kand:KAND_PI6, units:regang(PI6, 36), warna:'#15803d', tag:'7 bidang · 25 SK', desc:'Surah al-Insyirah dan ad-Duha, hukum mad, qada dan qadar, khurafat dan riddah, hukum Islam, solat ketika sakit dan jenazah, negara Madinah dan khat Riq\'ah.'},
- ba1:{spo:ARAB_BA1K, nama:'Bahasa Arab', ar:true, blok:true, lbl:'اللغة العربية - السنة الأولى', tahun:1, kur:'KP2027', jenis:'sp', tp:3, gaya:'bahasa', kmod:{1:'kemahiran mendengar',2:'kemahiran bertutur',3:'kemahiran membaca',4:'kemahiran menulis'}, kand:KAND_BA1K, units:regang(BA1K, 37), warna:'#1d4ed8', tag:'4 kemahiran · KP2027', desc:'Kurikulum baharu Tahun 1: huruf fokus, perkataan tema keluarga, kelas, alat tulis dan sekolah, ibarat harian, nombor 1–10 serta menyalin huruf dan perkataan.', transisi:true},
+ ba1:{spo:ARAB_BA1K, nama:'Bahasa Arab', ar:true, blok:true, lbl:'اللغة العربية - السنة الأولى', tahun:1, kur:'KP2027', jenis:'sp', tp:3, gaya:'bahasa', kmod:{1:'kemahiran mendengar',2:'kemahiran bertutur',3:'kemahiran membaca',4:'kemahiran menulis'}, kand:KAND_BA1K, units:regang(BA1K, 37), warna:'#1d4ed8', tag:'KP2027 · DSKP belum diterbitkan', desc:'DSKP Bahasa Arab Tahun 1 (KP2027) belum diterbitkan oleh KPM. Aktiviti PdP disediakan; ruangan kemahiran, standard kandungan dan standard pembelajaran dibiarkan kosong untuk diisi guru.', transisi:true, nodskp:true},
  ba2:{spo:KAND_BA2, nama:'Bahasa Arab', ar:true, blok:true, lbl:'اللغة العربية - السنة الثانية', tahun:2, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'bahasa', kmod:{1:'kemahiran mendengar dan bertutur',2:'kemahiran membaca',3:'kemahiran menulis'}, kand:KAND_BA2, units:regang(BA2, 36), warna:'#1d4ed8', tag:'4 tema · 15 SK', desc:'Tema perkenalan, keluarga, alat tulis dan anggota badan; nombor 11–20; mendengar, membaca dan menyalin perkataan serta struktur ayat.'},
  sj4:{nama:'Sejarah', tahun:4, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'sejarah', kand:KAND_SJ4, units:regang(SJ4, 36), warna:'#92400e', tag:'Sejarah Awal Negara', desc:'Mari belajar sejarah, Zaman Air Batu, Zaman Prasejarah, Kerajaan Melayu Awal dan tokoh terbilang Kesultanan Melayu Melaka.'},
  sj5:{nama:'Sejarah', tahun:5, kur:'KSSR (Semakan 2017)', jenis:'sp', tp:6, gaya:'sejarah', kand:KAND_SJ5, units:regang(SJ5, 36), warna:'#92400e', tag:'Kedaulatan Negara', desc:'Warisan negara, perjuangan kemerdekaan, Yang di-Pertuan Agong serta lambang dan identiti negara.'},
@@ -1164,7 +1164,7 @@ function genKD(L, S0, bil) {
 // ===== BAHASA ARAB: RPH PENUH DALAM BAHASA ARAB =====
 function genAR(L, S0, bil) {
   const n = bil || '__', st = L.st, sk = arSkill(L.u[1]), top = arTopic(L.u[1]);
-  const raw = ((S0.spo || {})[L.sp[0]] || L.sp[1]).replace(/^القدرة على\s*/, '').replace(/[.\s]+$/, '');
+  const raw = S0.nodskp ? BLANK : ((S0.spo || {})[L.sp[0]] || L.sp[1]).replace(/^القدرة على\s*/, '').replace(/[.\s]+$/, '');
   const mi = /الكتابة/.test(sk) ? 3 : /القراءة/.test(sk) ? 2 : 1;
   const ind = {1:'يُسمِع المعلم التلاميذ نشيدا قصيرا أو تسجيلا صوتيا متعلقا بالموضوع.', 2:'يعرض المعلم بطاقات مصورة ويطرح أسئلة بسيطة حول الموضوع.', 3:'يعرض المعلم أشكال الحروف على السبورة ويكتبها في الهواء مع التلاميذ.'}[mi];
   const T = {
@@ -1183,8 +1183,8 @@ function genAR(L, S0, bil) {
   const lb = ['التمهيد', 'الخطوة الأولى', 'الخطوة الثانية', 'الخطوة الثالثة', 'الخاتمة'];
   const tp = S0.tp || 6, lv = tp === 3 ? T.pen[1] : T.pen[2], tpl = Array.from({length:tp}, (_, i) => `${i + 1}: __`).join('  ');
   return {
-    obj:`في نهاية الدرس، يكون التلاميذ قادرين على:\n1. ${raw}${q ? ' ' + q : ''}.\n2. ${T.o2}`,
-    kk:`أستطيع:\n1. ${raw}.\n2. ${T.k2}`,
+    obj:`في نهاية الدرس، يكون التلاميذ قادرين على:\n1. ${raw}${q && !S0.nodskp ? ' ' + q : ''}${S0.nodskp ? '' : '.'}\n2. ${T.o2}`,
+    kk:`أستطيع:\n1. ${raw}${S0.nodskp ? '' : '.'}\n2. ${T.k2}`,
     akt:T.akt.map((x, i) => lb[i] + ': ' + x).join('\n'),
     bbm:'الكتاب المدرسي للغة العربية\nبطاقات الحروف والكلمات المصورة، تسجيل صوتي، ورقة العمل',
     nilai:'التعاون، الاحترام، حب اللغة العربية',
@@ -1199,6 +1199,7 @@ const KEYS = ['obj','kk','akt','bbm','nilai','emk','pak','pen','ref'];
 function std(L) {
   if (L.kosong) return [tl(L.k, 'Standard kandungan'), '–', tl(L.k, 'Standard pembelajaran'), '–'];
   const S0 = SUBJ[L.k];
+  if (S0.nodskp) return [tl(L.k, 'Standard kandungan'), BLANK, tl(L.k, 'Standard pembelajaran'), BLANK];
   if (S0.jenis === 'psv') { const [, , bid, , sub] = L.u, bn = BID[bid];
     if (L.ph === 'projek') return ['Standard kandungan', '5.1 ' + SK_PSV['5.1'], 'Standard pembelajaran', '5.1.1 Mempersembahkan hasil karya secara berkumpulan mengikut kreativiti'];
     if (L.ph === 'bsv') return ['Standard kandungan', '1.1 ' + SK_PSV['1.1'] + '\n2.1 ' + SK_PSV['2.1'], 'Standard pembelajaran', `1.1.${bn}(${sub}) Mengenal dan menerangkan bahasa seni visual dalam Bidang ${bid}\n2.1.${bn}(${sub}) Mengaplikasikan pengetahuan bahasa seni visual melalui media dan proses dalam Bidang ${bid}`];
@@ -1209,13 +1210,15 @@ function std(L) {
   const sp = L.u[4], code = L.fk === 5 ? sp[4][0] : sp[L.fk - 1], c2 = code.split('.').slice(0, 2).join('.');
   return [tl(L.k, 'Standard kandungan'), c2 + ' ' + ((S0.sk || SK_BM)[c2] || ''), tl(L.k, 'Standard pembelajaran'), code + ' ' + (L.fk === 5 && !S0.en && !S0.fk5sp ? `Memahami dan menggunakan ${sp[4][1]} mengikut konteks` : S0.spd[code])];
 }
+// DSKP belum diterbitkan → ruangan dibiarkan kosong untuk diisi guru
+const BLANK = '……………………………………………';
 const arSkill = t => /Mendengar dan Bertutur/.test(t) ? 'مهارة الاستماع والكلام' : /Mendengar/.test(t) ? 'مهارة الاستماع' : /Bertutur/.test(t) ? 'مهارة الكلام' : /Membaca/.test(t) ? 'مهارة القراءة' : /Menulis/.test(t) ? 'مهارة الكتابة' : t;
 const arTopic = t => { const m = String(t).match(/\(([^)]*[\u0600-\u06FF][^)]*)\)/); return m ? m[1] : 'اللغة العربية'; };
 const AR_FIX = [['Dokumen Kurikulum KP2027','وثيقة المنهج KP2027'],['DSKP KSSR (Semakan 2017)','وثيقة معيار المنهج والتقويم KSSR (مراجعة ٢٠١٧)'],['KSSR (Semakan 2017)','KSSR (مراجعة ٢٠١٧)'],['Cuti Hari Raya Aidiladha & Hari Wesak','عطلة عيد الأضحى ويوم ويساك'],['Cuti Penggal 1','عطلة الفصل الدراسي الأول'],['Cuti Penggal 2','عطلة الفصل الدراسي الثاني'],['Cuti Pertengahan Tahun','عطلة منتصف العام'],['Cuti Tahun Baharu Cina','عطلة رأس السنة الصينية'],['Minggu orientasi & pengurusan awal tahun','أسبوع التوجيه وإدارة بداية العام'],['Minggu transisi Tahun 1','أسبوع الانتقال للسنة الأولى'],['Ulang kaji & pengukuhan','المراجعة والتعزيز'],['Pengukuhan & pentaksiran','التعزيز والتقويم'],['Pentaksiran akhir tahun','تقويم نهاية العام'],['Pentaksiran','التقويم'],['Takwim KPM 2027','تقويم وزارة التربية ٢٠٢٧'],['Nama sekolah','اسم المدرسة']];
 const arFix = h => AR_FIX.reduce((x, [a, b]) => x.split(a).join(b), h);
-const unitText = L => { if (L.kosong) return L.off; const S0 = SUBJ[L.k], u = L.u; if (S0.ar) return arSkill(u[1]); if (S0.pra) return (L.sp && S0.kand[L.sp[0]]) || u[1];
+const unitText = L => { if (L.kosong) return L.off; const S0 = SUBJ[L.k], u = L.u; if (S0.ar) return S0.nodskp ? BLANK : arSkill(u[1]); if (S0.pra) return (L.sp && S0.kand[L.sp[0]]) || u[1];
   return S0.jenis === 'psv' ? (typeof u[0] === 'number' ? 'Unit ' + u[0] + ': ' : '') + u[1] : S0.jenis === 'sp' ? (S0.nonum || S0.gaya === 'pai' || S0.gaya === 'pj' || S0.gaya === 'seni' || S0.nama === 'Bahasa Arab' ? '' : u[0] + '.0 ') + u[1] : 'Unit ' + u[1] + ': ' + u[2]; };
-const temaText = L => { if (L.kosong) return '–'; const S0 = SUBJ[L.k], u = L.u; if (S0.ar) { const t = arTopic(u[1]); return t !== 'اللغة العربية' || !L.sp ? t : (S0.kand[String(L.sp[0]).split('.').slice(0, 2).join('.')] || t); } if (S0.pra) return u[1]; return S0.jenis === 'psv' ? u[2] + (u[3] !== 'Projek kesenian' ? ' (' + u[3] + ')' : '') : S0.kd ? 'Boros Kadazandusun' : S0.jenis === 'sp' ? u[2] : u[0]; };
+const temaText = L => { if (L.kosong) return '–'; const S0 = SUBJ[L.k], u = L.u; if (S0.nodskp) return BLANK; if (S0.ar) { const t = arTopic(u[1]); return t !== 'اللغة العربية' || !L.sp ? t : (S0.kand[String(L.sp[0]).split('.').slice(0, 2).join('.')] || t); } if (S0.pra) return u[1]; return S0.jenis === 'psv' ? u[2] + (u[3] !== 'Projek kesenian' ? ' (' + u[3] + ')' : '') : S0.kd ? 'Boros Kadazandusun' : S0.jenis === 'sp' ? u[2] : u[0]; };
 const temaLabel = k => SUBJ[k].ar ? 'الموضوع' : SUBJ[k].tlab || (SUBJ[k].kd ? 'Mato Palajalan' : SUBJ[k].gaya === 'sejarah' ? 'Tema' : SUBJ[k].gaya === 'rbt' ? 'Bidang' : SUBJ[k].gaya === 'pj' || SUBJ[k].gaya === 'seni' ? 'Modul' : SUBJ[k].gaya === 'pk' ? 'Bidang' : SUBJ[k].gaya === 'pai' ? 'Mata pelajaran' : SUBJ[k].gaya === 'moral' ? 'Tema' : SUBJ[k].gaya === 'muzik' ? 'Modul' : SUBJ[k].gaya === 'bahasa' ? 'Bahasa' : SUBJ[k].en ? 'Theme' : SUBJ[k].jenis === 'bm' || SUBJ[k].sains || SUBJ[k].pra ? 'Tema' : 'Bidang');
 const unitLabel = k => SUBJ[k].ar ? 'المهارة' : SUBJ[k].ulab || (SUBJ[k].kd ? 'Kabaalan' : SUBJ[k].gaya === 'sejarah' || SUBJ[k].gaya === 'rbt' ? 'Tajuk' : SUBJ[k].gaya === 'pk' ? 'Tajuk' : SUBJ[k].gaya === 'pai' ? 'Bidang' : SUBJ[k].gaya === 'bahasa' ? 'Kemahiran' : SUBJ[k].gaya === 'moral' ? 'Nilai' : SUBJ[k].en ? 'Unit / Topic' : SUBJ[k].pra ? 'Subtema' : SUBJ[k].jenis === 'sp' ? 'Tajuk' : SUBJ[k].jenis === 'psv' ? 'Unit' : 'Unit / tajuk');
 // Ringkasan SP untuk RPT
@@ -1228,6 +1231,7 @@ const rptRows = (k, g) => { const mp = plan(k);
   return WEEKS.map(w => { if (w.cuti) return {cuti:w.cuti + ' (' + holRange(w.cuti, g) + ')'};
     const off = offOf(w, k); if (off) return {n:w.n, d:range(w, g), off};
     const m = mp[w.n]; if (!m || m.ulang) return {n:w.n, d:range(w, g), off:'Ulang kaji & pengukuhan'};
+    if (SUBJ[k].nodskp) return {n:w.n, d:range(w, g), a:BLANK, b:BLANK, sp:BLANK};
     if (m.blk) { const S0 = SUBJ[k], Ls = m.blk.map(ui => ({k, u:S0.units[ui], sp:S0.units[ui][3][0]}));
       return {n:w.n, d:range(w, g), a:Ls.map(L => unitText(L)).join(' · ') + ' — ' + (S0.ar ? STAGE_AR : STAGE)[blokSt(m)], b:temaText({...Ls[0], kosong:false}), sp:m.blk.map(ui => rptSP(k, {ui, si:0})).join(' • ')}; }
     const L = {k, u:SUBJ[k].units[m.ui], sp:SUBJ[k].jenis === 'sp' ? SUBJ[k].units[m.ui][3][m.si] : null};
@@ -1327,7 +1331,7 @@ const drawFocus = () => { const L = cur(), j = SUBJ[S.k].jenis;
   const opts = j === 'bm' ? Object.entries(FOK).map(([a, b]) => [+a, b, +a === L.fk]) : j === 'psv' ? Object.entries(PHASE).map(([a, b]) => [a, b, a === L.ph, (a === 'projek') !== (L.ph === 'projek')]) : Object.entries(STAGE).map(([a, b]) => [+a, b, +a === L.st]);
   $('#fokus').innerHTML = opts.map(o => `<button type="button" data-ov="${o[0]}" aria-pressed="${o[2]}" ${o[3] ? 'disabled' : ''}>${o[1]}</button>`).join(''); };
 const drawUnit = () => { const L = cur();
-  $('#unitBox').innerHTML = L.kosong ? `<div class="unit"><b>${esc(L.off)}</b>Tiada pelajaran baharu dalam RPT minggu ini.</div>` : `<div class="unit"><span class="mut">${esc(temaLabel(S.k))}: ${esc(temaText(L))}</span><b>${esc(unitText(L))}</b>${L.sp ? esc(L.sp[0]) + ' · ' : ''}Minggu ${L.mp.k + 1} daripada ${L.mp.of}</div>`; };
+  $('#unitBox').innerHTML = L.kosong ? `<div class="unit"><b>${esc(L.off)}</b>Tiada pelajaran baharu dalam RPT minggu ini.</div>` : SUBJ[S.k].nodskp ? `<div class="unit"><b>DSKP Bahasa Arab Tahun 1 (KP2027) belum diterbitkan</b>Ruangan kemahiran dan standard dibiarkan kosong untuk diisi sendiri. Aktiviti PdP tetap disediakan.</div>` : `<div class="unit"><span class="mut">${esc(temaLabel(S.k))}: ${esc(temaText(L))}</span><b>${esc(unitText(L))}</b>${L.sp ? esc(L.sp[0]) + ' · ' : ''}Minggu ${L.mp.k + 1} daripada ${L.mp.of}</div>`; };
 const refresh = (regen = true) => { drawWeeks(); drawDays(); drawUnit(); drawFocus(); if (regen) fill(); render(); };
 
 // ================= RPH A4 =================
@@ -1355,7 +1359,7 @@ function pageHTML0(L, T, dt, M) {
    <tr><td class="k">${tl(L.k, 'Pentaksiran')}</td><td>${esc(T.pen)}</td></tr>
    <tr><td class="k">${tl(L.k, 'Refleksi')}</td><td class="pre ref">${esc(T.ref)}</td></tr>
   </table>
-  <div class="ft"><div>${tl(L.k, 'Rujukan')}: ${S0.pra ? 'Dokumen Kurikulum Prasekolah 2026' : S0.kur === 'KP2027' ? (S0.en ? 'KP2027 Curriculum Document' : 'Dokumen Kurikulum KP2027') : 'DSKP KSSR (Semakan 2017)'}</div><div class="sig">${tl(L.k, 'Disediakan oleh')},<div>${esc(M.guru || '(Nama guru)')}</div></div></div>`;
+  <div class="ft"><div>${tl(L.k, 'Rujukan')}: ${S0.nodskp ? 'وثيقة المنهج للغة العربية للسنة الأولى (KP2027) لم تصدر بعد؛ يملأ المعلم المعايير' : S0.pra ? 'Dokumen Kurikulum Prasekolah 2026' : S0.kur === 'KP2027' ? (S0.en ? 'KP2027 Curriculum Document' : 'Dokumen Kurikulum KP2027') : 'DSKP KSSR (Semakan 2017)'}</div><div class="sig">${tl(L.k, 'Disediakan oleh')},<div>${esc(M.guru || '(Nama guru)')}</div></div></div>`;
 }
 const render = () => { $('#sheet').innerHTML = pageHTML(cur(), S.T, dateFor(WEEKS.find(w => w.n === S.w), S.day), meta()); fit(); };
 function fit() { const box = $('#sc').parentElement; if (box.clientWidth < 60) return; const s = Math.min(1, (box.clientWidth - 28) / 794); $('#sc').style.transform = `scale(${s})`; box.style.height = (1123 * s + 28) + 'px'; }
