@@ -8,7 +8,9 @@ const PAB_CONFIG = {
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b2lqcG9zZnhla3BhaGR5anFqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMjgxNzYsImV4cCI6MjExMTkwNDE3Nn0.7KNYo6FATk6bXNEHiKj3eyYItLOofNBmKdj63m0Pe7c',
   wa: '60198707176',          // nombor WhatsApp untuk pembayaran / sokongan
   jenama: 'eRPH Guru',
-  harga: { basic: 35, basicAsal: 80, premium: 299 },   // RM; harga sebenar dikira semula di pelayan (Edge Function)
+  harga: { basic: 35, basicAsal: 80, premium: 299 },
+  // eJadual Waktu Sekolah: harga sebenar dikira di pelayan (fungsi SQL ejadual_cipta). Nilai di sini untuk paparan sahaja.
+  ejadual: { kod: 'ejadual', nama: 'eJadual Waktu Sekolah', harga: 150, hargaAsal: 499 },
   // Senarai produk yang boleh dilanggan. Subjek RPH baharu ditambah di sini apabila siap.
   produk: {
     mt1: 'eRPH Matematik Tahun 1 (KP2027)',
@@ -96,11 +98,13 @@ const PAB_CONFIG = {
     if (j === 'cantum') return aliran === 'cantum';
     return aliran === 'cantum' ? [1, 6].includes(tahunOf(k)) : true; }
   function access(p, produk) { if (!p) return false; if (p.is_admin) return true; const list = [].concat(produk || []), mine = p.produk || [];
+    // eJadual: langganan berasingan (tidak dibuka oleh Premium eRPH '*'), dengan tarikh tamat sendiri
+    if (list.includes('ejadual')) return mine.includes('ejadual') && (!p.ejadual_tamat || p.ejadual_tamat >= today());
     if (!p.aktif || (p.tamat && p.tamat < today())) return false;
     if (!list.length) return true;
     return list.some(x => mine.includes(x) || (mine.includes('*') && sesuai(aliranOf(p), x))); }
   async function claim() { const s = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); try { localStorage.setItem(SID, s); } catch (e) {} await sb.rpc('set_sesi', { s }); }
-  async function logout() { if (sb) await sb.auth.signOut(); try { localStorage.removeItem(SID); } catch (e) {} location.href = 'index.html'; }
+  async function logout() { if (sb) await sb.auth.signOut(); try { localStorage.removeItem(SID); } catch (e) {} location.href = /ejadual/.test(location.pathname) ? 'ejadual.html' : 'index.html'; }
   function watch() {
     setInterval(async () => { const p = await profile(); let mine = null; try { mine = localStorage.getItem(SID); } catch (e) {}
       if (!p) return logout();
@@ -117,12 +121,14 @@ const PAB_CONFIG = {
     if (!sb) { overlay(`<h2>Tetapan belum lengkap</h2><p>Isi <b>url</b> dan <b>key</b> Supabase dalam fail auth.js. Rujuk PANDUAN.md.</p>`); return null; }
     overlay('<h2>Memeriksa akses…</h2><p>Sila tunggu sebentar.</p>');
     const p = await profile();
-    if (!p) { location.href = 'index.html?next=' + encodeURIComponent(location.pathname.split('/').pop()); return null; }
+    const EJ = [].concat(produk).includes('ejadual');
+    if (!p) { location.href = (EJ ? 'ejadual.html' : 'index.html') + '?next=' + encodeURIComponent(location.pathname.split('/').pop()); return null; }
     if (!access(p, produk)) {
-      const nm = [].concat(produk).length > 1 ? 'mana-mana subjek RPH' : (PAB_CONFIG.produk[produk] || produk);
-      overlay(`<h2>Akses belum aktif</h2><p>Akaun <b>${esc(p.email)}</b> belum mempunyai akses kepada <b>${esc(nm)}</b>${p.tamat && p.tamat < today() ? ' (langganan tamat ' + esc(p.tamat) + ')' : ''}. Langgan subjek ini untuk mengaktifkannya.</p>
-      <a class="b w" href="index.html#langgan">Langgan sekarang</a>
-      <a class="b" href="index.html">Kembali ke akaun saya</a><button class="o" type="button" id="pab-out">Log keluar</button>`);
+      const nm = EJ ? PAB_CONFIG.ejadual.nama : [].concat(produk).length > 1 ? 'mana-mana subjek RPH' : (PAB_CONFIG.produk[produk] || produk);
+      const tm = EJ ? p.ejadual_tamat : p.tamat;
+      overlay(`<h2>Akses belum aktif</h2><p>Akaun <b>${esc(p.email)}</b> belum mempunyai akses kepada <b>${esc(nm)}</b>${tm && tm < today() ? ' (langganan tamat ' + esc(tm) + ')' : ''}. ${EJ ? 'Langgan eJadual untuk mengaktifkannya.' : 'Langgan subjek ini untuk mengaktifkannya.'}</p>
+      <a class="b w" href="${EJ ? 'ejadual.html' : 'index.html#langgan'}">Langgan sekarang</a>
+      <a class="b" href="${EJ ? 'ejadual.html' : 'index.html'}">Kembali ke akaun saya</a><button class="o" type="button" id="pab-out">Log keluar</button>`);
       document.getElementById('pab-out').onclick = logout; return null;
     }
     unlock();

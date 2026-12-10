@@ -211,10 +211,49 @@ dialog#okDlg::backdrop,dialog#lupaOk::backdrop{background:rgba(10,19,48,.7)}
 </style>
 </head>
 <body>
+<style>
+#pilih{position:fixed;inset:0;z-index:999;overflow:auto;background:radial-gradient(900px 520px at 10% -6%,rgba(31,157,107,.25),transparent 60%),radial-gradient(800px 600px at 100% 0%,rgba(74,108,255,.26),transparent 60%),linear-gradient(165deg,#0a1330,#101d4a 55%,#0a1330);display:flex;align-items:center;justify-content:center;padding:32px 16px}
+#pilih .w{max-width:1040px;width:100%;text-align:center}
+#pilih .k{color:#f3dc9b;font-weight:600;font-size:14px}
+#pilih h1{font:800 clamp(30px,4.4vw,46px)/1.1 "Playfair Display",serif;color:#fff;margin:10px 0 8px}
+#pilih p.s{color:#c9d2f2;margin:0 auto 28px;max-width:56ch}
+#pilih .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;text-align:left}
+#pilih button{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:8px;box-shadow:0 30px 60px -30px #000c;border:3px solid transparent;transition:transform .15s,border-color .15s}
+#pilih button:hover,#pilih button:focus-visible{transform:translateY(-3px);border-color:#d8b25a}
+#pilih .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px}
+#pilih h2{font:800 22px "Playfair Display",serif;margin:4px 0 0;color:#141b2d}
+#pilih .d{color:#5b6478;font-size:14.5px;flex:1}
+#pilih .h{font-weight:800;color:#141b2d}#pilih .h s{color:#8a93a8;font-weight:500;margin-left:6px}
+#pilih .go{margin-top:8px;display:flex;justify-content:center;min-height:48px;align-items:center;border-radius:12px;font-weight:800;color:#fff}
+#pilih .best{position:relative}#pilih .best::before{content:"PILIHAN TERBAIK";position:absolute;top:-12px;left:24px;background:#d8b25a;color:#0a1330;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px}
+@media(max-width:860px){#pilih .g{grid-template-columns:1fr}#pilih{align-items:flex-start}}
+</style>
+<div id="pilih" role="dialog" aria-modal="true" aria-labelledby="pilihH" hidden>
+ <div class="w">
+  <span class="k">✦ pabsys.my</span>
+  <h1 id="pilihH">Apa yang cikgu perlukan?</h1>
+  <p class="s">Pilih produk untuk dilanggan. Satu akaun untuk kedua-duanya: daftar sekali, guna email yang sama.</p>
+  <div class="g">
+   <button type="button" data-p="erph"><span class="ic" style="background:#e8ecff">📘</span><h2>eRPH Guru</h2><span class="d">RPH harian, RPH setahun dalam Word dan RPT 2027 mengikut DSKP.</span><span class="h">Pakej Basic &amp; Premium</span><span class="go" style="background:#13235a">Pilih eRPH</span></button>
+   <button type="button" data-p="ejadual"><span class="ic" style="background:#e6f6ef">🗓️</span><h2>eJadual Waktu</h2><span class="d">Jadual waktu sekolah: kelas biasa &amp; cantum, jana automatik, cetak, PDF &amp; Excel.</span><span class="h">RM150 <s>RM499</s></span><span class="go" style="background:#1f9d6b">Pilih eJadual</span></button>
+   <button type="button" data-p="kedua" class="best"><span class="ic" style="background:#fff3d6">✨</span><h2>Kedua-duanya</h2><span class="d">eRPH Guru dan eJadual Waktu dengan satu akaun. Langgan eJadual dahulu, kemudian terus ke eRPH.</span><span class="h">eJadual RM150 + pakej eRPH</span><span class="go" style="background:#d8b25a;color:#0a1330">Pilih kedua-dua</span></button>
+  </div>
+ </div>
+</div>
+<script>
+(function(){var el=document.getElementById('pilih'),Q=new URLSearchParams(location.search),f=null,ses=false;
+try{f=sessionStorage.getItem('pab-pilih');ses=!!localStorage.getItem('sb-kzoijposfxekpahdyjqj-auth-token')}catch(e){}
+var show=Q.get('pilih')==='1'||(!location.hash&&!Q.toString()&&!f&&!ses);
+if(show){el.hidden=false;document.documentElement.style.overflow='hidden'}
+el.addEventListener('click',function(e){var b=e.target.closest('button[data-p]');if(!b)return;var p=b.dataset.p;
+ if(p==='erph'){try{sessionStorage.setItem('pab-pilih','erph')}catch(e){}el.hidden=true;document.documentElement.style.overflow='';if(Q.get('pilih'))history.replaceState(null,'',location.pathname);return}
+ location.href=p==='kedua'?'ejadual.html?juga=erph':'ejadual.html'});
+})();
+</script>
 <div class="page">
   <header class="top">
     <a class="logo" href="index.html" aria-label="eRPH Guru — laman utama"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a1330" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h5"/></svg></i><span>eRPH Guru<small>RPH 2027</small></span></a>
-    <nav class="nav"><a href="#harga" id="navPk">Pakej &amp; harga</a><a href="#akaun" class="cta" id="navAk">Log masuk</a></nav>
+    <nav class="nav"><a href="ejadual.html">eJadual Waktu</a><a href="#harga" id="navPk">Pakej &amp; harga</a><a href="#akaun" class="cta" id="navAk">Log masuk</a></nav>
   </header>
 
   <main class="hero" id="akaun">
