@@ -298,7 +298,7 @@ $('#tngSend').addEventListener('click', async () => { const m = $('#tngMsg'), f 
 
 $('#jugaGo').addEventListener('click', () => { try { sessionStorage.setItem('pab-pilih', 'erph'); } catch (_) {} });
 
-(async () => { if (P.ready && await P.user()) await showDash(true); else if (NEXT) { tab('in'); setMsg($('#mIn'), 'Sila log masuk untuk membuka eJadual Waktu.'); } })();
+(async () => { if (P.ready && await P.user()) await showDash(true); else if (NEXT) { tab('in'); setMsg($('#mIn'), 'Sila log masuk untuk membuka eJadual Waktu.'); } else if (Q.get('ada')) { tab('in'); setMsg($('#mIn'), 'Sudah ada akaun eRPH Guru? Log masuk dengan email & kata laluan yang sama. Belum ada akaun? Tekan Daftar baharu.'); } })();
 }
 </script>
 </body>
