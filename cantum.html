@@ -155,7 +155,7 @@ const range = (w, g) => { const s = g === 'A' ? add(w.mon, -1) : w.mon, e = g ==
 const SUBJS = Object.keys(DATA);
 let ALLOW = SUBJS.slice();
 const S = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem('cantum-s') || '{}'); } catch (e) {} return Object.assign({s:'bm23', g:'B', ds:{}, m1:'08:00', m2:'09:00', kelas:'', bil:'', guru:'', sek:'', i:0, v:'r'}, s); })();
-const DEFD = s => s === 'sn45' ? [1, 3, 5] : /^(pk|mz)/.test(s) ? [3] : /^(pj|psv|sn|sj|rbt)/.test(s) ? [2, 4] : /^pi/.test(s) ? [1, 2, 3, 4] : [1, 2, 3, 4, 5];
+const DEFD = s => s === 'sn45' ? [1, 3, 5] : /^(pk|mz|psv|sj|rbt)/.test(s) ? [3] : /^(pj|sn)/.test(s) ? [2, 4] : /^pi/.test(s) ? [1, 2, 3, 4] : [1, 2, 3, 4, 5];
 const DAYS = () => { const g = S.g === 'A' ? -1 : 0; return (S.ds[S.s] || DEFD(S.s).map(h => h + g)); };
 const keep = () => { try { localStorage.setItem('cantum-s', JSON.stringify(S)); } catch (e) {} };
 const EN = s => s.startsWith('bi');
