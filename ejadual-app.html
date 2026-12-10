@@ -277,6 +277,28 @@ table.g{border-collapse:collapse;width:100%;height:100%;table-layout:fixed}
 .ckleg div{font-size:10px;padding:2px 8px;border-radius:99px;border:2px solid;background:#fff;white-space:nowrap}.ckleg b{font-weight:700}.ckleg em{font-style:normal;opacity:.75}
 .cksig{display:flex;gap:16px;flex:none}.cksig>div{width:168px;font-size:10px;background:#ffffffcc;border-radius:12px;padding:6px 10px}
 .cksig span{opacity:.7}.cksig i{display:block;height:26px;border-bottom:1.5px solid #3b2a4a;margin-bottom:3px}.cksig b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cksig small{opacity:.7}
+.opt{display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--bg)}.opt input{min-height:0;width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--pri2)}.opt b{display:block}.opt small{color:var(--mut);font-size:13px}
+.xlc{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1.5px dashed color-mix(in srgb,var(--pri2) 45%,var(--line));background:color-mix(in srgb,var(--pri2) 6%,var(--card))}
+.xlc>div{flex:1 1 300px}.xlc b{display:block}.xlc small{color:var(--mut);font-size:13px}.xli{font-size:30px}
+.imps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.imps div{background:var(--bg);border-radius:10px;padding:10px;font-size:12px;color:var(--mut)}.imps b{display:block;font-size:22px;color:var(--ink)}.imps small{display:block;color:var(--ok);font-weight:600}
+.impw{background:color-mix(in srgb,var(--acc) 16%,var(--card));border-radius:10px;padding:10px 12px;margin:12px 0}.impw b{display:block;margin-bottom:4px}.impw small{display:block;font-size:12.5px}
+.gb{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:0}
+.gl{background:var(--card);border-right:1px solid var(--line);overflow:auto;padding:14px}.gl .card{padding:14px;margin-bottom:12px}.gl .f{margin-top:8px}.gl select,.gl input{width:100%}
+.gab{display:grid;gap:6px;margin-top:12px}.gab>div{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--bad) 9%,var(--card));border-left:4px solid var(--bad)}.gab span{flex:1}.gab b{display:block;font-size:14px}.gab small{color:var(--mut);font-size:12px}.gab .btn{min-height:34px;padding:4px 10px}
+.gset summary{cursor:pointer}.gk{display:grid;gap:2px;max-height:220px;overflow:auto}.gk label{display:flex;gap:8px;align-items:center;font-size:13px;padding:3px 0}.gk input{min-height:0;width:18px;height:18px}
+.gc{overflow:auto;padding:16px}.gc .wct .btn{min-height:40px}
+.gsum{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.gsum small{color:var(--mut);font-size:12px;flex:1 1 300px}
+.gtab td small{display:block;color:var(--mut);font-size:12px}.gtab tr.need{background:color-mix(in srgb,var(--bad) 7%,var(--card))}.gtab select{width:100%;min-height:40px}.gtab select.man{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
+.gtab .mn{color:#8a6a00}.gtab .au{color:var(--ok)}
+.gh{margin:20px 0 8px;font-size:17px}
+.gml{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-bottom:6px}.gml i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+table.gm{border-collapse:separate;border-spacing:2px;font-size:11.5px;min-width:100%}.gm th,.gm td{text-align:center;padding:4px 3px;border-radius:5px;white-space:nowrap}
+.gm thead th{color:var(--mut);font-weight:500}.gm thead small{display:block;font-size:9.5px}.gm tbody th{text-align:left;font-weight:500;padding-right:10px;position:sticky;left:0;background:var(--card)}.gm tbody th i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.gm td{min-width:40px;height:26px}.gm .ks,.gml .ks{background:color-mix(in srgb,var(--ok) 16%,var(--card))}.gm .aj,.gml .aj{background:color-mix(in srgb,var(--mut) 18%,var(--card));color:var(--mut)}.gm .gt,.gml .gt{background:var(--acc);color:#1b1400;font-weight:700}.gm .th,.gml .th{background:var(--bad);color:#fff;font-weight:700}.gm .fx{background:var(--pri);color:#fff;font-size:9.5px}.gm .r{min-width:8px;width:8px;background:color-mix(in srgb,var(--acc) 30%,var(--card))}.gm td.n{font-weight:700}
+.grep{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.grep .f{min-width:180px}
+@media(max-width:900px){.gb{grid-template-columns:1fr}.gl{border-right:0;border-bottom:1px solid var(--line)}.imps{grid-template-columns:1fr 1fr}}
+.ppr{width:100%;border-collapse:collapse;font-size:11.5px;align-self:flex-start}.ppr th{background:#0d4a3a;color:#fff;font-weight:600;padding:7px 6px;text-align:left;font-size:11px}.ppr td{padding:7px 6px;border-bottom:1px solid #dbe4df;vertical-align:middle}
+.ppr tbody tr:nth-child(even) td{background:#f4f7f5}.ppr td small{color:#5b6d66;font-size:10px}.ppr.ctr td:not(:nth-child(2)),.ppr.ctr th:not(:nth-child(2)){text-align:center}
 @media print{
   @page{size:A4 landscape;margin:0}
   html,body{height:auto!important;overflow:visible!important;background:#fff!important}
@@ -301,6 +323,7 @@ table.g{border-collapse:collapse;width:100%;height:100%;table-layout:fixed}
 <div class="pvstage" id="pvStage"><div id="pvPages"></div></div></div>
 <input type="file" id="fLogo" accept="image/*" hidden>
 <input type="file" id="fImport" accept=".json" hidden>
+<input type="file" id="fAgihan" accept=".xlsx,.xls,.csv" hidden>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="auth.js"></script>
@@ -385,10 +408,11 @@ const trimPlace=()=>{const n=S.place.length;S.place=S.place.filter(p=>{if(p.s+p.
 
 /* ---------- render utama ---------- */
 const STEPS=[['Maklumat Sekolah','Nama, logo & pentadbir'],['Struktur Waktu','Masa mula, bil. waktu, rehat'],['Guru','Nama, singkatan & warna'],['Kelas','Senarai kelas & guru kelas'],['Mata Pelajaran','Nama, singkatan, warna & kategori'],['Agihan Tugas','Satu guru demi satu guru']];
-function render(){const keep=['.wzc','.agl','.wl','.wr','.gw'].map(s=>{const el=document.querySelector(s);return el?[s,el.scrollTop,el.scrollLeft]:null}).filter(Boolean);
+function render(){const keep=['.wzc','.agl','.wl','.wr','.gw','.gl','.gc'].map(s=>{const el=document.querySelector(s);return el?[s,el.scrollTop,el.scrollLeft]:null}).filter(Boolean);
   $('app').innerHTML=S.mode==='ws'?vWS():vWZ();if(S.mode==='ws')markCells();
   keep.forEach(([s,t,l])=>{const el=document.querySelector(s);if(el){el.scrollTop=t;el.scrollLeft=l}})}
-const logoBox=()=>`<div class="lg">${S.school.logo?`<img src="${S.school.logo}" alt="Logo">`:esc((S.school.name||'eJ').replace(/^(SK|SMK|SJKC|SJKT)\s*/i,'').slice(0,2).toUpperCase())}</div>`;
+const EJLOGO='data:image/jpeg;base64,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';
+const logoBox=()=>`<div class="lg">${S.school.logo?`<img src="${S.school.logo}" alt="Logo">`:`<img src="${EJLOGO}" alt="eJadual" style="width:100%;height:100%;max-width:none;max-height:none;object-fit:cover">`}</div>`;
 const sw=(t,c)=>`<button type="button" class="sw" data-a="pal" data-t="${t}" style="background:${c}" title="Pilih warna" aria-label="Pilih warna"></button>`;
 
 function vWZ(){const st=S.step;return `<div class="wz">
@@ -411,7 +435,8 @@ function w0(){const s=S.school;return `<h2>Maklumat sekolah</h2><p class="lead">
 <label class="f">Kod sekolah<input data-k="school.kod" value="${esc(s.kod)}" placeholder="cth. ABA1234"></label>
 <label class="f">Tahun / sesi<input data-k="school.tahun" value="${esc(s.tahun)}"></label>
 <label class="f">Penolong Kanan Pentadbiran (penyedia)<input data-k="school.pk1" value="${esc(s.pk1)}"></label>
-<label class="f">Guru Besar / Pengetua (pengesah)<input data-k="school.gb" value="${esc(s.gb)}"></label></div>`}
+<label class="f">Guru Besar / Pengetua (pengesah)<input data-k="school.gb" value="${esc(s.gb)}"></label></div>
+<div class="card"><b>Fungsi tambahan</b><label class="opt"><input type="checkbox" data-opt="gantiOn" ${S.gantiOn!==false?'checked':''}><span><b>🔁 Jadual Guru Ganti</b><small>Rekod guru tidak hadir (kursus, cuti sakit…) dan agih guru ganti secara automatik. Buang tanda jika sekolah tidak mahu guna.</small></span></label></div>`}
 
 function w1(){const c=S.cfg,d=DSEL,n=daySlots(d),mx=maxSlots(),r=+c.rehatAfter,tot=c.daySlots.reduce((a,x)=>a+ +x,0);
 return `<h2>Struktur waktu</h2><p class="lead">1 masa = 30 minit. Bilangan waktu boleh berbeza mengikut hari — cth. Isnin lebih panjang kerana perhimpunan.</p>
@@ -440,7 +465,8 @@ ${FX().length?`<table class="t stack"><thead><tr><th>Warna</th><th>Nama aktiviti
 <td class="num"><button class="btn d" data-a="fxDel" data-id="${f.id}">Buang</button></td></tr>`).join('')}</tbody></table>`:'<p class="lead" style="margin:0">Tiada aktiviti tetap.</p>'}
 <p style="margin:10px 0 0"><button class="btn" data-a="fxAdd">+ Tambah aktiviti tetap</button></p></div>`}
 
-function w2(){const nc=nextColor(S.teachers);return `<h2>Guru</h2><p class="lead">Masukkan semua guru. Setiap guru diberi <b>warna sendiri</b> supaya mudah dikenal pasti dalam jadual kelas nanti.</p>
+const XLCARD=`<div class="card xlc"><span class="xli">📊</span><div><b>Ada senarai agihan tugas dalam Excel?</b><small>Muat turun templat (Nama Guru, Kelas, Mata Pelajaran, Jumlah Waktu Seminggu), isi, kemudian muat naik semula. Guru, kelas, subjek & agihan diisi sendiri dan jadual terus dijana.</small></div><button class="btn" data-a="tplDl">⬇ Templat Excel</button><button class="btn p" data-a="tplUp">⬆ Muat naik agihan</button></div>`;
+function w2(){const nc=nextColor(S.teachers);return `<h2>Guru</h2>${XLCARD}<p class="lead">Masukkan semua guru. Setiap guru diberi <b>warna sendiri</b> supaya mudah dikenal pasti dalam jadual kelas nanti.</p>
 <div class="card"><div class="row" data-form="guru">
 <label class="f" style="flex:2">Nama guru<input name="name" required placeholder="cth. Pn. Aminah binti Ali"></label>
 <label class="f">Singkatan<input name="code" maxlength="6" placeholder="AMN" style="width:100px"></label>
@@ -484,12 +510,12 @@ ${S.subjects.map(m=>`<tr><td>${sw('subjects.'+m.id,m.color)}</td><td><input data
 <td class="num"><button class="btn d" data-a="del" data-c="subjects" data-id="${m.id}">Padam</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Belum ada mata pelajaran.</div>'}</div>`}
 
 function w5(){
-  if(!S.teachers.length||!S.subjects.length||!S.classes.length)return `<h2>Agihan tugas</h2><div class="card empty">Lengkapkan senarai guru, kelas dan mata pelajaran dahulu.</div>`;
+  if(!S.teachers.length||!S.subjects.length||!S.classes.length)return `<h2>Agihan tugas</h2>${XLCARD}<div class="card empty">Lengkapkan senarai guru, kelas dan mata pelajaran dahulu — atau muat naik templat Excel di atas.</div>`;
   if(!T(AGT))AGT=(S.teachers.find(x=>!x.done)||S.teachers[0]).id;
   const t=T(AGT);t.subjects=(t.subjects||[]).filter(M);const subs=t.subjects,tl=loadOf(t.id),over=tl>+t.max;
   const doneN=S.teachers.filter(x=>x.done).length,idx=S.teachers.indexOf(t)+1,pick=ADDSUB||!subs.length;
   const free=S.subjects.filter(m=>!subs.includes(m.id));
-  return `<h2>Agihan tugas</h2><p class="lead">Selesaikan <b>satu guru pada satu masa</b>: pilih mata pelajaran, kelas dan bilangan masa. Tambah mata pelajaran lain jika guru mengajar lebih daripada satu subjek, kemudian tekan <b>Simpan & guru seterusnya</b>.</p>
+  return `<h2>Agihan tugas</h2>${XLCARD}<p class="lead">Selesaikan <b>satu guru pada satu masa</b>: pilih mata pelajaran, kelas dan bilangan masa. Tambah mata pelajaran lain jika guru mengajar lebih daripada satu subjek, kemudian tekan <b>Simpan & guru seterusnya</b>.</p>
 <div class="ag"><aside class="agl"><h4 style="margin:6px 8px 8px;font-size:13px;color:var(--mut);font-weight:500">Guru · ${doneN}/${S.teachers.length} selesai</h4>
 ${S.teachers.map(x=>{const n=loadOf(x.id),o=n>+x.max;return `<button class="agi ${x.id===AGT?'on':''}" data-a="agPick" data-id="${x.id}" style="--c:${x.color}"><span class="dot"></span><span>${esc(x.name)}</span><small style="${o?'color:var(--bad);font-weight:600':''}">${x.done?'<span class="ck">✓</span> ':''}${n} masa</small><span class="mb"><i style="width:${Math.min(100,n/(+x.max||1)*100)}%;${o?'background:var(--bad)':''}"></i></span></button>`}).join('')}</aside>
 <section>
@@ -510,7 +536,8 @@ ${subs.length?'<p style="margin:12px 0 0"><button class="btn" data-a="agMoreX">B
 
 /* ---------- ruang kerja ---------- */
 function vWS(){
-  const ents=VIEW==='kelas'?S.classes:S.teachers;if(!ents.find(e=>e.id===VID))VID=ents[0]?.id||'';
+  if(VIEW==='ganti'&&S.gantiOn===false)VIEW='induk';
+  const ents=VIEW==='kelas'?S.classes:S.teachers,GANTI=VIEW==='ganti';if(!ents.find(e=>e.id===VID))VID=ents[0]?.id||'';
   const need=S.lessons.reduce((a,l)=>a+(+l.perWeek||0),0),done=S.lessons.reduce((a,l)=>a+Math.min(placedOf(l.id),+l.perWeek||0),0),pct=need?Math.round(done/need*100):0;
   const ent=VIEW==='kelas'?K(VID):T(VID),locks=S.place.filter(p=>p.lock).length;
   const mine=S.lessons.filter(l=>VIEW==='kelas'?l.classId===VID:l.teacherId===VID);
@@ -519,9 +546,9 @@ function vWS(){
   const vname=VIEW==='kelas'?'kelas':'guru',cv=VIEW==='guru'?'guru':'kelas';
   return `<div class="ws">
 <header class="wh"><div class="brand">${logoBox()}<div><b>${esc(S.school.name||'Sekolah')}</b><small>Jadual Waktu ${esc(S.school.tahun)}</small></div></div>
-<div class="seg"><button data-a="view" data-v="induk" class="${VIEW==='induk'?'on':''}">Induk<span class="xl"> · semua kelas</span></button><button data-a="view" data-v="kelas" class="${VIEW==='kelas'?'on':''}">Ikut kelas</button><button data-a="view" data-v="guru" class="${VIEW==='guru'?'on':''}">Ikut guru</button></div>
+<div class="seg"><button data-a="view" data-v="induk" class="${VIEW==='induk'?'on':''}">Induk<span class="xl"> · semua kelas</span></button><button data-a="view" data-v="kelas" class="${VIEW==='kelas'?'on':''}">Ikut kelas</button><button data-a="view" data-v="guru" class="${VIEW==='guru'?'on':''}">Ikut guru</button>${S.gantiOn!==false?`<button data-a="view" data-v="ganti" class="${VIEW==='ganti'?'on':''}">🔁 Guru ganti</button>`:''}</div>
 <div class="prog" title="${done}/${need} masa telah disusun"><div class="bar"><i style="width:${pct}%"></i></div>${pct}%</div>
-${VIEW!=='guru'?`<div class="seg" title="Warna petak ikut guru atau subjek"><span class="xs" style="padding:0 6px 0 10px;align-self:center;font-size:12px;color:#d5e6de">🎨</span><button data-a="colorBy" data-v="guru" class="${S.colorBy!=='subjek'?'on':''}"><span class="xl">Warna </span>Guru</button><button data-a="colorBy" data-v="subjek" class="${S.colorBy==='subjek'?'on':''}"><span class="xl">Warna </span>Subjek</button></div>`:''}
+${VIEW!=='guru'&&VIEW!=='ganti'?`<div class="seg" title="Warna petak ikut guru atau subjek"><span class="xs" style="padding:0 6px 0 10px;align-self:center;font-size:12px;color:#d5e6de">🎨</span><button data-a="colorBy" data-v="guru" class="${S.colorBy!=='subjek'?'on':''}"><span class="xl">Warna </span>Guru</button><button data-a="colorBy" data-v="subjek" class="${S.colorBy==='subjek'?'on':''}"><span class="xl">Warna </span>Subjek</button></div>`:''}
 <span class="sp"></span>
 <button class="btn" data-a="undo" title="Buat asal (Ctrl+Z)" ${HIST.length?'':'disabled'}>↶</button>
 <button class="btn a" data-a="autoDlg">⚡ Jana<span class="xl"> automatik</span></button>
@@ -529,19 +556,22 @@ ${VIEW!=='guru'?`<div class="seg" title="Warna petak ikut guru atau subjek"><spa
 <button data-a="lockAll">🔒 Kunci semua yang telah disusun<small>${S.place.length-locks} petak belum dikunci</small></button>
 <button data-a="unlockAll">🔓 Buka semua kunci<small>${locks} petak dikunci</small></button><hr>
 <button data-a="clearOne">Kosongkan ${vname} ini<small>${esc(ent?.name||'')} · petak dikunci dikekalkan</small></button>
-<button data-a="clearAll" style="color:var(--bad)">Kosongkan semua jadual<small>Petak dikunci dikekalkan · boleh dibuat asal</small></button></div></details>
+<button data-a="clearAll" style="color:var(--bad)">Kosongkan semua jadual<small>Petak dikunci dikekalkan · boleh dibuat asal</small></button><hr>
+<button data-a="gToggle">${S.gantiOn!==false?'☑':'☐'} Guna fungsi Guru Ganti<small>${S.gantiOn!==false?'Tekan untuk sembunyikan tab Guru ganti':'Tekan untuk paparkan tab Guru ganti'}</small></button></div></details>
 <details class="dd"><summary class="btn">⬇ Export ▾</summary><div class="menu">
 <button data-a="xlsx">Excel (.xlsx)<small>Jadual induk + setiap kelas & guru</small></button>
 <button data-a="csv">CSV jadual ini<small>${VIEW==='induk'?'Jadual induk':esc(ent?.name||'')}</small></button>
 <button data-a="export">Sandaran data (.json)<small>Simpan & sambung kemudian</small></button>
-<button data-a="import">Import sandaran…</button></div></details>
+<button data-a="import">Import sandaran…</button><hr>
+<button data-a="tplDl">📄 Templat agihan (Excel)<small>Nama guru · kelas · mata pelajaran · masa</small></button>
+<button data-a="tplUp">⬆ Muat naik agihan (Excel)<small>Isi automatik & jana jadual</small></button></div></details>
 <details class="dd"><summary class="btn p" style="background:#fff;color:var(--pri);border-color:#fff">🖨 Cetak<span class="xl"> / PDF</span> ▾</summary><div class="menu">
 <button data-a="pv" data-k="one">${VIEW==='induk'?'Jadual induk':'Jadual ini'}<small>${VIEW==='induk'?'5 halaman · satu bagi setiap hari':esc(ent?.name||'')}</small></button>
 ${VIEW!=='induk'?'<button data-a="pv" data-k="induk">Jadual induk (semua kelas)<small>5 halaman · satu bagi setiap hari</small></button>':''}
 <button data-a="pv" data-k="kelas">Semua jadual kelas<small>${S.classes.length} halaman A4 melintang</small></button>
 <button data-a="pv" data-k="guru">Semua jadual guru<small>${S.teachers.length} halaman A4 melintang</small></button></div></details>
 <button class="btn" data-a="setup" title="Kembali ke tetapan sekolah, guru, kelas & agihan">⚙</button></header>
-<div class="wb">
+${GANTI?vGanti():`<div class="wb">
 <aside class="wl"><input id="q" placeholder="Cari ${vname}…" style="width:100%;margin-bottom:10px"><h4>${VIEW==='induk'?'Pilih guru untuk disusun':VIEW==='kelas'?'Kelas':'Guru'} (${ents.length})</h4>
 ${ents.map(e=>{const [p,n]=prog(e);return `<button class="it ${e.id===VID?'on':''}" data-a="pick" data-id="${e.id}" data-n="${esc(e.name.toLowerCase())}" ${e.color?`style="--c:${e.color}"`:''}>${n&&p>=n?'<span class="ck">✓</span>':''}${e.color?'<span class="dot"></span>':''}${esc(e.name)} ${gabTag(e)}<div class="mb"><i style="width:${n?p/n*100:0}%"></i></div></button>`}).join('')}</aside>
 <section class="wc">${VIEW==='induk'?`<div class="wct"><h2>Jadual induk</h2><div class="dseg">${['Semua',...S.cfg.days].map((x,i)=>`<button class="${INDAY===i-1?'on':''}" data-a="inday" data-i="${i-1}">${x}</button>`).join('')}</div>${ent?`<span>Guru dipilih: <b style="color:var(--ink)">${esc(ent.name)}</b> (petak berbingkai)</span>`:''}<span class="hint">💡 Tekan kanan pada petak untuk 🔒 kunci</span></div>
@@ -552,7 +582,7 @@ ${ents.map(e=>{const [p,n]=prog(e);return `<button class="it ${e.id===VID?'on':'
 <div class="tray" id="tray">${chips.length?chips.map(c=>{const m=M(c.l.subjectId);return `<div class="chip ${DRAG&&!DRAG.pid&&DRAG.lessonId===c.l.id&&DRAG.len===c.len?'sel':''}" draggable="true" data-l="${c.l.id}" data-len="${c.len}" style="--c:${colOf(c.l,cv)}"><b>${esc(m.code)}</b><span>${VIEW==='kelas'?esc(m.name):esc(kName(c.l.classId))+' · '+esc(m.name)}<small>${VIEW==='kelas'?esc(tName(c.l.teacherId)):''}${(VIEW==='kelas'?' · ':'')+jam(c.len)+(c.len>1?' ('+c.len+' petak)':'')}</small></span><em>×${c.n}</em></div>`}).join(''):`<div class="done">${mine.length?'✓ Lengkap — semua masa telah disusun':'Tiada tugasan diperuntukkan'}</div>`}</div>
 <h4>Ringkasan</h4><div class="sum">${mine.map(l=>{const m=M(l.subjectId),p=placedOf(l.id);return `<div style="--c:${colOf(l,cv)}"><span><b>${esc(m.code)}</b> · ${VIEW==='kelas'?esc(tCode(l.teacherId)):esc(kName(l.classId))}</span><span>${p}/${l.perWeek}</span><div class="mb"><i style="width:${Math.min(100,p/(l.perWeek||1)*100)}%"></i></div></div>`}).join('')}</div>
 <div class="tip"><p><b>Cara guna</b></p><p>Seret kad ke petak, atau klik kad kemudian klik petak. Hijau = boleh, merah = bertindih (disekat).</p><p>Seret petak dalam jadual untuk alih, atau seret kembali ke sini untuk keluarkan.</p><p><b>Tekan kanan</b> pada petak untuk 🔒 kunci supaya tidak berubah — jana automatik dan "Kosongkan" tidak menyentuh petak berkunci.</p></div></aside>
-</div></div>`}
+</div>`}</div>`}
 
 function cellTD(p,view,inter,focus){
   const l=L(p.lessonId),m=M(l.subjectId),sub=view==='guru'?kName(l.classId):tCode(l.teacherId);
@@ -759,6 +789,8 @@ function openPV(kind){
   else if(kind==='one'){const e=VIEW==='kelas'?K(VID):T(VID);if(!e)return;pages=[{name:e.name,html:pgEntity(VIEW,VID)}];title=(VIEW==='kelas'?'Kelas ':'')+e.name;file='Jadual-'+e.name.replace(/[^\w]+/g,'-')}
   else{const list=kind==='kelas'?S.classes:S.teachers;pages=list.map(x=>({name:x.name,html:pgEntity(kind,x.id)}));title='Semua jadual '+kind;file='Jadual-Semua-'+(kind==='kelas'?'Kelas':'Guru')+'-'+fbase()}
   if(!pages.length){toast('Tiada jadual untuk dicetak',1);return}
+  showPV(pages,title,file,kind)}
+function showPV(pages,title,file,kind){
   PV={pages,i:0,title,file,kind};$('pvStyle').hidden=!(kind==='kelas'||(kind==='one'&&VIEW==='kelas'));$('pvStyle').value=S.printStyle==='rasmi'?'rasmi':'comel';
   $('pvT').textContent=title;$('pvPages').innerHTML=pages.map(p=>p.html).join('');
   $('pvSel').innerHTML=pages.map((p,i)=>`<option value="${i}">${i+1}. ${esc(p.name)}</option>`).join('');
@@ -820,6 +852,193 @@ function openCtx(x,y,pid){const p=P(pid),l=L(p.lessonId),m=M(l.subjectId),c=$('c
   c.classList.add('show');const w=c.offsetWidth,h=c.offsetHeight;c.style.left=Math.min(x,innerWidth-w-8)+'px';c.style.top=Math.min(y,innerHeight-h-8)+'px'}
 const closeCtx=()=>$('ctx').classList.remove('show');
 
+/* ---------- templat agihan Excel: muat turun & muat naik ---------- */
+const SUBKOD=[[/bahasa\s*melayu/i,'BM'],[/bahasa\s*inggeris|english/i,'BI'],[/bahasa\s*arab/i,'BA'],[/bahasa\s*cina|mandarin/i,'BC'],[/bahasa\s*tamil/i,'BT'],[/matematik/i,'MT'],[/sains/i,'SN'],[/pendidikan\s*islam/i,'PI'],[/pendidikan\s*moral/i,'PM'],[/jasmani/i,'PJ'],[/kesihatan/i,'PK'],[/sejarah/i,'SJ'],[/reka\s*bentuk|rbt/i,'RBT'],[/seni\s*visual|psv/i,'PSV'],[/muzik/i,'MZ'],[/jawi/i,'JW'],[/tilawah|al-?quran/i,'TQ'],[/pemulihan/i,'PML'],[/ppk|pembentukan\s*karakter/i,'PPK']];
+const nrm=s=>String(s??'').toLowerCase().replace(/[.\s]+/g,' ').trim();
+function subCode(n){const f=SUBKOD.find(([r])=>r.test(n));if(f)return f[1];const w=String(n).replace(/[^A-Za-z\s]/g,'').split(/\s+/).filter(x=>x&&!/^(dan|&)$/i.test(x));return (w.length>1?w.map(x=>x[0]).join(''):String(n).slice(0,3)).toUpperCase().slice(0,4)||'MP'}
+function tCodeFor(name){const w=String(name).replace(/^(pn|puan|en|encik|cik|ustaz|ustazah|dr|tn|tuan|mr|mrs|ms)\.?\s+/i,'').split(/\s+/).filter(x=>x&&!/^(bin|binti|bt|a\/l|a\/p)$/i.test(x));let c=(w.length>1?w[0][0]+w[1][0]+(w[2]?.[0]||''):String(w[0]||name).slice(0,3)).toUpperCase(),k=c,i=2;while(S.teachers.some(t=>t.code===k))k=c+i++;return k}
+const TPL_H=['Nama Guru','Kelas','Mata Pelajaran','Jumlah Waktu Seminggu','Sesi (pilihan: 1, 2 atau 3 masa)'];
+async function dlTemplate(){
+  toast('Menyediakan templat Excel…');try{await loadXLSX()}catch(e){toast('Modul Excel perlukan sambungan internet',1);return}
+  const ord=x=>S.teachers.findIndex(t=>t.id===x.teacherId)*1000+S.classes.findIndex(k=>k.id===x.classId);
+  let rows=S.lessons.filter(l=>T(l.teacherId)&&K(l.classId)&&M(l.subjectId)).sort((a,b)=>ord(a)-ord(b)).map(l=>[tName(l.teacherId),kName(l.classId),M(l.subjectId).name,+l.perWeek,+l.block||1]);
+  const GB=S.school.jenis==='gabung';
+  if(!rows.length)rows=GB?[['Pn. Aminah binti Yusof','Tahun 1','Bahasa Melayu',10,2],['Pn. Aminah binti Yusof','Tahun 2 & 3','Bahasa Melayu',10,2],['En. Rahman bin Ali','Tahun 4 & 5','Matematik',7,1],['En. Rahman bin Ali','Tahun 6','Matematik',7,1],['Cik Siti Nur binti Hassan','Tahun 2 & 3','Bahasa Inggeris',8,2]]
+    :[['Pn. Aminah binti Yusof','1 Bestari','Bahasa Melayu',10,2],['Pn. Aminah binti Yusof','2 Bestari','Bahasa Melayu',10,2],['En. Rahman bin Ali','1 Bestari','Matematik',7,1],['En. Rahman bin Ali','1 Bestari','Pendidikan Jasmani',2,2],['Cik Siti Nur binti Hassan','1 Bestari','Bahasa Inggeris',8,2]];
+  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([TPL_H,...rows]);ws['!cols']=[{wch:34},{wch:18},{wch:30},{wch:22},{wch:30}];XLSX.utils.book_append_sheet(wb,ws,'Agihan');
+  const cap=S.cfg.daySlots.reduce((a,x)=>a+ +x,0)-fxMasa(),n=Math.max(S.teachers.length,S.classes.length,S.subjects.length);
+  const P2=[['PANDUAN MENGISI TEMPLAT AGIHAN TUGAS — eJadual Waktu'],[],
+    ['1. Isi helaian "Agihan": satu baris bagi setiap guru + kelas + mata pelajaran.'],
+    ['2. Nama guru yang sama mesti ditulis sama setiap baris (atau biarkan kosong di bawah nama pertama).'],
+    ['3. Jumlah Waktu Seminggu = bilangan masa (1 masa = 30 minit). Cth. 10 masa = 5 jam seminggu.'],
+    ['4. Sesi (pilihan): 2 = setiap sesi 1 jam (2 masa berturut). Kosong = 1 masa.'],
+    [GB?'   KELAS CANTUM: tulis tahun yang dicantum, cth. "Tahun 2 & 3" atau "Tahun 4 & 5". Tahun 1 & 6 tidak boleh dicantum.':'   KELAS BIASA: tulis nama kelas seperti dalam sistem, cth. "1 Bestari", "2 Cemerlang".'],
+    [`5. Kapasiti setiap kelas: ${cap} masa seminggu (selepas aktiviti tetap seperti Perhimpunan & PPK).`],
+    ['6. Simpan fail, kemudian tekan "⬆ Muat naik agihan" dalam eJadual. Jadual dijana secara automatik.'],
+    ['   Guru, kelas dan mata pelajaran baharu akan ditambah secara automatik.'],[],
+    ['SENARAI SEDIA ADA (rujukan ejaan)'],['Guru','Kelas','Mata Pelajaran (kod)']];
+  for(let i=0;i<n;i++)P2.push([S.teachers[i]?.name||'',S.classes[i]?.name||'',S.subjects[i]?S.subjects[i].name+' ('+S.subjects[i].code+')':'']);
+  const ws2=XLSX.utils.aoa_to_sheet(P2);ws2['!cols']=[{wch:40},{wch:22},{wch:34}];XLSX.utils.book_append_sheet(wb,ws2,'Panduan');
+  saveFile('Templat-Agihan-'+fbase()+'.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]))}
+let IMP=null;
+async function readAgihan(f){
+  toast('Membaca fail…');try{await loadXLSX()}catch(e){toast('Modul Excel perlukan sambungan internet',1);return}
+  let aoa;try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const sn=wb.SheetNames.find(n=>/agihan/i.test(n))||wb.SheetNames[0];aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false})}catch(e){toast('Fail tidak dapat dibaca. Guna templat Excel eJadual.',1);return}
+  let hi=aoa.findIndex(r=>r.some(c=>/guru/i.test(c))&&r.some(c=>/kelas/i.test(c)));
+  const H=hi>-1?aoa[hi].map(String):[],fc=(re,no)=>H.findIndex(c=>re.test(c)&&!(no&&no.test(c)));
+  const ci=hi>-1?{g:fc(/guru/i),k:fc(/kelas/i),m:fc(/mata|subjek|pelajaran/i),n:fc(/jumlah|waktu|masa/i,/sesi/i),b:fc(/sesi/i)}:{g:0,k:1,m:2,n:3,b:4};
+  if(ci.g<0||ci.k<0||ci.m<0||ci.n<0){toast('Lajur tidak dijumpai. Pastikan ada lajur Nama Guru, Kelas, Mata Pelajaran & Jumlah Waktu Seminggu.',1);return}
+  const rows=[],err=[];let lastG='';
+  aoa.slice(hi+1).forEach((r,i)=>{const g=String(r[ci.g]??'').trim(),k=String(r[ci.k]??'').trim(),m=String(r[ci.m]??'').trim(),n=String(r[ci.n]??'').trim(),b=ci.b>-1?String(r[ci.b]??'').trim():'';const rn=hi+i+2;
+    if(!g&&!k&&!m&&!n)return;const gg=g||lastG;if(g)lastG=g;
+    if(!gg||!k||!m){err.push(`Baris ${rn}: ${!gg?'nama guru':!k?'kelas':'mata pelajaran'} kosong`);return}
+    const nn=Math.round(parseFloat(n));if(!(nn>=1&&nn<=40)){err.push(`Baris ${rn}: jumlah waktu "${n}" tidak sah (1–40)`);return}
+    const ys=[...new Set((k.match(/[1-6]/g)||[]).map(Number))];if(ys.length>1&&/&|\/|,|\bdan\b/i.test(k)&&ys.some(y=>y===1||y===6)&&!S.classes.some(x=>nrm(x.name)===nrm(k))){err.push(`Baris ${rn}: "${k}" — Tahun 1 & 6 tidak boleh dicantum`);return}
+    const bb=Math.min(3,Math.max(1,Math.round(parseFloat(b))||1));rows.push({g:gg,k,m,n:nn,b:bb,rn})});
+  if(!rows.length){toast('Tiada baris agihan yang sah dalam fail ini',1);return}
+  IMP={rows,err,file:f.name};openImpDlg()}
+function openImpDlg(){const {rows,err,file}=IMP,uq=f=>[...new Map(rows.map(r=>[nrm(r[f]),r[f]])).values()];
+  const G=uq('g'),Kl=uq('k'),Ms=uq('m');
+  const gNew=G.filter(n=>!S.teachers.some(t=>nrm(t.name)===nrm(n))),kNew=Kl.filter(n=>!S.classes.some(k=>nrm(k.name)===nrm(n))),mNew=Ms.filter(n=>!S.subjects.some(s=>nrm(s.name)===nrm(n)||nrm(s.code)===nrm(n)));
+  const cap=S.cfg.daySlots.reduce((a,x)=>a+ +x,0)-fxMasa(),tot=rows.reduce((a,r)=>a+r.n,0);
+  const perK={};rows.forEach(r=>perK[r.k]=(perK[r.k]||0)+r.n);const over=Object.entries(perK).filter(([,n])=>n>cap);
+  const cb=S.school.jenis!=='gabung'&&kNew.some(n=>(n.match(/[1-6]/g)||[]).length>1&&/&|\/|,|\bdan\b/i.test(n));
+  const warn=[...err,...over.map(([k,n])=>`Kelas ${k}: ${n} masa melebihi kapasiti ${cap} masa`),...(cb?['Fail ada kelas cantum — jenis sekolah akan ditukar kepada Kelas Cantum']:[])];
+  $('dlg').innerHTML=`<div class="box"><h3>Muat naik agihan tugas</h3><p class="lead" style="margin:0 0 12px">${esc(file)}</p>
+<div class="imps"><div><b>${G.length}</b>guru${gNew.length?`<small>${gNew.length} baharu</small>`:''}</div><div><b>${Kl.length}</b>kelas${kNew.length?`<small>${kNew.length} baharu</small>`:''}</div><div><b>${Ms.length}</b>mata pelajaran${mNew.length?`<small>${mNew.length} baharu</small>`:''}</div><div><b>${rows.length}</b>baris · ${tot} masa</div></div>
+${warn.length?`<div class="impw"><b>⚠ ${warn.length} perkara perlu disemak</b>${warn.slice(0,8).map(w=>`<small>${esc(w)}</small>`).join('')}${warn.length>8?`<small>… dan ${warn.length-8} lagi</small>`:''}</div>`:'<p style="color:var(--ok);margin:10px 0">✓ Semua baris sah.</p>'}
+${S.lessons.length?`<div class="modes"><button data-a="impRun" data-m="ganti"><b>Ganti agihan sedia ada & jana jadual</b><small>${S.lessons.length} agihan lama dipadam. Guru, kelas & subjek sedia ada dikekalkan.</small></button>
+<button data-a="impRun" data-m="tambah"><b>Tambah / kemas kini agihan & jana jadual</b><small>Agihan lama dikekalkan; baris yang sama dikemas kini.</small></button></div>`:`<div class="modes"><button data-a="impRun" data-m="ganti"><b>Import & jana jadual automatik</b><small>Guru, kelas, mata pelajaran & agihan diisi daripada fail.</small></button></div>`}
+<div style="text-align:right"><button class="btn" data-a="dlgClose">Batal</button></div></div>`;$('dlg').classList.add('show')}
+function applyImp(mode){if(!IMP)return;snap();
+  if(mode==='ganti'){S.lessons=[];S.place=S.place.filter(()=>false);S.teachers.forEach(t=>t.subjects=[])}
+  const gab=S.school.jenis==='gabung';let nb=0;
+  IMP.rows.forEach(r=>{
+    let t=S.teachers.find(x=>nrm(x.name)===nrm(r.g));if(!t){t={id:uid(),name:r.g,code:tCodeFor(r.g),max:30,color:nextColor(S.teachers),subjects:[],done:false,jantina:guessJ(r.g)};S.teachers.push(t)}
+    let k=S.classes.find(x=>nrm(x.name)===nrm(r.k));if(!k){const ys=[...new Set((r.k.match(/[1-6]/g)||[]).map(Number))].sort();const cb=ys.length>1&&(gab||/&|\/|,|dan/i.test(r.k));k={id:uid(),name:r.k,gk:'',tahun:cb?ys:ys.slice(0,1),gab:cb};S.classes.push(k);if(cb&&!gab)S.school.jenis='gabung'}
+    let m=S.subjects.find(x=>nrm(x.name)===nrm(r.m)||nrm(x.code)===nrm(r.m));if(!m){m={id:uid(),name:r.m,code:subCode(r.m),color:nextColor(S.subjects),kat:guessKat(r.m)};let c=m.code,i=2;while(S.subjects.some(s=>s.code===c))c=m.code+i++;m.code=c;S.subjects.push(m)}
+    t.subjects??=[];if(!t.subjects.includes(m.id))t.subjects.push(m.id);t.done=true;
+    const ex=S.lessons.find(l=>l.teacherId===t.id&&l.classId===k.id&&l.subjectId===m.id);
+    if(ex){if(ex.perWeek!==r.n||(+ex.block||1)!==r.b){S.place=S.place.filter(p=>p.lessonId!==ex.id);ex.perWeek=r.n;ex.block=r.b}}else{S.lessons.push({id:uid(),subjectId:m.id,teacherId:t.id,classId:k.id,perWeek:r.n,block:r.b});nb++}});
+  S.teachers.forEach(t=>{const n=loadOf(t.id);if(n>+t.max)t.max=n});
+  S.reached=6;S.step=5;S.mode='ws';VIEW='induk';VID='';const n=IMP.rows.length;IMP=null;save();
+  runAuto('semula');setTimeout(()=>toast(`✓ ${n} baris agihan diimport — jadual dijana`),1600)}
+
+/* ---------- jadual ganti ---------- */
+const HARI=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+const SEBAB=['Kursus / Bengkel','Mesyuarat / Taklimat','Cuti Sakit (MC)','Cuti Rehat Khas (CRK)','Cuti Bersalin / Jagaan Anak','Urusan Rasmi Luar','Tugas Rasmi (Pertandingan / Lawatan)','Cuti Kecemasan','Lain-lain'];
+const MASA={penuh:'Sepanjang hari',pagi:'Sebelum rehat',petang:'Selepas rehat'};
+const GS=()=>{S.ganti??={};const g=S.ganti;g.cfg??={maxDay:3,kecuali:[]};g.abs??=[];g.asg??={};return g};
+const isoOf=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+const dOf=iso=>new Date(iso+'T00:00:00');
+const dayIdx=iso=>S.cfg.days.indexOf(HARI[dOf(iso).getDay()]);
+const fmtD=iso=>dOf(iso).toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const fmtS=iso=>dOf(iso).toLocaleDateString('ms-MY',{day:'2-digit',month:'2-digit',year:'numeric'});
+const fmtM=ym=>new Date(ym+'-01T00:00:00').toLocaleDateString('ms-MY',{month:'long',year:'numeric'});
+let GD=(()=>{const d=new Date();for(let i=0;i<8;i++){const x=new Date(d);x.setDate(d.getDate()+i);if(dayIdx(isoOf(x))>-1)return isoOf(x)}return isoOf(d)})(),GMON=GD.slice(0,7);
+const absOn=iso=>GS().abs.filter(a=>a.t===iso&&T(a.g));
+const inMasa=(a,s)=>!a||a.masa==='penuh'||!a.masa||(a.masa==='pagi'?s<+S.cfg.rehatAfter:s>=+S.cfg.rehatAfter);
+const absAt=(iso,tid,s,len=1)=>absOn(iso).find(a=>a.g===tid&&Array.from({length:len},(_,k)=>s+k).some(x=>inMasa(a,x)));
+function gRows(iso){const d=dayIdx(iso);if(d<0)return[];
+  return S.place.filter(p=>p.d===d).map(p=>{const l=L(p.lessonId);if(!l||!l.teacherId)return null;const a=absAt(iso,l.teacherId,p.s,p.len);return a?{p,l,a}:null}).filter(Boolean)
+    .sort((x,y)=>x.p.s-y.p.s||S.classes.indexOf(K(x.l.classId))-S.classes.indexOf(K(y.l.classId)))}
+const gAsg=iso=>GS().asg[iso]??={},gGet=iso=>GS().asg[iso]||{};
+const monthCount=(tid,ym,skip)=>Object.entries(GS().asg).filter(([d])=>d.startsWith(ym)&&d!==skip).reduce((a,[,o])=>a+Object.values(o).filter(x=>x.t===tid).reduce((b,x)=>b+(x.len||1),0),0);
+function gStatus(iso,t,row,ignPid){const d=dayIdx(iso),{p}=row;buildOcc();
+  if(t.id===row.l.teacherId)return 'self';
+  for(let k=0;k<p.len;k++){const s=p.s+k;if(absAt(iso,t.id,s))return 'tidak hadir';const own=TO[t.id]?.[d+'_'+s];if(own&&!absAt(iso,t.id,s))return 'mengajar'}
+  const asg=gGet(iso);for(const [pid,x] of Object.entries(asg)){if(pid===ignPid||x.t!==t.id)continue;if(x.s<p.s+p.len&&p.s<x.s+(x.len||1))return 'ganti lain'}
+  return 'kosong'}
+const relToday=(iso,tid,ign)=>Object.entries(gGet(iso)).filter(([pid,x])=>pid!==ign&&x.t===tid).reduce((a,[,x])=>a+(x.len||1),0);
+function gBest(iso,row){const g=GS(),d=dayIdx(iso),ym=iso.slice(0,7);buildOcc();let best=null,bs=1e9;
+  for(const t of S.teachers){if(g.cfg.kecuali.includes(t.id))continue;if(gStatus(iso,t,row,row.p.id)!=='kosong')continue;
+    const rt=relToday(iso,t.id,row.p.id);if(rt+row.p.len>+g.cfg.maxDay)continue;
+    const teach=Object.keys(TO[t.id]||{}).filter(k=>k.startsWith(d+'_')).length;
+    const kenal=S.lessons.some(l=>l.teacherId===t.id&&l.classId===row.l.classId),sama=S.lessons.some(l=>l.teacherId===t.id&&l.subjectId===row.l.subjectId);
+    const sc=rt*100+monthCount(t.id,ym,iso)*6+teach*2-(kenal?30:0)-(sama?12:0)+Math.random();
+    if(sc<bs){bs=sc;best=t}}return best}
+function snapRow(row,x){const {p,l,a}=row,m=M(l.subjectId);return Object.assign(x,{s:p.s,len:p.len,k:kName(l.classId),sub:m?.code||'',subN:m?.name||'',g:l.teacherId,gN:tName(l.teacherId),sb:a.sebab})}
+function gAuto(iso,all){const asg=gAsg(iso),rows=gRows(iso),ids=new Set(rows.map(r=>r.p.id));
+  Object.keys(asg).forEach(pid=>{if(!ids.has(pid)||(all&&!asg[pid].m))delete asg[pid]});
+  rows.forEach(r=>{const x=asg[r.p.id];if(x&&(x.m||(x.t&&T(x.t))))return snapRow(r,x);const b=gBest(iso,r);asg[r.p.id]=snapRow(r,{t:b?b.id:'',m:false})});
+  if(!Object.keys(asg).length)delete GS().asg[iso];save();return rows.length}
+const gName=x=>x.t==='-'?'Tiada ganti':x.t?(T(x.t)?.name||'—'):'';
+function vGanti(){const g=GS(),iso=GD,d=dayIdx(iso),A=absOn(iso),rows=gRows(iso),asg=gGet(iso);rows.forEach(r=>{if(asg[r.p.id])snapRow(r,asg[r.p.id])});
+  const ok=rows.filter(r=>asg[r.p.id]?.t&&asg[r.p.id].t!=='-').length,kos=rows.filter(r=>!asg[r.p.id]?.t).length;
+  buildOcc();const mx=maxSlots(),rA=+S.cfg.rehatAfter;
+  const opt=(r)=>{const cur=asg[r.p.id]?.t||'';const st=S.teachers.filter(t=>t.id!==r.l.teacherId).map(t=>({t,s:gStatus(iso,t,r,r.p.id)}));const rank={kosong:0,'ganti lain':1,mengajar:2,'tidak hadir':3};st.sort((a,b)=>rank[a.s]-rank[b.s]||relToday(iso,a.t.id)-relToday(iso,b.t.id));
+    return `<option value="">— Pilih guru ganti —</option><option value="-" ${cur==='-'?'selected':''}>Tiada ganti (kelas diselia / digabung)</option>`+st.map(({t,s})=>`<option value="${t.id}" ${cur===t.id?'selected':''} ${s!=='kosong'&&cur!==t.id?'disabled':''}>${esc(t.name)} · ${s==='kosong'?'kosong · '+relToday(iso,t.id,r.p.id)+' ganti hari ini':s}</option>`).join('')};
+  const mtx=`<table class="gm"><thead><tr><th>Guru</th>${Array.from({length:daySlots(Math.max(d,0))},(_,s)=>(s===rA?'<th class="r">R</th>':'')+`<th>${s+1}<small>${hm(mins(s))}</small></th>`).join('')}<th>Ganti</th></tr></thead><tbody>${S.teachers.map(t=>{const rel=Object.entries(asg).filter(([,x])=>x.t===t.id);
+    return `<tr><th><i style="background:${t.color}"></i>${esc(t.name)}</th>${Array.from({length:daySlots(Math.max(d,0))},(_,s)=>{const pre=s===rA?'<td class="r"></td>':'';const f=fxAt(d,s);if(f)return pre+`<td class="fx">${esc(fxCode(f))}</td>`;
+      if(absAt(iso,t.id,s))return pre+'<td class="th" title="Tidak hadir">TH</td>';const rx=rel.find(([,x])=>s>=x.s&&s<x.s+(x.len||1));if(rx)return pre+`<td class="gt" title="Ganti ${esc(rx[1].k)}">${esc(rx[1].k)}</td>`;
+      const pid=TO[t.id]?.[d+'_'+s];if(pid){const l=L(P(pid).lessonId);return pre+`<td class="aj" title="${esc(M(l.subjectId)?.name)} · ${esc(kName(l.classId))}">${esc(M(l.subjectId)?.code)}</td>`}return pre+'<td class="ks"></td>'}).join('')}<td class="n">${rel.reduce((a,[,x])=>a+(x.len||1),0)||''}</td></tr>`}).join('')}</tbody></table>`;
+  return `<div class="gb"><aside class="gl">
+<div class="card"><label class="f">Tarikh<input type="date" data-g="date" value="${iso}"></label><b style="display:block;margin-top:8px">${esc(fmtD(iso))}</b>${d<0?'<small style="color:var(--bad)">Bukan hari persekolahan dalam jadual.</small>':`<small style="color:var(--mut)">${daySlots(d)} waktu · ${A.length} guru tidak hadir</small>`}</div>
+<div class="card"><b>Guru tidak hadir</b>
+<label class="f">Nama guru<select id="gT"><option value="">— Pilih guru —</option>${S.teachers.map(t=>`<option value="${t.id}" ${A.some(a=>a.g===t.id)?'disabled':''}>${esc(t.name)}</option>`).join('')}</select></label>
+<label class="f">Sebab<select id="gSb">${SEBAB.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>
+<label class="f">Masa tidak hadir<select id="gMs">${Object.entries(MASA).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label><label class="f">Hingga tarikh <small>(pilihan · kursus / cuti beberapa hari)</small><input type="date" id="gHg" min="${iso}"></label>
+<label class="f">Catatan <small>(pilihan)</small><input id="gCt" maxlength="80" placeholder="cth. Kursus PdP Digital, PPD"></label>
+<button class="btn p" data-a="gAdd" style="width:100%;justify-content:center;margin-top:10px" ${d<0?'disabled':''}>+ Tambah & agih guru ganti</button>
+<div class="gab">${A.length?A.map(a=>`<div><span><b>${esc(tName(a.g))}</b><small>${esc(a.sebab)}${a.masa&&a.masa!=='penuh'?' · '+MASA[a.masa]:''}${a.cat?' · '+esc(a.cat):''}</small></span><button class="btn d" data-a="gDel" data-id="${a.id}" title="Buang">✕</button></div>`).join(''):'<p class="lead" style="margin:8px 0 0;font-size:13px">Tiada guru tidak hadir pada tarikh ini.</p>'}</div></div>
+<details class="card gset"><summary><b>⚙ Tetapan guru ganti</b></summary>
+<label class="f" style="margin-top:10px">Maksimum masa ganti seorang guru sehari<input type="number" min="1" max="10" data-g="maxDay" value="${g.cfg.maxDay}"></label>
+<p class="lead" style="margin:10px 0 4px;font-size:13px">Tidak diagih secara automatik (cth. Guru Besar, PK):</p>
+<div class="gk">${S.teachers.map(t=>`<label><input type="checkbox" data-g="kec" value="${t.id}" ${g.cfg.kecuali.includes(t.id)?'checked':''}> ${esc(t.name)}</label>`).join('')}</div></details>
+</aside>
+<section class="gc">
+<div class="wct"><h2>Jadual Guru Ganti</h2><span>${esc(fmtD(iso))}</span><span class="sp" style="flex:1"></span>
+<button class="btn a" data-a="gAuto" ${rows.length?'':'disabled'}>⚡ Agih semula automatik</button><button class="btn p" data-a="gPv" data-k="harian" ${rows.length?'':'disabled'}>🖨 Cetak / PDF</button></div>
+${rows.length?`<div class="gsum"><span class="pill" style="background:#e3f2ec;color:#0d4a3a">${ok} diganti</span>${kos?`<span class="pill" style="background:#fde2e2;color:#a32020">${kos} belum ada guru ganti</span>`:''}<span class="pill" style="background:var(--bg)">${rows.reduce((a,r)=>a+r.p.len,0)} masa terlibat</span><small>Agihan automatik memilih guru yang <b>kosong</b> pada waktu itu, paling sedikit ganti hari ini & bulan ini, dan mengutamakan guru yang mengenali kelas. Ubah sendiri melalui senarai pilihan.</small></div>
+<div class="card" style="padding:0;overflow:auto"><table class="t gtab"><thead><tr><th>Waktu</th><th>Kelas</th><th>Mata pelajaran</th><th>Guru tidak hadir</th><th style="min-width:280px">Guru ganti</th></tr></thead><tbody>${rows.map(r=>{const x=asg[r.p.id]||{},m=M(r.l.subjectId);return `<tr class="${!x.t?'need':''}"><td><b>${r.p.s+1}${r.p.len>1?'–'+(r.p.s+r.p.len):''}</b><small>${hm(mins(r.p.s))}–${hm(endOf(r.p.s+r.p.len-1))}</small></td><td><b>${esc(kName(r.l.classId))}</b></td><td><span class="pill" style="background:${m.color};color:${inkOn(m.color)}">${esc(m.code)}</span> <small>${esc(m.name)}</small></td><td>${esc(tName(r.l.teacherId))}<small>${esc(r.a.sebab)}</small></td>
+<td><select data-gs="${r.p.id}" class="${x.m?'man':''}">${opt(r)}</select>${x.m?'<small class="mn">✎ dipilih sendiri</small>':x.t?'<small class="au">⚡ automatik</small>':''}</td></tr>`}).join('')}</tbody></table></div>`
+:`<div class="card empty">${d<0?'Pilih tarikh hari persekolahan.':A.length?'Guru yang tidak hadir tiada kelas pada waktu tersebut.':'Tambah guru yang tidak hadir di panel kiri. Sistem akan mengagihkan guru ganti secara automatik berdasarkan kekosongan jadual setiap guru.'}</div>`}
+${d>=0?`<h3 class="gh">Kekosongan guru · ${esc(S.cfg.days[d])}</h3><div class="gml"><span><i class="ks"></i>Kosong</span><span><i class="aj"></i>Mengajar</span><span><i class="gt"></i>Ganti</span><span><i class="th"></i>Tidak hadir</span></div><div class="card" style="padding:0;overflow:auto">${mtx}</div>`:''}
+<h3 class="gh">Laporan</h3><div class="card grep"><label class="f">Bulan<input type="month" data-g="month" value="${GMON}"></label>
+<button class="btn" data-a="gPv" data-k="bulan">📊 Ringkasan guru ganti bulanan</button><button class="btn" data-a="gPv" data-k="rekod">📋 Rekod guru tidak hadir</button><button class="btn" data-a="gPv" data-k="semua">🗂 Semua jadual ganti bulan ini</button><button class="btn" data-a="gXlsx">⬇ Excel laporan bulanan</button></div>
+</section></div>`}
+function gAdd(){const tid=$('gT').value,sb=$('gSb').value,ms=$('gMs').value,hg=$('gHg').value,ct=$('gCt').value.trim();if(!tid){toast('Pilih nama guru dahulu',1);return}
+  const g=GS(),dates=[];const end=hg&&hg>GD?hg:GD;for(let x=dOf(GD);isoOf(x)<=end&&dates.length<60;x.setDate(x.getDate()+1)){const i=isoOf(x);if(dayIdx(i)>-1)dates.push(i)}
+  let n=0;dates.forEach(i=>{if(g.abs.some(a=>a.t===i&&a.g===tid))return;g.abs.push({id:uid(),t:i,g:tid,sebab:sb,masa:ms,cat:ct});gAuto(i,false);n++});
+  save();render();const rows=gRows(GD),kos=rows.filter(r=>!gGet(GD)[r.p.id]?.t).length;
+  toast(`✓ ${tName(tid)} ditanda tidak hadir${n>1?' ('+n+' hari)':''} · ${rows.length} kelas diagih${kos?' · '+kos+' belum ada guru kosong':''}`,kos>0)}
+function gDel(id){const g=GS(),a=g.abs.find(x=>x.id===id);if(!a)return;g.abs=g.abs.filter(x=>x!==a);const asg=gAsg(a.t);Object.keys(asg).forEach(pid=>{if(asg[pid].g===a.g)delete asg[pid]});gAuto(a.t,false);save();render();toast('Dibuang')}
+/* laporan ganti */
+const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o.length?o:[[]]};
+const pr=(cols,rows,cls='')=>`<table class="ppr ${cls}"><thead><tr>${cols.map(c=>`<th${c[1]?` style="width:${c[1]}"`:''}>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}" style="text-align:center;color:#7a8a84;padding:30px">Tiada rekod</td></tr>`}</tbody></table>`;
+function entsOn(iso){const asg=GS().asg[iso]||{};return Object.entries(asg).map(([pid,x])=>({pid,...x})).sort((a,b)=>a.s-b.s||String(a.k).localeCompare(String(b.k)))}
+function pgHarian(iso){const E=entsOn(iso),A=absOn(iso),pages=chunk(E,13);
+  return pages.map((E2,pi)=>({name:fmtS(iso)+(pages.length>1?' ('+(pi+1)+')':''),html:ppPage('Jadual Guru Ganti',`<b>${esc(fmtD(iso))}</b> · ${A.length} guru tidak hadir · ${E.length} kelas diganti`,
+    pr([['Bil','34px'],['Waktu','70px'],['Masa','86px'],['Kelas',''],['Mata Pelajaran',''],['Guru Tidak Hadir',''],['Sebab',''],['Guru Ganti',''],['Tandatangan','110px']],E2.map((x,i)=>[pi*13+i+1,`<b>${x.s+1}${x.len>1?'–'+(x.s+x.len):''}</b>`,`${hm(mins(x.s))}–${hm(endOf(x.s+(x.len||1)-1))}`,`<b>${esc(x.k)}</b>`,`${esc(x.sub)} <small>${esc(x.subN)}</small>`,esc(T(x.g)?.name||x.gN),`<small>${esc(x.sb)}</small>`,`<b>${esc(gName(x)||'—')}</b>`,''])),
+    A.map(a=>legItem('#d93636',`<b>${esc(tName(a.g))}</b> ${esc(a.sebab)}${a.cat?' — '+esc(a.cat):''}`)).join(''),6)}))}
+function monthData(ym){const g=GS(),rel={},abs={};
+  Object.entries(g.asg).filter(([d])=>d.startsWith(ym)).forEach(([d,o])=>Object.values(o).forEach(x=>{if(!x.t||x.t==='-')return;(rel[x.t]??={n:0,m:0,h:new Set()});rel[x.t].n++;rel[x.t].m+=x.len||1;rel[x.t].h.add(d)}));
+  g.abs.filter(a=>a.t.startsWith(ym)).forEach(a=>{(abs[a.g]??={hari:0,by:{}});abs[a.g].hari+=a.masa&&a.masa!=='penuh'?.5:1;abs[a.g].by[a.sebab]=(abs[a.g].by[a.sebab]||0)+1});return {rel,abs}}
+function pgBulan(ym){const {rel,abs}=monthData(ym),list=S.teachers.map(t=>({t,r:rel[t.id]||{n:0,m:0,h:new Set()},a:abs[t.id]||{hari:0,by:{}}})),pages=chunk(list,16),tm=list.reduce((a,x)=>a+x.r.m,0);
+  const kat=by=>{const o={k:0,c:0,l:0};Object.entries(by).forEach(([s,n])=>{if(/kursus|bengkel|mesyuarat|taklimat|rasmi/i.test(s))o.k+=n;else if(/sakit|bersalin|crk|kecemasan|cuti/i.test(s))o.c+=n;else o.l+=n});return o};
+  return pages.map((P2,pi)=>({name:'Ringkasan '+fmtM(ym)+(pages.length>1?' ('+(pi+1)+')':''),html:ppPage('Ringkasan Guru Ganti · '+esc(fmtM(ym)),`${tm} masa ganti (${jam(tm)}) · ${Object.keys(abs).length} guru pernah tidak hadir`,
+    pr([['Bil','34px'],['Nama Guru',''],['Kali Ganti','80px'],['Masa Ganti','80px'],['Jam Ganti','90px'],['Hari Tidak Hadir','100px'],['Kursus / Rasmi','100px'],['Cuti','70px'],['Lain-lain','76px']],P2.map((x,i)=>{const k=kat(x.a.by);return [pi*16+i+1,`<b>${esc(x.t.name)}</b>`,x.r.n||'–',x.r.m||'–',x.r.m?jam(x.r.m):'–',x.a.hari||'–',k.k||'–',k.c||'–',k.l||'–']}),'ctr'),
+    legItem('#f4b400','Kali ganti = bilangan kelas diganti')+legItem('#0d4a3a','1 masa = 30 minit')+legItem('#d93636','Separuh hari dikira 0.5'),6)}))}
+function pgRekod(ym){const A=GS().abs.filter(a=>a.t.startsWith(ym)).sort((a,b)=>a.t.localeCompare(b.t)),pages=chunk(A,14);
+  return pages.map((P2,pi)=>({name:'Rekod '+fmtM(ym)+(pages.length>1?' ('+(pi+1)+')':''),html:ppPage('Rekod Guru Tidak Hadir · '+esc(fmtM(ym)),`${A.length} rekod`,
+    pr([['Bil','34px'],['Tarikh','92px'],['Hari','70px'],['Nama Guru',''],['Sebab',''],['Masa','100px'],['Catatan',''],['Kelas Diganti','90px']],P2.map((a,i)=>{const E=Object.values(GS().asg[a.t]||{}).filter(x=>x.g===a.g);return [pi*14+i+1,fmtS(a.t),HARI[dOf(a.t).getDay()],`<b>${esc(tName(a.g))}</b>`,esc(a.sebab),MASA[a.masa||'penuh'],`<small>${esc(a.cat||'')}</small>`,E.length?`${E.filter(x=>x.t&&x.t!=='-').length}/${E.length}`:'–']})),'',6)}))}
+function gOpenPV(kind){let pages=[],title,file;const ym=GMON;
+  if(kind==='harian'){pages=pgHarian(GD);title='Jadual guru ganti · '+fmtS(GD);file='Jadual-Ganti-'+GD}
+  else if(kind==='bulan'){pages=pgBulan(ym);title='Ringkasan guru ganti · '+fmtM(ym);file='Ringkasan-Guru-Ganti-'+ym}
+  else if(kind==='rekod'){pages=pgRekod(ym);title='Rekod guru tidak hadir · '+fmtM(ym);file='Rekod-Tidak-Hadir-'+ym}
+  else{Object.keys(GS().asg).filter(d=>d.startsWith(ym)&&Object.keys(GS().asg[d]).length).sort().forEach(d=>pages.push(...pgHarian(d)));title='Semua jadual ganti · '+fmtM(ym);file='Jadual-Ganti-'+ym}
+  if(!pages.length){toast('Tiada jadual ganti untuk bulan ini',1);return}showPV(pages,title,file,'ganti')}
+async function gXlsx(){const ym=GMON;toast('Menyediakan Excel…');try{await loadXLSX()}catch(e){toast('Modul Excel perlukan internet',1);return}
+  const wb=XLSX.utils.book_new(),g=GS(),{rel,abs}=monthData(ym),hd=[[S.school.name],[]];
+  const r1=[...hd,['JADUAL GURU GANTI — '+fmtM(ym).toUpperCase()],[],['Tarikh','Hari','Waktu','Masa','Kelas','Mata Pelajaran','Guru Tidak Hadir','Sebab','Guru Ganti']];
+  Object.keys(g.asg).filter(d=>d.startsWith(ym)).sort().forEach(d=>entsOn(d).forEach(x=>r1.push([fmtS(d),HARI[dOf(d).getDay()],(x.s+1)+(x.len>1?'-'+(x.s+x.len):''),hm(mins(x.s))+'-'+hm(endOf(x.s+(x.len||1)-1)),x.k,x.sub+' '+x.subN,T(x.g)?.name||x.gN,x.sb,gName(x)||'BELUM ADA'])));
+  const r2=[...hd,['RINGKASAN GURU GANTI — '+fmtM(ym).toUpperCase()],[],['Nama Guru','Kali Ganti','Masa Ganti','Jam Ganti','Hari Tidak Hadir']];
+  S.teachers.forEach(t=>{const r=rel[t.id],a=abs[t.id];r2.push([t.name,r?.n||0,r?.m||0,r?+(r.m/2).toFixed(1):0,a?.hari||0])});
+  const r3=[...hd,['REKOD GURU TIDAK HADIR — '+fmtM(ym).toUpperCase()],[],['Tarikh','Hari','Nama Guru','Sebab','Masa','Catatan']];
+  g.abs.filter(a=>a.t.startsWith(ym)).sort((a,b)=>a.t.localeCompare(b.t)).forEach(a=>r3.push([fmtS(a.t),HARI[dOf(a.t).getDay()],tName(a.g),a.sebab,MASA[a.masa||'penuh'],a.cat||'']));
+  [['Jadual Ganti',r1,[12,9,8,12,16,26,30,24,30]],['Ringkasan Guru',r2,[34,12,12,12,16]],['Tidak Hadir',r3,[12,9,34,30,16,30]]].forEach(([n,r,w])=>{const ws=XLSX.utils.aoa_to_sheet(r);ws['!cols']=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,n)});
+  saveFile('Laporan-Guru-Ganti-'+ym+'-'+fbase()+'.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]))}
+
 /* ---------- semakan wizard ---------- */
 function check(st){
   if(st===0&&!S.school.name.trim())return 'Sila isi nama sekolah';
@@ -837,6 +1056,11 @@ function setPath(path,val){const [a,b]=path.split('.');S[a][b]=val}
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='fLogo'){const f=t.files[0];t.value='';if(!f)return;const r=new FileReader();r.onload=ev=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,260/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);S.school.logo=c.toDataURL('image/png');save();render();toast('✓ Logo dimuat naik')};img.onerror=()=>toast('Imej tidak dapat dibaca',1);img.src=ev.target.result};r.readAsDataURL(f);return}
+  if(t.dataset.opt){S[t.dataset.opt]=t.checked;save();render();toast(t.checked?'✓ Fungsi Guru Ganti dihidupkan':'Fungsi Guru Ganti tidak digunakan');return}
+  if(t.id==='fAgihan'){const f=t.files[0];t.value='';if(f)readAgihan(f);return}
+  if(t.dataset.g){const g=GS(),k=t.dataset.g;if(k==='date'){if(t.value){GD=t.value;GMON=GD.slice(0,7)}render();return}if(k==='month'){if(t.value)GMON=t.value;return}
+    if(k==='maxDay'){g.cfg.maxDay=Math.max(1,Math.min(10,+t.value||3));save();return}if(k==='kec'){g.cfg.kecuali=t.checked?[...new Set([...g.cfg.kecuali,t.value])]:g.cfg.kecuali.filter(x=>x!==t.value);save();return}}
+  if(t.dataset.gs){const asg=gAsg(GD),row=gRows(GD).find(r=>r.p.id===t.dataset.gs);if(!row)return;asg[row.p.id]=snapRow(row,{t:t.value,m:!!t.value});if(!t.value)asg[row.p.id].m=false;save();render();toast(t.value==='-'?'Ditanda tiada ganti':t.value?'✓ '+T(t.value).name+' dipilih':'Dikosongkan');return}
   if(t.id==='fImport'){const f=t.files[0];t.value='';if(!f)return;f.text().then(x=>{try{const d=JSON.parse(x);if(!d.cfg||!d.lessons)throw 0;S=Object.assign(blank(),d);migrate();S.reached=Math.max(S.reached||0,6);HIST=[];save();render();toast('✓ Sandaran diimport')}catch(_){toast('Fail sandaran tidak sah',1)}});return}
   if(t.dataset.per){const l=L(t.dataset.per);if(!l)return;let v=Math.round(+t.value);if(!(v>=1)){v=1;toast('Jumlah masa minimum ialah 1',1)}if(v>40){v=40;toast('Jumlah masa maksimum ialah 40',1)}l.perWeek=v;while(placedOf(l.id)>v){const ps=S.place.filter(p=>p.lessonId===l.id);S.place.splice(S.place.indexOf(ps[ps.length-1]),1)}save();render();return}
   if(t.dataset.fx){const [id,k]=t.dataset.fx.split('.'),f=FX().find(x=>x.id===id);if(!f)return;let v=t.value;
@@ -861,7 +1085,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.day!==undefined){const d=+t.dataset.day,v=Math.max(1,Math.min(20,Math.round(+t.value)||1));S.cfg.daySlots[d]=v;trimPlace();save();render();return}
   if(t.dataset.k){setPath(t.dataset.k,t.type==='number'?+t.value:t.value);save();render();return}
   if(t.dataset.e){const [c,id,f]=t.dataset.e.split('.'),o=S[c].find(x=>x.id===id);if(!o)return;o[f]=t.type==='number'?Math.max(0,+t.value):t.value;save();render()}});
-document.addEventListener('input',e=>{if(e.target.id==='pvSel'){PV.i=+e.target.value;pvShow();return}if(e.target.id==='pvStyle'){S.printStyle=e.target.value;save();const i=PV.i;openPV(PV.kind);PV.i=i;pvShow();return}if(e.target.id==='q'){const q=e.target.value.toLowerCase();document.querySelectorAll('.wl .it').forEach(b=>b.style.display=b.dataset.n.includes(q)?'':'none')}});
+document.addEventListener('input',e=>{if(e.target.id==='pvSel'){PV.i=+e.target.value;pvShow();return}if(e.target.id==='pvStyle'){S.printStyle=e.target.value;save();const i=PV.i;if(PV.kind==='ganti')return;openPV(PV.kind);PV.i=i;pvShow();return}if(e.target.id==='q'){const q=e.target.value.toLowerCase();document.querySelectorAll('.wl .it').forEach(b=>b.style.display=b.dataset.n.includes(q)?'':'none')}});
 function addItem(box){const k=box.dataset.form,fd={};box.querySelectorAll('[name]').forEach(i=>fd[i.name]=i.value);
   const req=[...box.querySelectorAll('[required]')].find(i=>!i.value.trim());if(req){toast('Sila isi: '+req.closest('label').firstChild.textContent.trim(),1);req.focus();return}
   if(k==='guru')S.teachers.push({id:uid(),name:fd.name.trim(),code:(fd.code||fd.name.replace(/^(Pn|En|Cik|Ustaz|Ustazah|Dr|Tn)\.?\s*/i,'').slice(0,3)).toUpperCase(),max:+fd.max||30,color:fd.color,subjects:[],done:false,jantina:fd.jantina||guessJ(fd.name)});
@@ -945,6 +1169,15 @@ document.addEventListener('click',e=>{
   else if(a==='csv')exportCsv();
   else if(a==='export')saveFile('Sandaran-Jadual-'+fbase()+'.json',JSON.stringify(S,null,1));
   else if(a==='import')$('fImport').click();
+  else if(a==='gToggle'){S.gantiOn=S.gantiOn===false;if(!S.gantiOn&&VIEW==='ganti')VIEW='induk';save();render();toast(S.gantiOn?'✓ Fungsi Guru Ganti dihidupkan':'Fungsi Guru Ganti disembunyikan (rekod disimpan)')}
+  else if(a==='tplDl')dlTemplate();
+  else if(a==='tplUp')$('fAgihan').click();
+  else if(a==='impRun'){$('dlg').classList.remove('show');applyImp(b.dataset.m)}
+  else if(a==='gAdd')gAdd();
+  else if(a==='gDel')gDel(id);
+  else if(a==='gAuto'){const n=gAuto(GD,true);render();toast(`⚡ ${n} kelas diagih semula (pilihan manual dikekalkan)`)}
+  else if(a==='gPv')gOpenPV(b.dataset.k);
+  else if(a==='gXlsx')gXlsx();
 });
 document.addEventListener('contextmenu',e=>{const c=e.target.closest('.cell[data-p]');if(!c||S.mode!=='ws')return;e.preventDefault();openCtx(e.clientX,e.clientY,c.dataset.p)});
 document.addEventListener('scroll',closeCtx,true);
