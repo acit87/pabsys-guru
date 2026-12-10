@@ -187,7 +187,7 @@ label.up input{display:none}label.up.ok{border-color:var(--g);color:var(--g);bac
 <script src="auth.js"></script>
 <script>
 {
-const $ = s => document.querySelector(s), P = window.PAB, esc = P.esc, EJ = P.config.ejadual;
+const $ = s => document.querySelector(s), P = window.PAB, esc = P.esc, EJ = P.config.ejadual || { kod: 'ejadual', nama: 'eJadual Waktu Sekolah', harga: 150, hargaAsal: 499 };
 const Q = new URLSearchParams(location.search), NEXT = Q.get('next');
 try { if (Q.get('juga') === 'erph') sessionStorage.setItem('pab-juga', 'erph'); } catch (e) {}
 const juga = () => { try { return sessionStorage.getItem('pab-juga') === 'erph'; } catch (e) { return false; } };
