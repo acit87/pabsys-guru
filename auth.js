@@ -129,6 +129,18 @@ const PAB_CONFIG = {
     const EJ = [].concat(produk).includes('ejadual');
     if (!p) { location.href = (EJ ? 'ejadual.html' : 'index.html') + '?next=' + encodeURIComponent(location.pathname.split('/').pop()); return null; }
     if (!access(p, produk)) {
+      // Pembeli modul lain (cth. Kelas Cantum sahaja) yang terbuka halaman salah: bawa terus ke modul yang dibeli
+      if (!EJ) {
+        const here = location.pathname.split('/').pop() || 'index.html';
+        const MOD = [['cantum.html', PAB_CONFIG.cantum], ['rph.html', PAB_CONFIG.rph], ['ppk.html', PAB_CONFIG.ppk], ['pemulihan.html', PAB_CONFIG.pem]];
+        const ada = MOD.filter(([pg, ks]) => pg !== here && ks && ks.length && access(p, ks));
+        if (ada.length === 1) { location.replace(ada[0][0]); return null; }
+        if (ada.length > 1) {
+          const NM = {'cantum.html':'RPH Kelas Cantum', 'rph.html':'eRPH Kelas biasa', 'ppk.html':'Pembentukan Karakter', 'pemulihan.html':'RPH Pemulihan Khas'};
+          overlay(`<h2>Pilih modul anda</h2><p>Akaun <b>${esc(p.email)}</b> aktif untuk modul berikut:</p>${ada.map(([pg]) => `<a class="b w" href="${pg}">${NM[pg]}</a>`).join('')}<a class="b" href="index.html">Kembali ke akaun saya</a>`);
+          return null;
+        }
+      }
       const nm = EJ ? PAB_CONFIG.ejadual.nama : [].concat(produk).length > 1 ? 'mana-mana subjek RPH' : (PAB_CONFIG.produk[produk] || produk);
       const tm = EJ ? p.ejadual_tamat : p.tamat;
       overlay(`<h2>Akses belum aktif</h2><p>Akaun <b>${esc(p.email)}</b> belum mempunyai akses kepada <b>${esc(nm)}</b>${tm && tm < today() ? ' (langganan tamat ' + esc(tm) + ')' : ''}. ${EJ ? 'Langgan eJadual untuk mengaktifkannya.' : 'Langgan subjek ini untuk mengaktifkannya.'}</p>
