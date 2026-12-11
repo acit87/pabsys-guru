@@ -269,7 +269,7 @@ dialog#okDlg::backdrop,dialog#lupaOk::backdrop{background:rgba(10,19,48,.7)}
 <script>
 (function(){var el=document.getElementById('pilih'),Q=new URLSearchParams(location.search),f=null,ses=false;
 try{f=sessionStorage.getItem('pab-pilih');ses=!!localStorage.getItem('sb-kzoijposfxekpahdyjqj-auth-token')||!!localStorage.getItem('pab-pernah')}catch(e){}
-var show=Q.get('pilih')==='1'||(!location.hash&&!Q.toString()&&!f&&!ses);
+var show=Q.get('pilih')==='1';   // skrin pilihan hanya untuk pautan promosi ?pilih=1; laman utama terus ke log masuk
 if(show){el.hidden=false;document.documentElement.style.overflow='hidden'}
 el.addEventListener('click',function(e){var b=e.target.closest('button[data-p]');if(!b)return;var p=b.dataset.p;
  if(p==='erph'){try{sessionStorage.setItem('pab-pilih','erph')}catch(e){}el.hidden=true;document.documentElement.style.overflow='';if(Q.get('pilih'))history.replaceState(null,'',location.pathname);return}
