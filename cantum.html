@@ -86,7 +86,7 @@ footer{font-size:13px}
 </head>
 <body>
 <nav>
-  <a class="logo" href="index.html"><i style="background:none;padding:0;overflow:hidden;width:48px;height:48px;border-radius:13px;box-shadow:0 6px 18px -6px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.18)"><img src="logo-erph.jpg" alt="" width="48" height="48" style="width:100%;height:100%;object-fit:cover;display:block"></i>eRPH Kelas Cantum</a>
+  <a class="logo" href="index.html"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2.5-5 5-5s5 2 5 5M11 20c0-3 2.5-5 5-5s5 2 5 5"/></svg></i>eRPH Kelas Cantum</a>
   <div class="mode" role="group" aria-label="Jenis kelas"><a href="rph.html">Kelas biasa</a><a class="on" href="cantum.html" aria-current="page">Kelas cantum</a></div>
   <a class="btn y" href="index.html">Akaun saya</a>
 </nav>
@@ -103,6 +103,7 @@ footer{font-size:13px}
   <div class="app">
     <aside class="frm">
       <label for="mp">Mata pelajaran &amp; gabungan tahun</label><select id="mp"></select>
+      <label for="ngri">Negeri sekolah <span style="font-weight:500;color:#64748b">(untuk cuti umum)</span></label><select id="ngri"><option value="">— Pilih negeri —</option><option value="JHR">Johor</option><option value="KDH">Kedah</option><option value="KTN">Kelantan</option><option value="MLK">Melaka</option><option value="NSN">Negeri Sembilan</option><option value="PHG">Pahang</option><option value="PRK">Perak</option><option value="PLS">Perlis</option><option value="PNG">Pulau Pinang</option><option value="SBH">Sabah</option><option value="SWK">Sarawak</option><option value="SGR">Selangor</option><option value="TRG">Terengganu</option><option value="KUL">WP Kuala Lumpur</option><option value="LBN">WP Labuan</option><option value="PJY">WP Putrajaya</option></select>
       <label>Kumpulan negeri</label><div class="seg" id="grp"><button type="button" data-g="B">B (Isnin–Jumaat)</button><button type="button" data-g="A">A (Ahad–Khamis)</button></div>
       <label>Hari PdP subjek ini setiap minggu</label><div class="days" id="hari"></div>
       <div class="two"><div><label for="m1">Masa mula</label><input id="m1" type="time"></div><div><label for="m2">Masa tamat</label><input id="m2" type="time"></div></div>
@@ -167,8 +168,34 @@ const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
 // Setiap unit pemetaan mempunyai SP Tahun A dan SP Tahun B. Pelajaran ke-k menggandingkan SP A[k] dengan SP B[k].
 const PAIRS = s => { const out = []; DATA[s].units.forEach((u, ui) => { const n = Math.max(u.A.length, u.B.length, 1);
   for (let k = 0; k < n; k++) out.push({ui, u, a:u.A.length ? u.A[Math.min(k, u.A.length - 1)] : null, b:u.B.length ? u.B[Math.min(k, u.B.length - 1)] : null, aNew:k < u.A.length, bNew:k < u.B.length}); }); return out; };
+// ===== Cuti umum & cuti tambahan KPM 2027 yang jatuh pada hari persekolahan (selain minggu cuti dalam takwim) =====
+// Sumber: Jadual Hari Kelepasan Am 2027 (JPM) & Kalendar Akademik 2027 KPM. (*) tarikh Islam tertakluk pengisytiharan rasmi.
+const LIBUR = {
+  B:{'2-5':'Cuti tambahan KPM (Tahun Baharu Cina)', '6-7':'Hari Keputeraan YDP Agong', '9-16':'Hari Malaysia', '10-27':'Cuti tambahan KPM (Deepavali)', '10-28':'Hari Deepavali', '10-29':'Cuti tambahan KPM (Deepavali)'},
+  A:{'3-14':'Cuti tambahan KPM (Hari Raya Aidilfitri)', '6-6':'Awal Muharam*', '6-7':'Hari Keputeraan YDP Agong', '8-15':'Maulidur Rasul*', '9-16':'Hari Malaysia', '10-27':'Cuti tambahan KPM (Deepavali)', '10-28':'Hari Deepavali'},
+  JHR:{'1-22':'Hari Thaipusam', '3-23':'Hari Keputeraan Sultan Johor'},
+  KDH:{'1-6':'Israk dan Mikraj*', '1-24':'Cuti ganti Thaipusam', '6-20':'Hari Keputeraan Sultan Kedah'},
+  KTN:{'2-24':'Nuzul Al-Quran*', '11-11':'Hari Keputeraan Sultan Kelantan'},
+  TRG:{'1-6':'Israk dan Mikraj*', '2-24':'Nuzul Al-Quran*', '3-4':'Ulang Tahun Pertabalan Sultan Terengganu', '4-26':'Hari Keputeraan Sultan Terengganu'},
+  MLK:{'8-24':'Hari Jadi Yang di-Pertua Negeri Melaka'},
+  NSN:{'1-6':'Israk dan Mikraj*', '1-14':'Hari Keputeraan YDP Besar Negeri Sembilan', '1-22':'Hari Thaipusam'},
+  PHG:{'2-24':'Nuzul Al-Quran*', '7-30':'Hari Keputeraan Sultan Pahang'},
+  PRK:{'1-22':'Hari Thaipusam', '2-24':'Nuzul Al-Quran*', '11-5':'Hari Keputeraan Sultan Perak'},
+  PLS:{'1-6':'Israk dan Mikraj*', '2-24':'Nuzul Al-Quran*'},
+  PNG:{'1-22':'Hari Thaipusam', '2-24':'Nuzul Al-Quran*', '7-7':'Hari Ulang Tahun Tapak Warisan George Town'},
+  SBH:{'3-26':'Good Friday'},
+  SWK:{'3-26':'Good Friday', '7-22':'Hari Kemerdekaan Sarawak'},
+  SGR:{'1-22':'Hari Thaipusam', '2-24':'Nuzul Al-Quran*'},
+  KUL:{'1-22':'Hari Thaipusam', '2-1':'Hari Wilayah Persekutuan', '2-24':'Nuzul Al-Quran*'},
+  LBN:{'2-1':'Hari Wilayah Persekutuan', '2-24':'Nuzul Al-Quran*'},
+  PJY:{'1-22':'Hari Thaipusam', '2-1':'Hari Wilayah Persekutuan', '2-24':'Nuzul Al-Quran*'}
+};
+const NGRP = {KDH:'A', KTN:'A', TRG:'A'};
+const liburOf = dt => { const key = (dt.getMonth() + 1) + '-' + dt.getDate(), g = LIBUR[S.g] || {}, n = LIBUR[S.ng] || {};
+  if (S.ng === 'SWK' && (key === '10-27' || key === '10-29')) return null;
+  return n[key] || g[key] || null; };
 const dayOf = (w, h) => add(w.mon, h - 1);
-const plan = s => { const P = PAIRS(s), wk = WEEKS.filter(w => w.n && !w.off), days = [...DAYS()].sort(), slots = []; wk.forEach(w => days.forEach(h => slots.push({w, dt:dayOf(w, h)})));
+const plan = s => { const P = PAIRS(s), wk = WEEKS.filter(w => w.n && !w.off), days = [...DAYS()].sort(), slots = []; wk.forEach(w => days.forEach(h => { const dt = dayOf(w, h); if (!liburOf(dt)) slots.push({w, dt}); }));
   const n = P.length, m = slots.length;
   return slots.map((x, i) => { let p0, p1, st;
     if (n <= m) { p0 = Math.min(n - 1, Math.floor(i * n / m)); p1 = p0 + 1; const s0 = Math.ceil(p0 * m / n), s1 = Math.ceil((p0 + 1) * m / n); st = Math.min(5, 1 + Math.floor((i - s0) * 5 / Math.max(1, s1 - s0))); }
@@ -231,11 +258,14 @@ const rptRows = s => { const P = plan(s), rows = [];
     const X = P.filter(x => x.w === w); const seen = new Set(), A = [], B = [];
     X.forEach(x => x.ps.forEach(q => { if (q.a) A.push(q.a[0] + ' ' + spMain(q.a)); if (q.b) B.push(q.b[0] + ' ' + spMain(q.b)); }));
     rows.push({w, tajuk:X[0] ? (X[0].p.u.tajuk || X[0].p.u.skA || X[0].p.u.skB) : '', a:[...new Set(A)].join('\n'), b:[...new Set(B)].join('\n')}); }); return rows; };
-const rptPages = (s, M) => { const R = rptRows(s), per = 10, pages = [], D = DATA[s];
-  for (let i = 0; i < R.length; i += per) pages.push(`<div class="hd"><div><h4>${T_(s, 'RANCANGAN PENGAJARAN TAHUNAN 2027 · KELAS BERCANTUM', 'YEARLY SCHEME OF WORK 2027 · COMBINED CLASS')}</h4><small>${E(M.sek || '')} · ${E(label(s))} · ${T_(s, 'Kumpulan', 'Group')} ${S.g}</small></div><span class="tag">${T_(s, 'Muka', 'Page')} ${pages.length + 1}/${Math.ceil(R.length / per)}</span></div>
-    <table class="rt"><tr><th style="width:44px">${T_(s, 'Minggu', 'Week')}</th><th style="width:84px">${T_(s, 'Tarikh', 'Date')}</th><th style="width:150px">${T_(s, 'Tajuk / SK', 'Topic / CS')}</th><th>${T_(s, 'SP Tahun', 'LS Year')} ${D.ya}</th><th>${T_(s, 'SP Tahun', 'LS Year')} ${D.yb}</th></tr>${R.slice(i, i + per).map(r => r.cuti ? `<tr class="cuti"><td colspan="5">${E(r.cuti)}</td></tr>` : r.off ? `<tr><td>M${r.w.n}</td><td>${rangeX(r.w, S.g)}</td><td colspan="3"><b>${E(r.off)}</b></td></tr>` : `<tr><td>M${r.w.n}</td><td>${rangeX(r.w, S.g)}</td><td><b>${E(r.tajuk)}</b></td><td class="pre">${E(r.a || '–')}</td><td class="pre">${E(r.b || '–')}</td></tr>`).join('')}</table>
-    <div class="ft"><span>${T_(s, 'Sumber', 'Source')}: Pemetaan Kurikulum Kelas Bercantum (BPK, 2022) · Takwim KPM 2027</span><span>${E(M.guru || '')}</span></div>`);
-  return pages; };
+const rptPg = (s, M, rows, pi, n) => { const D = DATA[s]; return `<div class="hd"><div><h4>${T_(s, 'RANCANGAN PENGAJARAN TAHUNAN 2027 · KELAS BERCANTUM', 'YEARLY SCHEME OF WORK 2027 · COMBINED CLASS')}</h4><small>${E(M.sek || '')} · ${E(label(s))} · ${T_(s, 'Kumpulan', 'Group')} ${S.g}</small></div><span class="tag">${T_(s, 'Muka', 'Page')} ${pi + 1}/${n}</span></div>
+    <table class="rt"><tr><th style="width:44px">${T_(s, 'Minggu', 'Week')}</th><th style="width:84px">${T_(s, 'Tarikh', 'Date')}</th><th style="width:150px">${T_(s, 'Tajuk / SK', 'Topic / CS')}</th><th>${T_(s, 'SP Tahun', 'LS Year')} ${D.ya}</th><th>${T_(s, 'SP Tahun', 'LS Year')} ${D.yb}</th></tr>${rows.map(r => r.cuti ? `<tr class="cuti"><td colspan="5">${E(r.cuti)}</td></tr>` : r.off ? `<tr><td>M${r.w.n}</td><td>${rangeX(r.w, S.g)}</td><td colspan="3"><b>${E(r.off)}</b></td></tr>` : `<tr><td>M${r.w.n}</td><td>${rangeX(r.w, S.g)}</td><td><b>${E(r.tajuk)}</b></td><td class="pre">${E(r.a || '–')}</td><td class="pre">${E(r.b || '–')}</td></tr>`).join('')}</table>
+    <div class="ft"><span>${T_(s, 'Sumber', 'Source')}: Pemetaan Kurikulum Kelas Bercantum (BPK, 2022) · Takwim KPM 2027</span><span>${E(M.guru || '')}</span></div>`; };
+// Muka RPT disusun ikut ketinggian sebenar supaya tiada baris terpotong
+const rptPages = (s, M) => { const R = rptRows(s), pages = [], el = document.createElement('div'); el.className = 'a4'; el.style.cssText = 'position:fixed;left:-10000px;top:0'; document.body.appendChild(el);
+  const fits = rows => { el.innerHTML = rptPg(s, M, rows, 0, 9); return el.scrollHeight <= el.clientHeight + 1; };
+  let cur = []; R.forEach(r => { const nx = [...cur, r]; if (cur.length && !fits(nx)) { pages.push(cur); cur = [r]; } else cur = nx; }); if (cur.length) pages.push(cur);
+  el.remove(); return pages.map((rows, pi) => rptPg(s, M, rows, pi, pages.length)); };
 
 // ================= PAPARAN =================
 const fitA4 = el => { el.classList.remove('sm', 'xs'); if (el.scrollHeight > el.clientHeight + 2) el.classList.add('sm'); if (el.scrollHeight > el.clientHeight + 2) { el.classList.remove('sm'); el.classList.add('xs'); } };
@@ -259,6 +289,8 @@ const draw = () => { keep(); if (!ALLOW.includes(S.s)) S.s = ALLOW[0];
 ['m1','m2','kelas','bil','guru','sek'].forEach(k => { $('#' + k).value = S[k] || ''; $('#' + k).addEventListener('input', e => { S[k] = e.target.value; draw(); }); });
 $('#mp').addEventListener('change', e => { S.s = e.target.value; S.i = 0; draw(); });
 $('#grp').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; if (b.dataset.g !== S.g) Object.keys(S.ds).forEach(k => S.ds[k] = S.ds[k].map(h => S.g === 'B' ? h - 1 : h + 1)); S.g = b.dataset.g; draw(); });
+document.getElementById('ngri').value = S.ng || '';
+document.getElementById('ngri').addEventListener('change', e => { S.ng = e.target.value; const g = NGRP[S.ng] || 'B'; if (S.ng && g !== S.g) { const b = document.querySelector('#grp [data-g="' + g + '"]'); if (b) { b.click(); return; } } draw(); });
 $('#hari').addEventListener('change', () => { const v = [...document.querySelectorAll('#hari input:checked')].map(x => +x.value); if (v.length) S.ds[S.s] = v; draw(); });
 $('#ses').addEventListener('change', e => { S.i = +e.target.value; draw(); });
 $('#prev').addEventListener('click', () => { S.i = Math.max(0, S.i - 1); draw(); });

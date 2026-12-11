@@ -98,6 +98,9 @@ footer{font-size:14px}
 .ov .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font:700 22px sans-serif;cursor:pointer}
 .shb{display:grid;gap:8px;margin-top:12px}.shb .btn{width:100%}
 .a4{width:794px;height:1123px;background:#fff;color:#111;font:12px/1.45 Inter,Arial,sans-serif;padding:34px 38px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.a4.sm{font-size:11px;line-height:1.38;padding:28px 32px;gap:6px}.a4.sm td{padding:4px 7px}
+.a4.xs{font-size:10px;line-height:1.3;padding:24px 28px;gap:5px}.a4.xs td{padding:3px 6px}.a4.xs td.k{width:104px}
+.a4.xxs{font-size:9px;line-height:1.25;padding:20px 24px;gap:4px}.a4.xxs td{padding:2px 5px}.a4.xxs td.k{width:96px}
 .a4 .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1f4fd1;padding-bottom:8px}
 .a4 .hd h4{margin:0;font:900 17px Nunito,Arial,sans-serif;color:#1f4fd1;letter-spacing:.3px}
 .a4 .hd small{display:block;color:#555;font-size:11px;font-weight:600}
@@ -219,6 +222,8 @@ footer{font-size:14px}
     <form class="panel" id="f" novalidate>
       <div class="sec">Profil guru</div>
       <div class="g2"><div><label for="guru">Nama guru</label><input id="guru"></div><div><label for="sek">Sekolah</label><input id="sek"></div></div>
+      <label for="ngri">Negeri sekolah <span class="mut" style="font-weight:500">(untuk cuti umum negeri)</span></label>
+      <select id="ngri"><option value="">— Pilih negeri —</option><option value="JHR">Johor</option><option value="KDH">Kedah</option><option value="KTN">Kelantan</option><option value="MLK">Melaka</option><option value="NSN">Negeri Sembilan</option><option value="PHG">Pahang</option><option value="PRK">Perak</option><option value="PLS">Perlis</option><option value="PNG">Pulau Pinang</option><option value="SBH">Sabah</option><option value="SWK">Sarawak</option><option value="SGR">Selangor</option><option value="TRG">Terengganu</option><option value="KUL">WP Kuala Lumpur</option><option value="LBN">WP Labuan</option><option value="PJY">WP Putrajaya</option></select>
       <label>Kumpulan negeri</label>
       <div class="seg" id="grp"><button type="button" data-g="B" aria-pressed="true">Kumpulan B (Isnin–Jumaat)</button><button type="button" data-g="A" aria-pressed="false">Kumpulan A (Ahad–Khamis)</button></div>
 
@@ -1250,12 +1255,39 @@ const saveY = () => { try { localStorage.setItem('rph-y', JSON.stringify(Y)); } 
 // Hari lalai: subjek yang biasanya diajar sekali seminggu (Sejarah, RBT, PSV, Muzik, PK) → satu hari; guru boleh ubah
 const DEFD = k => SUBJ[k].jenis === 'psv' || /^(sj|rbt|psv|mz|pk)\d$/.test(k) ? [0] : [0,1,2,3,4];
 // Pelajaran mengikut kedudukan hari dalam hari yang dipilih guru (sama seperti Word setahun)
-const dayLesson = (k, wn, i, ovUser) => { const w = WEEKS.find(x => x.n === wn), sel = yDays().filter(d => dateFor(w, d) >= D(1,4)), j = Math.max(0, sel.indexOf(i)), K = sel.length || 1, S0 = SUBJ[k];
-  let ov = ovUser; if (ov == null) { if (S0.jenis === 'bm') ov = (j % 5) + 1; else if (S0.jenis === 'sp' && !S0.blok) ov = K === 1 ? 2 : j === K - 1 ? 5 : Math.min(4, j + 1); }
+const dayLesson = (k, wn, i, ovUser) => { const w = WEEKS.find(x => x.n === wn), sel = yDays().filter(d => teachDay(w, d)), j = Math.max(0, sel.indexOf(i)), K = sel.length || 1, S0 = SUBJ[k];
+  let ov = ovUser; if (ov == null) { if (S0.jenis === 'bm' || S0.nodskp) ov = (j % 5) + 1; else if (S0.jenis === 'sp' && !S0.blok) ov = K === 1 ? 2 : j === K - 1 ? 5 : Math.min(4, j + 1); }
   return lesson(k, wn, j, ov); };
 const cur = () => dayLesson(S.k, S.w, S.day, S.ov);
 const fill = () => { const g = gen(cur(), S.bil); KEYS.forEach(x => { S.T[x] = g[x] || ''; $('#t-' + x).value = S.T[x]; }); };
 const dayOffs = () => P.g === 'A' ? [-1,0,1,2,3] : [0,1,2,3,4];
+// ===== Cuti umum & cuti tambahan KPM 2027 yang jatuh pada hari persekolahan (selain minggu cuti dalam takwim) =====
+// Sumber: Jadual Hari Kelepasan Am 2027 (JPM) & Kalendar Akademik 2027 KPM. (*) tarikh Islam tertakluk pengisytiharan rasmi.
+const LIBUR = {
+  B:{'2-5':'Cuti tambahan KPM (Tahun Baharu Cina)', '6-7':'Hari Keputeraan YDP Agong', '9-16':'Hari Malaysia', '10-27':'Cuti tambahan KPM (Deepavali)', '10-28':'Hari Deepavali', '10-29':'Cuti tambahan KPM (Deepavali)'},
+  A:{'3-14':'Cuti tambahan KPM (Hari Raya Aidilfitri)', '6-6':'Awal Muharam*', '6-7':'Hari Keputeraan YDP Agong', '8-15':'Maulidur Rasul*', '9-16':'Hari Malaysia', '10-27':'Cuti tambahan KPM (Deepavali)', '10-28':'Hari Deepavali'},
+  JHR:{'1-22':'Hari Thaipusam', '3-23':'Hari Keputeraan Sultan Johor'},
+  KDH:{'1-6':'Israk dan Mikraj*', '1-24':'Cuti ganti Thaipusam', '6-20':'Hari Keputeraan Sultan Kedah'},
+  KTN:{'2-24':'Nuzul Al-Quran*', '11-11':'Hari Keputeraan Sultan Kelantan'},
+  TRG:{'1-6':'Israk dan Mikraj*', '2-24':'Nuzul Al-Quran*', '3-4':'Ulang Tahun Pertabalan Sultan Terengganu', '4-26':'Hari Keputeraan Sultan Terengganu'},
+  MLK:{'8-24':'Hari Jadi Yang di-Pertua Negeri Melaka'},
+  NSN:{'1-6':'Israk dan Mikraj*', '1-14':'Hari Keputeraan YDP Besar Negeri Sembilan', '1-22':'Hari Thaipusam'},
+  PHG:{'2-24':'Nuzul Al-Quran*', '7-30':'Hari Keputeraan Sultan Pahang'},
+  PRK:{'1-22':'Hari Thaipusam', '2-24':'Nuzul Al-Quran*', '11-5':'Hari Keputeraan Sultan Perak'},
+  PLS:{'1-6':'Israk dan Mikraj*', '2-24':'Nuzul Al-Quran*'},
+  PNG:{'1-22':'Hari Thaipusam', '2-24':'Nuzul Al-Quran*', '7-7':'Hari Ulang Tahun Tapak Warisan George Town'},
+  SBH:{'3-26':'Good Friday'},
+  SWK:{'3-26':'Good Friday', '7-22':'Hari Kemerdekaan Sarawak'},
+  SGR:{'1-22':'Hari Thaipusam', '2-24':'Nuzul Al-Quran*'},
+  KUL:{'1-22':'Hari Thaipusam', '2-1':'Hari Wilayah Persekutuan', '2-24':'Nuzul Al-Quran*'},
+  LBN:{'2-1':'Hari Wilayah Persekutuan', '2-24':'Nuzul Al-Quran*'},
+  PJY:{'1-22':'Hari Thaipusam', '2-1':'Hari Wilayah Persekutuan', '2-24':'Nuzul Al-Quran*'}
+};
+const NGRP = {KDH:'A', KTN:'A', TRG:'A'};
+const liburOf = dt => { const key = (dt.getMonth() + 1) + '-' + dt.getDate(), g = LIBUR[P.g] || {}, n = LIBUR[P.ng] || {};
+  if (P.ng === 'SWK' && (key === '10-27' || key === '10-29')) return null;   // Sarawak: cuti Deepavali 28 Okt sahaja
+  return n[key] || g[key] || null; };
+const teachDay = (w, i) => { const dt = dateFor(w, i); return dt >= D(1,4) && !liburOf(dt); };
 const dateFor = (w, i) => add(w.mon, dayOffs()[i]);
 const firstTeach = k => WEEKS.find(w => w.n && !offOf(w, k) && plan(k)[w.n] && !plan(k)[w.n].ulang).n;
 
@@ -1322,9 +1354,9 @@ const drawWeeks = () => { const mp = plan(S.k);
   $('#mg').value = S.w; };
 const drawDays = () => { const w = WEEKS.find(x => x.n === S.w), sel = yDays(), NM = ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
   $('#hDays').innerHTML = dayOffs().map((o, i) => `<button type="button" data-hd="${i}" aria-pressed="${sel.includes(i)}">${NM[(o + 8) % 7]}</button>`).join('');
-  const ok = i => dateFor(w, i) >= D(1,4), avail = sel.filter(ok);
+  const ok = i => teachDay(w, i), avail = sel.filter(ok);
   if (!avail.includes(S.day) && avail.length) { S.day = avail[0]; S.ov = null; }
-  $('#hari').innerHTML = sel.map(i => { const dt = dateFor(w, i); return `<button type="button" data-d="${i}" aria-pressed="${i === S.day}" ${ok(i) ? '' : 'disabled'}>${HARI[dt.getDay()]} ${dt.getDate()}/${dt.getMonth() + 1}</button>`; }).join('') || '<span class="mut">Pilih hari subjek ini diajar.</span>'; };
+  $('#hari').innerHTML = sel.map(i => { const dt = dateFor(w, i); const lb = liburOf(dt); return `<button type="button" data-d="${i}" aria-pressed="${i === S.day}" ${ok(i) ? '' : 'disabled'} ${lb ? 'title="' + lb + '"' : ''}>${HARI[dt.getDay()]} ${dt.getDate()}/${dt.getMonth() + 1}${lb ? '<small style="display:block;font-size:11px;font-weight:600">Cuti: ' + lb.replace('*', '') + '</small>' : ''}</button>`; }).join('') || '<span class="mut">Pilih hari subjek ini diajar.</span>'; };
 const drawFocus = () => { const L = cur(), j = SUBJ[S.k].jenis;
   $('#fkL').textContent = j === 'bm' ? 'Fokus kemahiran' : j === 'psv' ? 'Fasa pembelajaran' : 'Peringkat pelajaran';
   if (L.kosong) { $('#fokus').innerHTML = ''; return; }
@@ -1361,7 +1393,9 @@ function pageHTML0(L, T, dt, M) {
   </table>
   <div class="ft"><div>${tl(L.k, 'Rujukan')}: ${S0.nodskp ? 'وثيقة المنهج للغة العربية للسنة الأولى (KP2027) لم تصدر بعد؛ يملأ المعلم المعايير' : S0.pra ? 'Dokumen Kurikulum Prasekolah 2026' : S0.kur === 'KP2027' ? (S0.en ? 'KP2027 Curriculum Document' : 'Dokumen Kurikulum KP2027') : 'DSKP KSSR (Semakan 2017)'}</div><div class="sig">${tl(L.k, 'Disediakan oleh')},<div>${esc(M.guru || '(Nama guru)')}</div></div></div>`;
 }
-const render = () => { $('#sheet').innerHTML = pageHTML(cur(), S.T, dateFor(WEEKS.find(w => w.n === S.w), S.day), meta()); fit(); };
+// Kecilkan tulisan secara berperingkat jika isi melebihi satu halaman A4
+const fitA4 = el => { el.classList.remove('sm', 'xs', 'xxs'); for (const c of ['sm', 'xs', 'xxs']) { if (el.scrollHeight <= el.clientHeight + 1) break; el.classList.remove('sm', 'xs', 'xxs'); el.classList.add(c); } };
+const render = () => { $('#sheet').innerHTML = pageHTML(cur(), S.T, dateFor(WEEKS.find(w => w.n === S.w), S.day), meta()); fitA4($('#sheet')); fit(); };
 function fit() { const box = $('#sc').parentElement; if (box.clientWidth < 60) return; const s = Math.min(1, (box.clientWidth - 28) / 794); $('#sc').style.transform = `scale(${s})`; box.style.height = (1123 * s + 28) + 'px'; }
 
 // ================= RPT =================
@@ -1369,17 +1403,22 @@ const drawRpt = () => { $('#rptT').textContent = 'RPT 2027 · ' + label(S.k) + '
   $('#rptTbl').innerHTML = `<thead><tr><th>${tl(S.k, 'Minggu')}</th><th>${tl(S.k, 'Tarikh')}</th><th>${unitLabel(S.k)}</th><th>${temaLabel(S.k)}</th><th>${tl(S.k, 'Standard pembelajaran')}</th><th></th></tr></thead><tbody>${rptRows(S.k, P.g).map(r => r.cuti ? `<tr class="cuti"><td colspan="6">${esc(r.cuti)}</td></tr>` : r.off ? `<tr><td class="w">M${r.n}</td><td style="white-space:nowrap">${r.d}</td><td colspan="4"><b>${esc(r.off)}</b></td></tr>` : `<tr><td class="w">M${r.n}</td><td style="white-space:nowrap">${r.d}</td><td><b>${esc(r.a)}</b></td><td>${esc(r.b)}</td><td>${esc(r.sp)}</td><td><button type="button" data-go="${r.n}">Buat RPH</button></td></tr>`).join('')}</tbody>`;
   drawYear(); };
 const rptPages = () => { const p = rptPages0(); return SUBJ[S.k].ar ? p.map(h => `<div dir="rtl" class="rtl">${arFix(h)}</div>`) : p; };
-const rptPages0 = () => { const rows = rptRows(S.k, P.g), pages = [], per = SUBJ[S.k].blok ? 9 : 22; for (let i = 0; i < rows.length; i += per) pages.push(rows.slice(i, i + per));
-  return pages.map((pg, pi) => `<div class="hd"><div><h4>${tl(S.k, 'RANCANGAN PENGAJARAN TAHUNAN 2027')}</h4><small>${esc(P.sek || 'Nama sekolah')} · ${esc(label(S.k))} · ${esc(SUBJ[S.k].kur)} · ${tl(S.k, 'Kumpulan')} ${P.g}</small></div><span class="tag">${tl(S.k, 'Muka')} ${pi + 1}/${pages.length}</span></div>
+// Muka RPT disusun ikut ketinggian sebenar (bukan bilangan baris tetap) supaya tiada baris terpotong dalam PDF
+const rptPg = (pg, pi, n) => `<div class="hd"><div><h4>${tl(S.k, 'RANCANGAN PENGAJARAN TAHUNAN 2027')}</h4><small>${esc(P.sek || 'Nama sekolah')} · ${esc(label(S.k))} · ${esc(SUBJ[S.k].kur)} · ${tl(S.k, 'Kumpulan')} ${P.g}</small></div><span class="tag">${tl(S.k, 'Muka')} ${pi + 1}/${n}</span></div>
   <table class="rt"><tr><th>${tl(S.k, 'Minggu')}</th><th>${tl(S.k, 'Tarikh')}</th><th>${unitLabel(S.k)}</th><th>${temaLabel(S.k)}</th><th>${tl(S.k, 'Standard pembelajaran')}</th></tr>${pg.map(r => r.cuti ? `<tr class="cuti"><td colspan="5">${esc(r.cuti)}</td></tr>` : r.off ? `<tr><td>M${r.n}</td><td>${r.d}</td><td colspan="3"><b>${esc(r.off)}</b></td></tr>` : `<tr><td>M${r.n}</td><td style="white-space:nowrap">${r.d}</td><td><b>${esc(r.a)}</b></td><td>${esc(r.b)}</td><td>${esc(r.sp)}</td></tr>`).join('')}</table>
-  <div class="ft"><div>${esc(SUBJ[S.k].kur)} · Takwim KPM 2027</div><div>${esc(P.guru || '')}</div></div>`); };
+  <div class="ft"><div>${esc(SUBJ[S.k].kur)} · Takwim KPM 2027</div><div>${esc(P.guru || '')}</div></div>`;
+const rptPages0 = () => { const rows = rptRows(S.k, P.g), pages = [], el = document.createElement('div'), ar = SUBJ[S.k].ar;
+  el.className = 'a4'; el.style.cssText = 'position:fixed;left:-10000px;top:0'; document.body.appendChild(el);
+  const fits = pg => { const h = rptPg(pg, 0, 9); el.innerHTML = ar ? `<div dir="rtl" class="rtl">${arFix(h)}</div>` : h; return el.scrollHeight <= el.clientHeight + 1; };
+  let cur = []; rows.forEach(r => { const nx = [...cur, r]; if (cur.length && !fits(nx)) { pages.push(cur); cur = [r]; } else cur = nx; }); if (cur.length) pages.push(cur);
+  el.remove(); return pages.map((pg, pi) => rptPg(pg, pi, pages.length)); };
 
 // ================= RPH SETAHUN =================
 const yDays = () => (Y[S.k] && Y[S.k].length ? Y[S.k] : DEFD(S.k)).slice().sort((a, b) => a - b);
 function yearLessons(k, days) {
   const out = []; let c = 0;
   WEEKS.forEach(w => { if (!w.n) return; const off = offOf(w, k); if (off) return;
-    const sel = days.filter(i => dateFor(w, i) >= D(1,4)), K = sel.length;
+    const sel = days.filter(i => teachDay(w, i)), K = sel.length;
     sel.forEach((i, j) => { const S0 = SUBJ[k]; let ov = null;
       if (S0.jenis === 'bm') ov = (c++ % 5) + 1;
       if (S0.jenis === 'sp') ov = K === 1 ? 2 : j === K - 1 ? 5 : Math.min(4, j + 1);
@@ -1469,14 +1508,14 @@ async function makePdf(pages, filename, sel, btn) {
   btn.disabled = true; msg(sel, 'Menjana PDF… (' + pages.length + ' muka surat)');
   const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-10000px;top:0'; document.body.appendChild(host);
   try { const pdf = new window.jspdf.jsPDF({unit:'mm', format:'a4'});
-    for (let i = 0; i < pages.length; i++) { const el = document.createElement('div'); el.className = 'a4'; el.innerHTML = pages[i]; host.innerHTML = ''; host.appendChild(el);
+    for (let i = 0; i < pages.length; i++) { const el = document.createElement('div'); el.className = 'a4'; el.innerHTML = pages[i]; host.innerHTML = ''; host.appendChild(el); fitA4(el);
       const cv = await html2canvas(el, {scale:2, backgroundColor:'#ffffff'}); if (i) pdf.addPage(); pdf.addImage(cv.toDataURL('image/jpeg', .9), 'JPEG', 0, 0, 210, 297); msg(sel, 'Menjana PDF… ' + (i + 1) + '/' + pages.length); }
     await saveFile(filename, pdf.output('blob'), sel);
   } catch(e) { msg(sel, 'PDF gagal dijana (' + (e && (e.code || e.message) || 'ralat') + ').', 1); }
   host.remove(); btn.disabled = false;
 }
 $('#dlOne').addEventListener('click', e => { const w = WEEKS.find(x => x.n === S.w), dt = dateFor(w, S.day); makePdf([pageHTML(cur(), S.T, dt, meta())], fname(`RPH ${label(S.k)} M${S.w} ${HARI[dt.getDay()]} ${dt.getDate()}-${dt.getMonth() + 1}-2027`) + '.pdf', '#msg', e.currentTarget); });
-$('#dlWeek').addEventListener('click', e => { const w = WEEKS.find(x => x.n === S.w), days = yDays().filter(i => dateFor(w, i) >= D(1,4));
+$('#dlWeek').addEventListener('click', e => { const w = WEEKS.find(x => x.n === S.w), days = yDays().filter(i => teachDay(w, i));
   const pages = days.map((i, j) => { const L = dayLesson(S.k, S.w, i, null); return pageHTML(L, gen(L, S.bil), dateFor(w, i), meta()); });
   makePdf(pages, fname(`RPH Seminggu ${label(S.k)} M${S.w}`) + '.pdf', '#msg', e.currentTarget); });
 $('#dlRpt').addEventListener('click', e => makePdf(rptPages(), fname(`RPT 2027 ${label(S.k)} Kumpulan ${P.g}`) + '.pdf', '#rmsg', e.currentTarget));
@@ -1493,7 +1532,7 @@ const payload = (L, T, dt, M) => { const s = std(L); return {tag:label(L.k), sub
   rows:[[temaLabel(L.k), temaText(L)], [unitLabel(L.k), unitText(L)], [tl(L.k, 'Fokus'), focusName(L)], [s[0], s[1]], [s[2], s[3]], [tl(L.k, 'Objektif'), T.obj], [tl(L.k, 'Kriteria kejayaan'), T.kk], [tl(L.k, 'Aktiviti'), T.akt], [tl(L.k, 'BBM'), T.bbm], [tl(L.k, 'EMK'), T.emk], [tl(L.k, 'PAK21 / KBAT / i-THINK'), T.pak], [tl(L.k, 'Nilai murni'), T.nilai], [tl(L.k, 'Pentaksiran'), T.pen], [tl(L.k, 'Refleksi'), T.ref]], guru:M.guru || ''}; };
 const sharePages = () => { const w = WEEKS.find(x => x.n === S.w);
   if (SW === 'one') return [payload(cur(), S.T, dateFor(w, S.day), meta())];
-  const days = yDays().filter(i => dateFor(w, i) >= D(1,4));
+  const days = yDays().filter(i => teachDay(w, i));
   return days.map((i, j) => { const L = dayLesson(S.k, S.w, i, null); return payload(L, gen(L, S.bil), dateFor(w, i), meta()); }); };
 $('#shBtn').addEventListener('click', () => { $('#shv').hidden = false; $('#shOut').hidden = true; msg('#shMsg', SHARE ? '' : 'Pautan perkongsian dijana dalam versi langganan eRPH Guru, yang menyimpan eRPH dalam talian supaya boleh dibuka di Google Classroom tanpa log masuk.', !SHARE); $('#shGo').disabled = !SHARE; });
 $('#shX').addEventListener('click', () => { $('#shv').hidden = true; });
@@ -1508,7 +1547,8 @@ $('#shGo').addEventListener('click', async e => { if (!SHARE) return; const b = 
 $('#shCp').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#shUrl').value); msg('#shMsg', '✓ Pautan disalin.'); } catch(e) { $('#shUrl').select(); msg('#shMsg', 'Tekan dan tahan pautan untuk menyalin.'); } });
 
 // ================= ACARA =================
-$('#guru').value = P.guru; $('#sek').value = P.sek;
+$('#guru').value = P.guru; $('#sek').value = P.sek; $('#ngri').value = P.ng || '';
+$('#ngri').addEventListener('change', e => { P.ng = e.target.value; if (P.ng) P.g = NGRP[P.ng] || 'B'; saveP(); document.querySelectorAll('#grp button').forEach(x => x.setAttribute('aria-pressed', x.dataset.g === P.g)); refresh(false); drawRpt(); });
 ['guru','sek'].forEach(x => $('#' + x).addEventListener('input', e => { P[x] = e.target.value; saveP(); render(); }));
 document.querySelectorAll('#grp button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.g === P.g); b.addEventListener('click', () => { P.g = b.dataset.g; saveP(); document.querySelectorAll('#grp button').forEach(x => x.setAttribute('aria-pressed', x === b)); refresh(false); drawRpt(); }); });
 const setSubj = k => { if (!SUBJ[k] || !ALLOW.includes(k)) return; S.k = k; S.ov = null; $('#subj').value = k; if (SUBJ[k].jenis === 'psv') { S.m2 = addMin(S.m1, 60); $('#m2').value = S.m2; } if (offOf(WEEKS.find(w => w.n === S.w), k) || !plan(k)[S.w] || plan(k)[S.w].ulang) S.w = firstTeach(k); refresh(); drawRpt(); };

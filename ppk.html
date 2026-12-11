@@ -87,6 +87,7 @@ footer{font-size:13px}
   <div class="app">
     <aside class="frm">
       <label>Tahun</label><div class="seg" id="thn"></div>
+      <label for="ngri">Negeri sekolah <span style="font-weight:500;color:#64748b">(untuk cuti umum)</span></label><select id="ngri"><option value="">— Pilih negeri —</option><option value="JHR">Johor</option><option value="KDH">Kedah</option><option value="KTN">Kelantan</option><option value="MLK">Melaka</option><option value="NSN">Negeri Sembilan</option><option value="PHG">Pahang</option><option value="PRK">Perak</option><option value="PLS">Perlis</option><option value="PNG">Pulau Pinang</option><option value="SBH">Sabah</option><option value="SWK">Sarawak</option><option value="SGR">Selangor</option><option value="TRG">Terengganu</option><option value="KUL">WP Kuala Lumpur</option><option value="LBN">WP Labuan</option><option value="PJY">WP Putrajaya</option></select>
       <label>Kumpulan negeri</label><div class="seg" id="grp"><button type="button" data-g="B" aria-pressed="true">B (Isnin–Jumaat)</button><button type="button" data-g="A" aria-pressed="false">A (Ahad–Khamis)</button></div>
       <label>Hari pelaksanaan setiap minggu</label><div class="seg" id="hari"></div>
       <div class="two"><div><label for="m1">Masa mula <span style="font-weight:500;color:#64748b">(15 minit sebelum rehat)</span></label><input id="m1" type="time" value="09:45"></div><div><label for="m2">Masa tamat</label><input id="m2" type="time" value="10:00"></div></div>
@@ -150,10 +151,39 @@ const setCat = (t, kod, v) => { try { v ? localStorage.setItem(catKey(t, kod), v
 // ================= JADUAL: 42 amalan diagih bergilir-gilir ikut elemen =================
 const order = t => { const by = {E1:[], E2:[], E3:[], E4:[]}; AM.filter(a => a.tahun === t).forEach(a => by[a.el].push(a));
   const out = []; while (out.length < 42 && Object.values(by).some(x => x.length)) ['E1','E2','E3','E4'].forEach(e => { if (by[e].length) out.push(by[e].shift()); }); return out; };
+// ===== Cuti umum & cuti tambahan KPM 2027 yang jatuh pada hari persekolahan (selain minggu cuti dalam takwim) =====
+// Sumber: Jadual Hari Kelepasan Am 2027 (JPM) & Kalendar Akademik 2027 KPM. (*) tarikh Islam tertakluk pengisytiharan rasmi.
+const LIBUR = {
+  B:{'2-5':'Cuti tambahan KPM (Tahun Baharu Cina)', '6-7':'Hari Keputeraan YDP Agong', '9-16':'Hari Malaysia', '10-27':'Cuti tambahan KPM (Deepavali)', '10-28':'Hari Deepavali', '10-29':'Cuti tambahan KPM (Deepavali)'},
+  A:{'3-14':'Cuti tambahan KPM (Hari Raya Aidilfitri)', '6-6':'Awal Muharam*', '6-7':'Hari Keputeraan YDP Agong', '8-15':'Maulidur Rasul*', '9-16':'Hari Malaysia', '10-27':'Cuti tambahan KPM (Deepavali)', '10-28':'Hari Deepavali'},
+  JHR:{'1-22':'Hari Thaipusam', '3-23':'Hari Keputeraan Sultan Johor'},
+  KDH:{'1-6':'Israk dan Mikraj*', '1-24':'Cuti ganti Thaipusam', '6-20':'Hari Keputeraan Sultan Kedah'},
+  KTN:{'2-24':'Nuzul Al-Quran*', '11-11':'Hari Keputeraan Sultan Kelantan'},
+  TRG:{'1-6':'Israk dan Mikraj*', '2-24':'Nuzul Al-Quran*', '3-4':'Ulang Tahun Pertabalan Sultan Terengganu', '4-26':'Hari Keputeraan Sultan Terengganu'},
+  MLK:{'8-24':'Hari Jadi Yang di-Pertua Negeri Melaka'},
+  NSN:{'1-6':'Israk dan Mikraj*', '1-14':'Hari Keputeraan YDP Besar Negeri Sembilan', '1-22':'Hari Thaipusam'},
+  PHG:{'2-24':'Nuzul Al-Quran*', '7-30':'Hari Keputeraan Sultan Pahang'},
+  PRK:{'1-22':'Hari Thaipusam', '2-24':'Nuzul Al-Quran*', '11-5':'Hari Keputeraan Sultan Perak'},
+  PLS:{'1-6':'Israk dan Mikraj*', '2-24':'Nuzul Al-Quran*'},
+  PNG:{'1-22':'Hari Thaipusam', '2-24':'Nuzul Al-Quran*', '7-7':'Hari Ulang Tahun Tapak Warisan George Town'},
+  SBH:{'3-26':'Good Friday'},
+  SWK:{'3-26':'Good Friday', '7-22':'Hari Kemerdekaan Sarawak'},
+  SGR:{'1-22':'Hari Thaipusam', '2-24':'Nuzul Al-Quran*'},
+  KUL:{'1-22':'Hari Thaipusam', '2-1':'Hari Wilayah Persekutuan', '2-24':'Nuzul Al-Quran*'},
+  LBN:{'2-1':'Hari Wilayah Persekutuan', '2-24':'Nuzul Al-Quran*'},
+  PJY:{'1-22':'Hari Thaipusam', '2-1':'Hari Wilayah Persekutuan', '2-24':'Nuzul Al-Quran*'}
+};
+const NGRP = {KDH:'A', KTN:'A', TRG:'A'};
+const liburOf = dt => { const key = (dt.getMonth() + 1) + '-' + dt.getDate(), g = LIBUR[S.g] || {}, n = LIBUR[S.ng] || {};
+  if (S.ng === 'SWK' && (key === '10-27' || key === '10-29')) return null;
+  return n[key] || g[key] || null; };
+// Jika hari pelaksanaan jatuh pada cuti umum, pindah ke hari persekolahan berikutnya dalam minggu yang sama (atau sebelumnya)
+const geser = (w, dt) => { if (!liburOf(dt)) return dt; const lo = add(w.mon, S.g === 'A' ? -1 : 0), hi = add(w.mon, S.g === 'A' ? 3 : 4);
+  for (let k = 1; k <= 4; k++) { const f = add(dt, k); if (f <= hi && !liburOf(f)) return f; const b = add(dt, -k); if (b >= lo && !liburOf(b)) return b; } return dt; };
 const dayOf = (w, h) => add(w.mon, h - 1);   // h: 1=Isnin..5=Jumaat (B) / 0=Ahad..4=Khamis (A)
 const plan = t => { const list = order(t), wk = WEEKS.filter(w => w.n && w.n !== 1 && w.off !== 'Pentaksiran akhir tahun');
   const out = []; list.forEach((a, i) => { const w = wk[Math.min(i, wk.length - 1)], extra = Math.max(0, i - wk.length + 1);
-    out.push({a, w, dt:add(dayOf(w, S.h), extra), ct:CT[a.kod], no:i + 1}); }); return out; };
+    out.push({a, w, dt:geser(w, add(dayOf(w, S.h), extra)), ct:CT[a.kod], no:i + 1}); }); return out; };
 
 // ================= KANDUNGAN BORANG =================
 const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
@@ -213,6 +243,8 @@ const draw = () => { keep(); const P = plan(S.t); S.i = Math.max(0, Math.min(S.i
 ['m1','m2','kelas','guru','sek'].forEach(k => { $('#' + k).value = S[k] || ''; $('#' + k).addEventListener('input', e => { S[k] = e.target.value; draw(); }); });
 $('#thn').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b || b.disabled) return; S.t = +b.dataset.t; S.i = 0; draw(); });
 $('#grp').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; S.g = b.dataset.g; S.h = S.g === 'A' ? S.h - 1 : S.h + 1; draw(); });
+document.getElementById('ngri').value = S.ng || '';
+document.getElementById('ngri').addEventListener('change', e => { S.ng = e.target.value; const g = NGRP[S.ng] || 'B'; if (S.ng && g !== S.g) { const b = document.querySelector('#grp [data-g="' + g + '"]'); if (b) { b.click(); return; } } draw(); });
 $('#hari').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (!b) return; S.h = +b.dataset.h; draw(); });
 $('#ses').addEventListener('change', e => { S.i = +e.target.value; draw(); });
 $('#prev').addEventListener('click', () => { S.i = Math.max(0, S.i - 1); draw(); });

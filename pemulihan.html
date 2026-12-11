@@ -84,7 +84,7 @@ footer{font-size:13px}
 </head>
 <body>
 <nav>
-  <a class="logo" href="index.html"><i style="background:none;padding:0;overflow:hidden;width:48px;height:48px;border-radius:13px;box-shadow:0 6px 18px -6px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.18)"><img src="logo-erph.jpg" alt="" width="48" height="48" style="width:100%;height:100%;object-fit:cover;display:block"></i>eRPH Pemulihan Khas</a>
+  <a class="logo" href="index.html"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></i>eRPH Pemulihan Khas</a>
   <div class="lk"><a href="#app">RPH</a><a href="rph.html">eRPH subjek</a></div>
   <a class="btn y" href="index.html">Akaun saya</a>
 </nav>
@@ -102,6 +102,7 @@ footer{font-size:13px}
     <aside class="frm">
       <label>Mata pelajaran</label><div class="seg" id="mp"><button type="button" data-s="bm">Bahasa Melayu</button><button type="button" data-s="mt">Matematik</button></div>
       <label for="mula">Mula dari kemahiran</label><select id="mula"></select>
+      <label for="ngri">Negeri sekolah <span style="font-weight:500;color:#64748b">(untuk cuti umum)</span></label><select id="ngri"><option value="">— Pilih negeri —</option><option value="JHR">Johor</option><option value="KDH">Kedah</option><option value="KTN">Kelantan</option><option value="MLK">Melaka</option><option value="NSN">Negeri Sembilan</option><option value="PHG">Pahang</option><option value="PRK">Perak</option><option value="PLS">Perlis</option><option value="PNG">Pulau Pinang</option><option value="SBH">Sabah</option><option value="SWK">Sarawak</option><option value="SGR">Selangor</option><option value="TRG">Terengganu</option><option value="KUL">WP Kuala Lumpur</option><option value="LBN">WP Labuan</option><option value="PJY">WP Putrajaya</option></select>
       <label>Kumpulan negeri</label><div class="seg" id="grp"><button type="button" data-g="B">B (Isnin–Jumaat)</button><button type="button" data-g="A">A (Ahad–Khamis)</button></div>
       <label>Hari PdP pemulihan setiap minggu</label><div class="days" id="hari"></div>
       <div class="two"><div><label for="m1">Masa mula</label><input id="m1" type="time"></div><div><label for="m2">Masa tamat</label><input id="m2" type="time"></div></div>
@@ -166,9 +167,35 @@ const LES = {
     return DATA.MT.map(m => { cnt[m.kp] = (cnt[m.kp] || 0) + 1; return {s:'mt', kp:m.kp, nama:m.nama, tajuk:m.tajuk, sk:m.sk, obj:m.obj, akt:m.akt, linus:m.linus, bbm:m.bbm || '', konsep:m.konsep || '', sumber:m.sumber || '', bridging:m.bridging || '', p:cnt[m.kp], n:tot[m.kp]}; }); })() };
 const KPS = s => { const seen = [], out = []; LES[s].forEach((l, i) => { if (!seen.includes(l.kp)) { seen.push(l.kp); out.push([i, l.kp, l.nama]); } }); return out; };
 const kpLabel = l => (l.kp === '0' ? 'KP' : 'KP ' + l.kp) + ': ' + l.nama;
+// ===== Cuti umum & cuti tambahan KPM 2027 yang jatuh pada hari persekolahan (selain minggu cuti dalam takwim) =====
+// Sumber: Jadual Hari Kelepasan Am 2027 (JPM) & Kalendar Akademik 2027 KPM. (*) tarikh Islam tertakluk pengisytiharan rasmi.
+const LIBUR = {
+  B:{'2-5':'Cuti tambahan KPM (Tahun Baharu Cina)', '6-7':'Hari Keputeraan YDP Agong', '9-16':'Hari Malaysia', '10-27':'Cuti tambahan KPM (Deepavali)', '10-28':'Hari Deepavali', '10-29':'Cuti tambahan KPM (Deepavali)'},
+  A:{'3-14':'Cuti tambahan KPM (Hari Raya Aidilfitri)', '6-6':'Awal Muharam*', '6-7':'Hari Keputeraan YDP Agong', '8-15':'Maulidur Rasul*', '9-16':'Hari Malaysia', '10-27':'Cuti tambahan KPM (Deepavali)', '10-28':'Hari Deepavali'},
+  JHR:{'1-22':'Hari Thaipusam', '3-23':'Hari Keputeraan Sultan Johor'},
+  KDH:{'1-6':'Israk dan Mikraj*', '1-24':'Cuti ganti Thaipusam', '6-20':'Hari Keputeraan Sultan Kedah'},
+  KTN:{'2-24':'Nuzul Al-Quran*', '11-11':'Hari Keputeraan Sultan Kelantan'},
+  TRG:{'1-6':'Israk dan Mikraj*', '2-24':'Nuzul Al-Quran*', '3-4':'Ulang Tahun Pertabalan Sultan Terengganu', '4-26':'Hari Keputeraan Sultan Terengganu'},
+  MLK:{'8-24':'Hari Jadi Yang di-Pertua Negeri Melaka'},
+  NSN:{'1-6':'Israk dan Mikraj*', '1-14':'Hari Keputeraan YDP Besar Negeri Sembilan', '1-22':'Hari Thaipusam'},
+  PHG:{'2-24':'Nuzul Al-Quran*', '7-30':'Hari Keputeraan Sultan Pahang'},
+  PRK:{'1-22':'Hari Thaipusam', '2-24':'Nuzul Al-Quran*', '11-5':'Hari Keputeraan Sultan Perak'},
+  PLS:{'1-6':'Israk dan Mikraj*', '2-24':'Nuzul Al-Quran*'},
+  PNG:{'1-22':'Hari Thaipusam', '2-24':'Nuzul Al-Quran*', '7-7':'Hari Ulang Tahun Tapak Warisan George Town'},
+  SBH:{'3-26':'Good Friday'},
+  SWK:{'3-26':'Good Friday', '7-22':'Hari Kemerdekaan Sarawak'},
+  SGR:{'1-22':'Hari Thaipusam', '2-24':'Nuzul Al-Quran*'},
+  KUL:{'1-22':'Hari Thaipusam', '2-1':'Hari Wilayah Persekutuan', '2-24':'Nuzul Al-Quran*'},
+  LBN:{'2-1':'Hari Wilayah Persekutuan', '2-24':'Nuzul Al-Quran*'},
+  PJY:{'1-22':'Hari Thaipusam', '2-1':'Hari Wilayah Persekutuan', '2-24':'Nuzul Al-Quran*'}
+};
+const NGRP = {KDH:'A', KTN:'A', TRG:'A'};
+const liburOf = dt => { const key = (dt.getMonth() + 1) + '-' + dt.getDate(), g = LIBUR[S.g] || {}, n = LIBUR[S.ng] || {};
+  if (S.ng === 'SWK' && (key === '10-27' || key === '10-29')) return null;
+  return n[key] || g[key] || null; };
 const dayOf = (w, h) => add(w.mon, h - 1);
 const plan = s => { const L = LES[s].slice(S.mula[s] || 0), wk = WEEKS.filter(w => w.n && !w.off), days = [...S.d].sort(), out = []; let i = 0;
-  wk.forEach(w => days.forEach(h => { const dt = dayOf(w, h); out.push({w, dt, l:L[i] || null, no:i + 1}); i++; })); return out; };
+  wk.forEach(w => days.forEach(h => { const dt = dayOf(w, h); if (liburOf(dt)) return; out.push({w, dt, l:L[i] || null, no:i + 1}); i++; })); return out; };
 
 // ================= KANDUNGAN RPH =================
 const lk = n => /^(Huruf|Suku|Perkataan|Membaca|Bacaan|Prabacaan)/.test(n) ? lc(n) : n;
@@ -208,11 +235,14 @@ const rptRows = s => { const P = plan(s), rows = [];
   WEEKS.forEach(w => { if (w.cuti) { rows.push({cuti:w.cuti}); return; } if (w.off) { rows.push({w, off:w.off}); return; }
     const L = P.filter(x => x.w === w && x.l).map(x => x.l); if (!L.length) { rows.push({w, off:'Pengukuhan & Ujian Pelarasan'}); return; }
     const kp = [...new Set(L.map(kpLabel))]; rows.push({w, kp:kp.join('\n'), obj:[...new Set(L.flatMap(l => l.obj))].slice(0, 5).map(o => '• ' + o.split(/ a\)| i\)/)[0]).join('\n'), linus:[...new Set(L.map(l => (l.linus.match(/Konstruk \d+/) || [''])[0]))].filter(Boolean).join(', ')}); }); return rows; };
-const rptPages = (s, M) => { const R = rptRows(s), per = 9, pages = [];
-  for (let i = 0; i < R.length; i += per) pages.push(`<div class="hd"><div><h4>RANCANGAN PENGAJARAN TAHUNAN 2027 · PEMULIHAN KHAS ${NAMA[s].toUpperCase()}</h4><small>${E(M.sek || 'Nama sekolah')} · ${E(M.kelas || 'Kumpulan pemulihan')} · Kumpulan ${S.g}</small></div><span class="tag">Muka ${pages.length + 1}/${Math.ceil(R.length / per)}</span></div>
-    <table class="rt"><tr><th style="width:44px">Minggu</th><th style="width:86px">Tarikh</th><th style="width:170px">Kemahiran pemulihan</th><th>Objektif utama</th><th style="width:80px">LINUS</th></tr>${R.slice(i, i + per).map(r => r.cuti ? `<tr class="cuti"><td colspan="5">${E(r.cuti)}</td></tr>` : r.off ? `<tr><td>M${r.w.n}</td><td>${range(r.w, S.g)}</td><td colspan="3"><b>${E(r.off)}</b></td></tr>` : `<tr><td>M${r.w.n}</td><td>${range(r.w, S.g)}</td><td class="pre"><b>${E(r.kp)}</b></td><td class="pre">${E(r.obj)}</td><td>${E(r.linus)}</td></tr>`).join('')}</table>
-    <div class="ft"><span>Sumber: Buku Panduan PdP Program Pemulihan Khas (KPM, 2019) · Takwim KPM 2027</span><span>${E(M.guru || '')}</span></div>`);
-  return pages; };
+const rptPg = (s, M, rows, pi, n) => `<div class="hd"><div><h4>RANCANGAN PENGAJARAN TAHUNAN 2027 · PEMULIHAN KHAS ${NAMA[s].toUpperCase()}</h4><small>${E(M.sek || 'Nama sekolah')} · ${E(M.kelas || 'Kumpulan pemulihan')} · Kumpulan ${S.g}</small></div><span class="tag">Muka ${pi + 1}/${n}</span></div>
+    <table class="rt"><tr><th style="width:44px">Minggu</th><th style="width:86px">Tarikh</th><th style="width:170px">Kemahiran pemulihan</th><th>Objektif utama</th><th style="width:80px">LINUS</th></tr>${rows.map(r => r.cuti ? `<tr class="cuti"><td colspan="5">${E(r.cuti)}</td></tr>` : r.off ? `<tr><td>M${r.w.n}</td><td>${range(r.w, S.g)}</td><td colspan="3"><b>${E(r.off)}</b></td></tr>` : `<tr><td>M${r.w.n}</td><td>${range(r.w, S.g)}</td><td class="pre"><b>${E(r.kp)}</b></td><td class="pre">${E(r.obj)}</td><td>${E(r.linus)}</td></tr>`).join('')}</table>
+    <div class="ft"><span>Sumber: Buku Panduan PdP Program Pemulihan Khas (KPM, 2019) · Takwim KPM 2027</span><span>${E(M.guru || '')}</span></div>`;
+// Muka RPT disusun ikut ketinggian sebenar supaya tiada baris terpotong
+const rptPages = (s, M) => { const R = rptRows(s), pages = [], el = document.createElement('div'); el.className = 'a4'; el.style.cssText = 'position:fixed;left:-10000px;top:0'; document.body.appendChild(el);
+  const fits = rows => { el.innerHTML = rptPg(s, M, rows, 0, 9); return el.scrollHeight <= el.clientHeight + 1; };
+  let cur = []; R.forEach(r => { const nx = [...cur, r]; if (cur.length && !fits(nx)) { pages.push(cur); cur = [r]; } else cur = nx; }); if (cur.length) pages.push(cur);
+  el.remove(); return pages.map((rows, pi) => rptPg(s, M, rows, pi, pages.length)); };
 
 // ================= PAPARAN =================
 const fitA4 = el => { el.classList.remove('sm', 'xs'); if (el.scrollHeight > el.clientHeight + 2) el.classList.add('sm'); if (el.scrollHeight > el.clientHeight + 2) { el.classList.remove('sm'); el.classList.add('xs'); } };
@@ -237,6 +267,8 @@ const draw = () => { keep(); if (!ALLOW.includes(S.s)) S.s = ALLOW[0];
 ['m1','m2','kelas','bil','guru','sek'].forEach(k => { $('#' + k).value = S[k] || ''; $('#' + k).addEventListener('input', e => { S[k] = e.target.value; draw(); }); });
 $('#mp').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b || b.disabled) return; S.s = b.dataset.s; S.i = 0; draw(); });
 $('#grp').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; if (b.dataset.g !== S.g) S.d = S.d.map(h => S.g === 'B' ? h - 1 : h + 1); S.g = b.dataset.g; draw(); });
+document.getElementById('ngri').value = S.ng || '';
+document.getElementById('ngri').addEventListener('change', e => { S.ng = e.target.value; const g = NGRP[S.ng] || 'B'; if (S.ng && g !== S.g) { const b = document.querySelector('#grp [data-g="' + g + '"]'); if (b) { b.click(); return; } } draw(); });
 $('#hari').addEventListener('change', () => { S.d = [...document.querySelectorAll('#hari input:checked')].map(x => +x.value); draw(); });
 $('#mula').addEventListener('change', e => { S.mula[S.s] = +e.target.value; S.i = 0; draw(); });
 $('#ses').addEventListener('change', e => { S.i = +e.target.value; draw(); });
