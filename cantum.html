@@ -158,7 +158,10 @@ let ALLOW = SUBJS.slice();
 const S = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem('cantum-s') || '{}'); } catch (e) {} return Object.assign({s:'bm23', g:'B', ds:{}, m1:'08:00', m2:'09:00', kelas:'', bil:'', guru:'', sek:'', i:0, v:'r'}, s); })();
 const DEFD = s => s === 'sn45' ? [1, 3, 5] : /^(pk|mz|psv|sj|rbt)/.test(s) ? [3] : /^(pj|sn)/.test(s) ? [2, 4] : /^pi/.test(s) ? [1, 2, 3, 4] : [1, 2, 3, 4, 5];
 const DAYS = () => { const g = S.g === 'A' ? -1 : 0; return (S.ds[S.s] || DEFD(S.s).map(h => h + g)); };
-const keep = () => { try { localStorage.setItem('cantum-s', JSON.stringify(S)); } catch (e) {} };
+// Data peribadi (nama guru, sekolah, kelas, bilangan murid) tidak disimpan kekal dalam pelayar — hanya semasa mengisi
+const PERIBADI = ['guru', 'sek', 'kelas', 'bil'];
+const keep = () => { try { const o = {...S}; PERIBADI.forEach(k => delete o[k]); localStorage.setItem('cantum-s', JSON.stringify(o)); } catch (e) {} };
+PERIBADI.forEach(k => { S[k] = ''; }); keep();
 const EN = s => s.startsWith('bi');
 const T_ = (s, ms, en) => EN(s) ? en : ms;
 const label = s => `${DATA[s].nama} ${T_(s, 'Tahun', 'Year')} ${DATA[s].ya} & ${DATA[s].yb}`;
@@ -381,7 +384,7 @@ $('#dlYear').addEventListener('click', dlYear); $('#dlYear2').addEventListener('
 const mula = p => {
   ALLOW = SUBJS.filter(s => window.PAB && PAB.access ? PAB.access(p, KOD(s)) : (p.is_admin || (p.produk || []).includes('*') || (p.produk || []).includes(KOD(s)))); if (!ALLOW.length) ALLOW = SUBJS.slice(0, 1);
   const h = (location.hash.match(/^#c(\w+)/) || [])[1]; if (h && ALLOW.includes(h)) S.s = h;
-  if (!S.guru && p.nama) S.guru = p.nama; if (!S.sek && p.sekolah) S.sek = p.sekolah; $('#guru').value = S.guru; $('#sek').value = S.sek; draw(); };
+  $('#guru').value = S.guru; $('#sek').value = S.sek; draw(); };   // nama guru & sekolah tidak diisi automatik
 window.CANTUMAPP = { mula, plan, PAIRS, S };
 if (window.PAB && PAB.gate && !window.CANTUM_TEST) PAB.gate(SUBJS.map(KOD)).then(p => { if (p) mula(p); });
 

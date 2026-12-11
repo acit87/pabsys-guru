@@ -1246,8 +1246,12 @@ const rptRows = (k, g) => { const mp = plan(k);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let P = {guru:'', sek:'', g:'B'};
+// Nama guru, sekolah dan kelas tidak disimpan kekal dalam pelayar (hanya semasa mengisi). Tetapan lain (negeri, kumpulan) disimpan.
+const PERIBADI = ['guru', 'sek', 'kelas', 'bil'];
 try { P = {...P, ...JSON.parse(localStorage.getItem('rph-p') || '{}')}; } catch(e) {}
-const saveP = () => { try { localStorage.setItem('rph-p', JSON.stringify(P)); } catch(e) {} };
+PERIBADI.forEach(k => { if (k in P) P[k] = ''; });
+const saveP = () => { try { const o = {...P}; PERIBADI.forEach(k => delete o[k]); localStorage.setItem('rph-p', JSON.stringify(o)); } catch(e) {} };
+saveP();
 let ALLOW = Object.keys(SUBJ);
 const S = {k:'bm4', w:2, day:0, ov:null, kelas:'', bil:'', m1:'08:00', m2:'09:00', T:{}};
 const Y = (() => { try { return JSON.parse(localStorage.getItem('rph-y') || '{}'); } catch(e) { return {}; } })();
@@ -1569,7 +1573,7 @@ new ResizeObserver(fit).observe(document.body);
 // Untuk versi berlangganan: hadkan subjek kepada yang dibeli
 window.RPHAPP = { subjek:Object.keys(SUBJ).map(k => ({kod:k, nama:label(k), kur:SUBJ[k].kur})), allow(list) { const a = Object.keys(SUBJ).filter(k => list.includes(k)); if (!a.length) return; ALLOW = a; drawCards(); drawSubj(); const h = location.hash.slice(1); if (ALLOW.includes(h)) { setSubj(h); setTimeout(() => $('#app').scrollIntoView({behavior:'smooth'}), 300); } else if (!ALLOW.includes(S.k)) setSubj(ALLOW[0]); },
   setShare(fn) { SHARE = fn; },
-  setMeta(m) { if (m.guru && !P.guru) { P.guru = m.guru; $('#guru').value = m.guru; } if (m.sek && !P.sek) { P.sek = m.sek; $('#sek').value = m.sek; } saveP(); render(); } };
+  setMeta(m) { render(); } };   // nama guru & sekolah tidak diisi automatik daripada akaun
 drawCards(); drawSubj(); refresh(); drawRpt();
 
 }

@@ -149,6 +149,14 @@ const PAB_CONFIG = {
       document.getElementById('pab-out').onclick = logout; return null;
     }
     unlock();
+    // Butang "Kelas biasa | Kelas cantum": tunjuk hanya modul yang dibeli pengguna
+    document.querySelectorAll('.mode').forEach(m => {
+      const lk = [...m.querySelectorAll('a')];
+      lk.forEach(a => { const pg = (a.getAttribute('href') || '').split('?')[0];
+        const ks = pg === 'rph.html' ? PAB_CONFIG.rph : pg === 'cantum.html' ? PAB_CONFIG.cantum : null;
+        if (ks && !access(p, ks)) a.hidden = true;
+        if (pg === 'rph.html' && !p.is_admin && (p.produk || []).includes('*') && aliranOf(p) === 'cantum') a.textContent = 'Tahun 1 & 6'; });
+      if (lk.filter(a => !a.hidden).length < 2) m.hidden = true; });
     const bar = document.createElement('div'); bar.className = 'pab-bar'; bar.innerHTML = `<span>${esc(p.nama || p.email)}</span><button type="button">Log keluar</button>`; bar.querySelector('button').onclick = logout; bar.title = p.email || '';
     // Letak di bar navigasi atas (kanan) jika ada; jika tiada, terapung di kanan atas.
     const host = [...document.querySelectorAll('body > nav, body > header, nav, header, .topbar, .top')].find(e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.top < 40 && r.height > 30 && r.height < 140 && cs.display !== 'none'; });
