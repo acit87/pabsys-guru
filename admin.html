@@ -329,7 +329,7 @@ $('#inbox').addEventListener('click', async e => {
 // eJadual Waktu: langganan berasingan
 const ejOnly = r => (r.minta || []).includes('ejadual') && !(r.minta || []).some(k => k !== 'ejadual') && !(r.produk || []).some(k => k !== 'ejadual');
 const ejOn = r => (r.produk || []).includes('ejadual') && (!r.ejadual_tamat || r.ejadual_tamat >= P.today());
-const pakejNm = b => b.pakej === 'premium' ? 'Premium sekolah' : b.pakej === 'ejadual' ? 'eJadual Waktu' : 'Basic';
+const pakejNm = b => b.pakej === 'premium' ? 'Premium sekolah · ' + (b.aliran === 'cantum' ? 'Kelas cantum' : 'Kelas biasa') : b.pakej === 'ejadual' ? 'eJadual Waktu' : 'Basic';
 const mintaLebih = r => !r.is_admin && P.access(r) && ((r.minta || []).some(k => k !== 'ejadual' && !(r.produk || []).includes('*') && !(r.produk || []).includes(k)) || !!(r.minta_lain || '').trim());
 $('#kpi').addEventListener('click', e => { const b = e.target.closest('[data-kf]'); if (!b) return; $('#f').value = b.dataset.kf; $('#q').value = ''; draw(); $('#q').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 // ---- Pemilih subjek (dikumpul ikut tahun) ----
