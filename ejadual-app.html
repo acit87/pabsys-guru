@@ -308,6 +308,7 @@ table.pk{height:auto;width:max(100%,calc(110px + var(--n,50) * 27px));table-layo
 .pktray{display:flex;flex-wrap:wrap;gap:8px;max-height:132px;overflow:auto}
 .chip.pc{display:flex;gap:8px;padding:7px 10px;min-width:96px}.chip.pc b{font-size:15px}.chip.pc span{font-size:12px}.chip.pc em{margin-left:auto}
 .pkok{margin:6px 0;color:var(--ok);font-weight:600}
+@keyframes flsh{0%,100%{box-shadow:0 0 0 0 #e53935}50%{box-shadow:0 0 0 5px #e53935}}.cell.flash{animation:flsh .65s 4;z-index:3;position:relative}
 .xlc{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1.5px dashed color-mix(in srgb,var(--pri2) 45%,var(--line));background:color-mix(in srgb,var(--pri2) 6%,var(--card))}
 .xlc>div{flex:1 1 300px}.xlc b{display:block}.xlc small{color:var(--mut);font-size:13px}.xli{font-size:30px}
 .imps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.imps div{background:var(--bg);border-radius:10px;padding:10px;font-size:12px;color:var(--mut)}.imps b{display:block;font-size:22px;color:var(--ink)}.imps small{display:block;color:var(--ok);font-weight:600}
@@ -384,8 +385,8 @@ function migrate(){
   S.cfg.slotDur??=[];
   S.school.jenis??='biasa';S.classes.forEach(k=>{if(!k.tahun){const m=String(k.name).match(/\d/);k.tahun=m?[+m[0]]:[]}});
   if((S.ver||0)<5)(S.cfg.fixed||[]).forEach(f=>{if(f.tahun===undefined&&/pembentukan|karakter|^ppk$/i.test(f.name+' '+(f.code||'')))f.tahun=[1]});
-  if((S.ver||0)<6&&S.cfg.t2){S.cfg.t2={start:S.cfg.start,slotDur:(S.cfg.slotDur||[]).slice()}}
-  S.ver=6;S.colorBy??='guru';S.rules={...RULES0,...(S.rules||{})};S.school.kod??='';S.mode??='wz';S.step??=0;S.reached??=S.step;S.place.forEach(p=>p.lock??=false);S.teachers.forEach(t=>{if(t.jantina===undefined)t.jantina=guessJ(t.name)})}
+  if((S.ver||0)<7&&S.cfg.t2){const t=S.cfg.t2,a=S.cfg.slotDur||[];S.cfg.t2={start:t.start&&t.start!==S.cfg.start?t.start:null,slotDur:(t.slotDur||[]).map((x,i)=>x!=null&&+x!==(+a[i]||30)?+x:null)}}
+  S.ver=7;S.colorBy??='guru';S.rules={...RULES0,...(S.rules||{})};S.school.kod??='';S.mode??='wz';S.step??=0;S.reached??=S.step;S.place.forEach(p=>p.lock??=false);S.teachers.forEach(t=>{if(t.jantina===undefined)t.jantina=guessJ(t.name)})}
 try{migrate()}catch(err){console.error(err)}
 const save=()=>{S.dikemaskini=Date.now();let j='';try{j=JSON.stringify(S);localStorage.setItem(LS,j)}catch(e){if(!window.EJ_CLOUD)toast('Storan pelayar penuh — cuba logo yang lebih kecil',1)}if(j&&window.EJ_CLOUD)window.EJ_CLOUD.push(j)};
 let KTHN=[],AGT='',ADDSUB=false,PALT=null,DSEL=0,VIEW='induk',VID='',INDAY=-1,DRAG=null,HIST=[],DL=null;
@@ -408,16 +409,18 @@ const fxHere=(d,s)=>s<daySlots(d)?FX().filter(f=>fxOn(f,d)&&s>=+f.s&&s<+f.s+ +f.
 /* Kelas yang tiada aktiviti khas (cth. Tahun 2–6 bila PPK untuk Tahun 1 sahaja) guna jadual masa kedua (S.cfg.t2).
    Slot aktiviti khas itu menjadi waktu biasa bagi mereka (boleh diisi mata pelajaran), cuma masanya berbeza. */
 const gapAt=()=>false;
-const T2=()=>{const c=S.cfg;if(!c.t2){const sd=[];for(let i=0;i<maxSlots();i++)sd.push(+(c.slotDur||[])[i]||30);c.t2={start:c.start,slotDur:sd}}return c.t2};
+/* Masa Tahun 2–6 = masa Tahun 1 kecuali waktu yang diubah (null = ikut Tahun 1), supaya ubahan masa Tahun 1 sentiasa diikuti */
+const T2=()=>{const c=S.cfg;if(!c.t2)c.t2={start:null,slotDur:[]};return c.t2};
+const t2Own=i=>{const o=(T2().slotDur||[])[i];return o!=null&&o!==''};
 const grpB=k=>!!k&&FX().some(f=>!fxAll(f))&&!FX().some(f=>!fxAll(f)&&fxApplies(f,k));
-const dur=(i,d,k)=>+((grpB(k)?T2().slotDur:S.cfg.slotDur)||[])[i]||30;
+const dur=(i,d,k)=>grpB(k)&&t2Own(i)?+T2().slotDur[i]:(+(S.cfg.slotDur||[])[i]||30);
 const MINS=(...a)=>mins(...a),ENDOF=(...a)=>endOf(...a);
 /* Rehat sama untuk Tahun 1–6 (kedudukan & masa ikut jadual masa Tahun 1). Tahun 2–6 hanya berbeza tempoh setiap waktu. */
 const rAt=()=>+S.cfg.rehatAfter;
 const rMinOf=()=>+S.cfg.rehatMin;
 function mins(i,d,k){const r=rAt();
   if(grpB(k)&&i>=r){let x=mins(r,d,null);for(let j=r;j<i;j++)x+=dur(j,d,k);return x}
-  const B=grpB(k),[h,m]=(B?T2().start:S.cfg.start).split(':').map(Number);let x=h*60+m;for(let j=0;j<i;j++)x+=dur(j,d,k);return x+(i>=r?rMinOf():0)}
+  const B=grpB(k),[h,m]=(B&&T2().start?T2().start:S.cfg.start).split(':').map(Number);let x=h*60+m;for(let j=0;j<i;j++)x+=dur(j,d,k);return x+(i>=r?rMinOf():0)}
 const capOf=k=>{let n=0;S.cfg.days.forEach((_,d)=>{for(let s=0;s<daySlots(d);s++)if(!fxAt(d,s,k))n++});return n};
 const endOf=(i,d,k)=>mins(i,d,k)+dur(i,d,k);
 const splitFx=()=>FX().filter(f=>!fxAll(f)),KB={tahun:[0]};
@@ -462,16 +465,17 @@ let CO={},TO={},TI={};
 function buildOcc(){CO={};TO={};TI={};for(const p of S.place){const l=L(p.lessonId);if(!l)continue;for(let k=0;k<p.len;k++){const key=p.d+'_'+(p.s+k);(CO[l.classId]??={})[key]=p.id;if(l.teacherId)(TO[l.teacherId]??={})[key]=p.id}
   if(l.teacherId){const [a,b]=ivlX(l,p.d,p.s,p.len);((TI[l.teacherId]??={})[p.d]??=[]).push([a,b,p.id])}}}
 const tBusy=(tid,d,a,b,ign)=>(TI[tid]?.[d]||[]).find(x=>x[2]!==ign&&x[0]<b&&a<x[1]);
-function why(l,d,s,len,ign){
+let WHYP=null;
+function why(l,d,s,len,ign){WHYP=null;
   const D=S.cfg.days[d];
   const kk=K(l.classId);for(let k=0;k<len;k++){const f=fxAt(d,s+k,kk);if(f)return `${D} waktu ${s+k+1} ialah ${f.name}${fxAll(f)?'':' (Tahun '+f.tahun.join(', ')+')'}`}
   if(s+len>daySlots(d))return `${D} hanya ada ${daySlots(d)} waktu`;
   const r=rAt(K(l.classId));if(len>1&&s<r&&s+len>r)return `Sesi ${len} masa tidak boleh merentas waktu rehat`;
   if(S.rules?.rehatSama!==false){const nb=s+len===r?r:s===r?r-1:-1;if(nb>-1){const o=CO[l.classId]?.[d+'_'+nb];if(o&&o!==ign){const ol=L(P(o)?.lessonId);if(ol&&ol.subjectId===l.subjectId)return `${M(l.subjectId)?.code} sudah ada ${nb<r?'sebelum':'selepas'} rehat — mata pelajaran sama tidak boleh sebelum & selepas rehat`}}}
   for(let k=0;k<len;k++){const key=d+'_'+(s+k);
-    const c=CO[l.classId]?.[key];if(c&&c!==ign){const o=L(P(c).lessonId);return `Kelas ${kName(l.classId)} sudah ada ${M(o.subjectId)?.code} pada ${D} waktu ${s+k+1}`}
+    const c=CO[l.classId]?.[key];if(c&&c!==ign){WHYP=c;const o=L(P(c).lessonId);return `Kelas ${kName(l.classId)} sudah ada ${M(o.subjectId)?.code} pada ${D} waktu ${s+k+1}`}
     }
-  if(l.teacherId){const [a,b]=ivlX(l,d,s,len),x=tBusy(l.teacherId,d,a,b,ign);if(x){const o=L(P(x[2]).lessonId);return `Bertindih: ${tName(l.teacherId)} mengajar ${M(o.subjectId)?.code} di ${kName(o.classId)} pada ${D} ${hm(x[0])}–${hm(x[1])}`}}
+  if(l.teacherId){const [a,b]=ivlX(l,d,s,len),x=tBusy(l.teacherId,d,a,b,ign);if(x){WHYP=x[2];const o=L(P(x[2]).lessonId),po=P(x[2]);return `Bertindih: ${tName(l.teacherId)} juga mengajar ${M(o.subjectId)?.code} di ${kName(o.classId)} pada ${D} waktu ${po.s+1} (${hm(x[0])}–${hm(x[1])}); petak ini ${hm(a)}–${hm(b)}`}}
   return null}
 function cleanup(){S.lessons=S.lessons.filter(l=>M(l.subjectId)&&K(l.classId)&&T(l.teacherId));S.teachers.forEach(t=>t.subjects=(t.subjects||[]).filter(M));S.place=S.place.filter(p=>L(p.lessonId))}
 const colOf=(l,view)=>(view!=='guru'&&S.colorBy!=='subjek'&&T(l.teacherId)?.color)||M(l.subjectId)?.color||'#888';
@@ -531,9 +535,9 @@ return `<h2>Struktur waktu</h2><p class="lead">1 masa = 30 minit. Bilangan waktu
 <div class="card"><b>Masa setiap waktu</b><p class="lead" style="margin:2px 0 12px;font-size:13px">Taip masa mula dan tamat. Masa waktu seterusnya dilaras secara automatik.</p>
 
 <div class="tmw"><table class="t tmt"><thead><tr><th>Waktu</th><th>Keterangan</th><th>Mula</th><th>Tamat</th><th class="num">Tempoh</th></tr></thead><tbody>${Array.from({length:mx},(_,s)=>(s===r?`<tr class="rh2"><td><b>R</b></td><td>Rehat</td><td><input type="time" data-tm="R.s" value="${hm2(endOf(r-1))}" aria-label="Rehat mula"></td><td><input type="time" data-tm="R.e" value="${hm2(endOf(r-1)+ +c.rehatMin)}" aria-label="Rehat tamat"></td><td class="num">${c.rehatMin} min</td></tr>`:'')+(()=>{const f=FX().find(f=>+f.d===-1&&+f.s<=s&&s<+f.s+ +f.len);return `<tr ${f?`style="background:${tint(fxCol(f),.18)}"`:''}><td><b>${s+1}</b></td><td>${f?esc(f.name)+' ('+esc(fxCode(f))+')':'Waktu '+(s+1)}</td><td><input type="time" data-tm="${s}.s" value="${hm2(mins(s))}" aria-label="Waktu ${s+1} mula"></td><td><input type="time" data-tm="${s}.e" value="${hm2(endOf(s))}" aria-label="Waktu ${s+1} tamat"></td><td class="num">${dur(s)} min</td></tr>`})()).join('')}</tbody></table></div></div>
-${splitFx().length?(()=>{const t=T2(),[la,lb]=grpLbl(),r2=rAt(KB);return `<div class="card t2card"><b>Masa ${lb.replace('T','Tahun ')} <span class="pill" style="background:#f6e3f3;color:#8a2f7c">${S.school.jenis==='gabung'?'kelas biasa & cantum':'semua kelas'}</span></b><p class="lead" style="margin:2px 0 12px;font-size:13px">${splitFx().map(f=>esc(f.name)+' ('+esc(fxCode(f))+')').join(', ')} hanya untuk <b>${la.replace('T','Tahun ')}</b>. Bagi ${lb.replace('T','Tahun ')}, waktu itu ialah <b>waktu biasa</b> (boleh diisi mata pelajaran) — tetapkan masanya di sini.</p>
+${splitFx().length?(()=>{const t=T2(),[la,lb]=grpLbl(),r2=rAt(KB);return `<div class="card t2card"><b>Masa ${lb.replace('T','Tahun ')} <span class="pill" style="background:#f6e3f3;color:#8a2f7c">${S.school.jenis==='gabung'?'kelas biasa & cantum':'semua kelas'}</span></b><p class="lead" style="margin:2px 0 12px;font-size:13px">${splitFx().map(f=>esc(f.name)+' ('+esc(fxCode(f))+')').join(', ')} hanya untuk <b>${la.replace('T','Tahun ')}</b>. Bagi ${lb.replace('T','Tahun ')}, waktu itu ialah <b>waktu biasa</b> (boleh diisi mata pelajaran) — tetapkan masanya di sini. Waktu yang tidak diubah <b>mengikut masa Tahun 1</b> secara automatik.</p>${(T2().start||(T2().slotDur||[]).some(x=>x!=null&&x!==''))?`<p style="margin:0 0 10px"><button class="btn" data-a="t2Reset">↺ Samakan semula dengan masa Tahun 1</button></p>`:''}
 
-<div class="tmw"><table class="t tmt"><thead><tr><th>Waktu</th><th>Keterangan</th><th>Mula</th><th>Tamat</th><th class="num">Tempoh</th></tr></thead><tbody>${Array.from({length:mx},(_,s)=>(s===r2?`<tr class="rh2"><td><b>R</b></td><td>Rehat <small style="color:var(--mut)">· sama untuk semua tahun</small>${endOf(r2-1,0,KB)!==mins(r2,0,null)-rMinOf()?`<small style="display:block;color:var(--bad)">⚠ Waktu ${r2} ${lb} tamat ${hm(endOf(r2-1,0,KB))}, rehat mula ${hm(mins(r2,0,null)-rMinOf())}</small>`:''}</td><td colspan="2"><b>${rehatLabel()}</b></td><td class="num">${rMinOf()} min</td></tr>`:'')+(()=>{const f=FX().find(f=>fxAll(f)&&+f.d===-1&&+f.s<=s&&s<+f.s+ +f.len),sp=splitFx().find(f=>+f.s<=s&&s<+f.s+ +f.len);return `<tr ${f?`style="background:${tint(fxCol(f),.18)}"`:''}><td><b>${s+1}</b></td><td>${f?esc(f.name)+' ('+esc(fxCode(f))+')':'Waktu '+(s+1)}${sp?` <small style="color:#8a2f7c">· waktu biasa (${esc(fxCode(sp))} untuk ${la} sahaja)</small>`:''}</td><td><input type="time" data-tm2="${s}.s" value="${hm2(mins(s,0,KB))}" ${s===r2?'disabled title="Ikut tamat rehat"':''} aria-label="${lb} waktu ${s+1} mula"></td><td><input type="time" data-tm2="${s}.e" value="${hm2(endOf(s,0,KB))}" aria-label="${lb} waktu ${s+1} tamat"></td><td class="num">${dur(s,0,KB)} min</td></tr>`})()).join('')}</tbody></table></div></div>`})():''}
+<div class="tmw"><table class="t tmt"><thead><tr><th>Waktu</th><th>Keterangan</th><th>Mula</th><th>Tamat</th><th class="num">Tempoh</th></tr></thead><tbody>${Array.from({length:mx},(_,s)=>(s===r2?`<tr class="rh2"><td><b>R</b></td><td>Rehat <small style="color:var(--mut)">· sama untuk semua tahun</small>${endOf(r2-1,0,KB)!==mins(r2,0,null)-rMinOf()?`<small style="display:block;color:var(--bad)">⚠ Waktu ${r2} ${lb} tamat ${hm(endOf(r2-1,0,KB))}, rehat mula ${hm(mins(r2,0,null)-rMinOf())}</small>`:''}</td><td colspan="2"><b>${rehatLabel()}</b></td><td class="num">${rMinOf()} min</td></tr>`:'')+(()=>{const f=FX().find(f=>fxAll(f)&&+f.d===-1&&+f.s<=s&&s<+f.s+ +f.len),sp=splitFx().find(f=>+f.s<=s&&s<+f.s+ +f.len);return `<tr ${f?`style="background:${tint(fxCol(f),.18)}"`:''}><td><b>${s+1}</b></td><td>${f?esc(f.name)+' ('+esc(fxCode(f))+')':'Waktu '+(s+1)}${sp?` <small style="color:#8a2f7c">· waktu biasa (${esc(fxCode(sp))} untuk ${la} sahaja)</small>`:''}</td><td><input type="time" data-tm2="${s}.s" value="${hm2(mins(s,0,KB))}" ${s===r2?'disabled title="Ikut tamat rehat"':''} aria-label="${lb} waktu ${s+1} mula"></td><td><input type="time" data-tm2="${s}.e" value="${hm2(endOf(s,0,KB))}" aria-label="${lb} waktu ${s+1} tamat"></td><td class="num">${dur(s,0,KB)} min${t2Own(s)?' <small style="color:#8a2f7c">(diubah)</small>':''}</td></tr>`})()).join('')}</tbody></table></div></div>`})():''}
 <div class="card"><b>Aktiviti tetap</b><p class="lead" style="margin:2px 0 10px;font-size:13px">cth. Perhimpunan (PH) pada Isnin waktu pertama untuk semua kelas, Program Pembentukan Karakter (PPK) setiap hari untuk <b>Tahun 1 sahaja</b>. Pilih <b>Untuk</b>: jika aktiviti hanya untuk Tahun 1, waktu itu menjadi <b>waktu biasa</b> bagi Tahun 2–6 (boleh diisi mata pelajaran) dan masa mereka ditetapkan dalam jadual <b>Masa Tahun 2–6</b>.</p>
 ${FX().length?`<table class="t stack"><thead><tr><th>Warna</th><th>Nama aktiviti</th><th>Singkatan</th><th>Hari</th><th>Waktu ke-</th><th>Bil. petak</th><th>Untuk</th><th></th></tr></thead><tbody>${FX().map(f=>`<tr>
 <td>${sw('fx.'+f.id,fxCol(f))}</td><td><input data-fx="${f.id}.name" value="${esc(f.name)}" style="width:100%"></td>
@@ -730,7 +734,7 @@ function dropAt(d,s,k){
   if(!DRAG)return;const l=L(DRAG.lessonId);
   if(k&&k!==l.classId){toast(`Kad ini untuk kelas ${kName(l.classId)} — letakkan pada baris ${kName(l.classId)}`,1);return}
   buildOcc();const w=why(l,d,s,DRAG.len,DRAG.pid);
-  if(w){toast('⛔ '+w,1);return}
+  if(w){toast('⛔ '+w,1);const cp=WHYP;if(cp)setTimeout(()=>{const el=document.querySelector(`.cell[data-p="${cp}"]`);if(el){el.classList.add('flash');el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});setTimeout(()=>el.classList.remove('flash'),2600)}},50);return}
   snap();if(DRAG.pid){const p=P(DRAG.pid);p.d=d;p.s=s}else S.place.push({id:uid(),lessonId:l.id,d,s,len:DRAG.len,lock:false});
   DRAG=null;save();render()}
 
@@ -1218,11 +1222,11 @@ document.addEventListener('change',e=>{
     trimPlace();save();render();return}
   if(t.dataset.tm||t.dataset.tm2){const B=!!t.dataset.tm2,[k,w]=(B?t.dataset.tm2:t.dataset.tm).split('.'),v=toMin(t.value),c=B?T2():S.cfg,r=rAt(),kx=B?KB:null;if(B&&(k==='R'||(+k===r&&w==='s'))){toast('Rehat sama untuk semua tahun — ubah dalam jadual masa Tahun 1',1);render();return}if(isNaN(v)){render();return}
     const mins=i=>MINS(i,0,kx),endOf=i=>ENDOF(i,0,kx);
-    c.slotDur=c.slotDur||[];const setD=(i,d)=>{while(c.slotDur.length<=i)c.slotDur.push(30);c.slotDur[i]=d};
+    c.slotDur=c.slotDur||[];const setD=(i,d)=>{while(c.slotDur.length<=i)c.slotDur.push(B?null:30);c.slotDur[i]=B&&d===(+(S.cfg.slotDur||[])[i]||30)?null:d};
     const bad=m=>{toast(m,1);render()};
     if(k==='R'){if(w==='s'){const d=v-mins(r-1);if(d<5||d>120)return bad('Masa rehat mula tidak sah');setD(r-1,d)}else{const d=v-endOf(r-1);if(d<0||d>120)return bad('Masa rehat tamat tidak sah');c.rehatMin=d}}
     else{const i=+k;if(w==='e'){const d=v-mins(i);if(d<5||d>120)return bad(`Masa tamat waktu ${i+1} mesti selepas ${hm(mins(i))}`);setD(i,d)}
-      else if(i===0)c.start=hm2(v);
+      else if(i===0)c.start=B&&hm2(v)===S.cfg.start?null:hm2(v);
       else if(i===r){const d=v-endOf(r-1);if(d<0||d>120)return bad('Masa mula selepas rehat tidak sah');c.rehatMin=d}
       else{const d=v-mins(i-1);if(d<5||d>120)return bad(`Masa mula waktu ${i+1} mesti selepas ${hm(mins(i-1))}`);setD(i-1,d)}}
     save();render();return}
@@ -1321,6 +1325,7 @@ document.addEventListener('click',e=>{
   else if(a==='gToggle'){S.gantiOn=S.gantiOn===false;if(!S.gantiOn&&VIEW==='ganti')VIEW='induk';save();render();toast(S.gantiOn?'✓ Fungsi Guru Ganti dihidupkan':'Fungsi Guru Ganti disembunyikan (rekod disimpan)')}
   else if(a==='pkPick'){PK=PK===id&&b.tagName==='TH'?'':id;render()}
   else if(a==='fixRehat')fixRehat();
+  else if(a==='t2Reset'){S.cfg.t2={start:null,slotDur:[]};save();render();toast('✓ Masa Tahun 2–6 kini sama dengan Tahun 1')}
   else if(a==='dupGo'){S.mode='wz';S.step=2;save();render();scrollTopWz()}
   else if(a==='tMerge'){tMerge(b.dataset.keep,b.dataset.drop)}
   else if(a==='tplDl')dlTemplate();
