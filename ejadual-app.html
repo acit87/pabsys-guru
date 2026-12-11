@@ -288,7 +288,7 @@ table.g{border-collapse:collapse;width:100%;height:100%;table-layout:fixed}
 .opt{display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--bg)}.opt input{min-height:0;width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--pri2)}.opt b{display:block}.opt small{color:var(--mut);font-size:13px}
 .g thead th span.t2{color:#b0459f;font-size:9.5px}.g th.gph{width:14px;color:var(--mut)}.g td.gp{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mut) 12%,var(--card)) 0 4px,var(--card) 4px 8px);cursor:not-allowed}
 .tmt td.t2c{color:#b0459f;font-size:13px;white-space:nowrap}.tmt td.t2c i{color:var(--mut)}
-.ppx th.hd span.t2{color:#9a3a8c}
+.ppx th.hd span.t2{color:#9a3a8c}.ppx td.fx small{display:block;font-size:8.5px;font-weight:500;opacity:.9}
 .pkw{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;padding:12px 16px 0;gap:10px}
 .pkh{margin:0}.pkh span{font-size:13px;color:var(--mut)}
 .pkg{overflow:auto!important}
@@ -301,7 +301,7 @@ table.pk{height:auto;width:max(100%,calc(110px + var(--n,50) * 27px));table-layo
 .pk tr.on td{box-shadow:inset 0 0 0 9999px color-mix(in srgb,var(--acc) 7%,transparent)}
 .pk .pkr{width:7px;min-width:7px;padding:0;background:repeating-linear-gradient(45deg,#ffe8a3 0 4px,#fff6d6 4px 8px)}
 .pk .cell{padding:2px 1px}.pk .cell b{font-size:11.5px}.pk .cell small{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk .cell .x{display:none}
-.pk td.fxc b{font-size:10.5px}
+.pk td.fxc b{font-size:10.5px}.pk td.fxc small{display:block;font-size:9px;opacity:.9}
 .pkt{background:var(--card);border-top:2px solid var(--line);margin:0 -16px;padding:10px 16px 12px}
 .pktb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}.pktb .btn{min-height:32px;padding:4px 12px;font-size:13px}
 .pktray{display:flex;flex-wrap:wrap;gap:8px;max-height:132px;overflow:auto}
@@ -418,6 +418,14 @@ const rng=a=>a.length>1&&a[a.length-1]-a[0]===a.length-1?a[0]+'–'+a[a.length-1
 const grpLbl=()=>{const ts=[...new Set(splitFx().flatMap(f=>f.tahun.map(Number)))].sort((a,b)=>a-b),rest=[1,2,3,4,5,6].filter(t=>!ts.includes(t));return ['T'+rng(ts),'T'+rng(rest)]};
 const kOfL=l=>K(l.classId);
 const ivl=(l,d,s,len)=>{const k=kOfL(l);return [mins(s,d,k),endOf(s+len-1,d,k)]};
+/* Aktiviti khas tahun (cth. PPK Tahun 1) dikendalikan oleh guru yang mengajar kelas itu tepat sebelum aktiviti.
+   Selang masa guru itu dipanjangkan hingga tamat aktiviti supaya tiada pertindihan. */
+const fxAfter=(k,d,e)=>FX().find(f=>!fxAll(f)&&fxOn(f,d)&&fxApplies(f,k)&&+f.s===e&&e<daySlots(d));
+const ivlX=(l,d,s,len)=>{const k=kOfL(l),r=ivl(l,d,s,len),f=fxAfter(k,d,s+len);if(f)r[1]=Math.max(r[1],endOf(+f.s+ +f.len-1,d,k));return r};
+const fxPrevL=(f,k,d)=>{const pid=CO[k.id]?.[d+'_'+(+f.s-1)];return pid?L(P(pid)?.lessonId):null};
+const fxSub=(f,k,d)=>{if(fxAll(f)||!k)return '';const l=fxPrevL(f,k,d);return l?M(l.subjectId)?.code||'':''};
+const fxOwner=(f,k,d)=>{const pid=CO[k.id]?.[d+'_'+(+f.s-1)];return pid?L(P(pid)?.lessonId)?.teacherId||null:null};
+const ownedFx=(tid,d,s)=>{for(const f of FX()){if(fxAll(f)||!fxOn(f,d)||+f.s!==s)continue;for(const k of S.classes)if(fxApplies(f,k)&&fxOwner(f,k,d)===tid)return {f,k}}return null};
 const hm2=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
 const toMin=v=>{const m=String(v).match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:NaN};
 const hm=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
@@ -439,7 +447,7 @@ function units(l){const n=Math.max(0,+l.perWeek||0),b=Math.min(3,Math.max(1,+l.b
 function unplaced(l){const need=units(l);S.place.filter(p=>p.lessonId===l.id).forEach(p=>{const i=need.indexOf(p.len);if(i>-1)need.splice(i,1)});return need}
 let CO={},TO={},TI={};
 function buildOcc(){CO={};TO={};TI={};for(const p of S.place){const l=L(p.lessonId);if(!l)continue;for(let k=0;k<p.len;k++){const key=p.d+'_'+(p.s+k);(CO[l.classId]??={})[key]=p.id;if(l.teacherId)(TO[l.teacherId]??={})[key]=p.id}
-  if(l.teacherId){const [a,b]=ivl(l,p.d,p.s,p.len);((TI[l.teacherId]??={})[p.d]??=[]).push([a,b,p.id])}}}
+  if(l.teacherId){const [a,b]=ivlX(l,p.d,p.s,p.len);((TI[l.teacherId]??={})[p.d]??=[]).push([a,b,p.id])}}}
 const tBusy=(tid,d,a,b,ign)=>(TI[tid]?.[d]||[]).find(x=>x[2]!==ign&&x[0]<b&&a<x[1]);
 function why(l,d,s,len,ign){
   const D=S.cfg.days[d];
@@ -449,7 +457,7 @@ function why(l,d,s,len,ign){
   for(let k=0;k<len;k++){const key=d+'_'+(s+k);
     const c=CO[l.classId]?.[key];if(c&&c!==ign){const o=L(P(c).lessonId);return `Kelas ${kName(l.classId)} sudah ada ${M(o.subjectId)?.code} pada ${D} waktu ${s+k+1}`}
     }
-  if(l.teacherId){const [a,b]=ivl(l,d,s,len),x=tBusy(l.teacherId,d,a,b,ign);if(x){const o=L(P(x[2]).lessonId);return `Bertindih: ${tName(l.teacherId)} mengajar ${M(o.subjectId)?.code} di ${kName(o.classId)} pada ${D} ${hm(x[0])}–${hm(x[1])}`}}
+  if(l.teacherId){const [a,b]=ivlX(l,d,s,len),x=tBusy(l.teacherId,d,a,b,ign);if(x){const o=L(P(x[2]).lessonId);return `Bertindih: ${tName(l.teacherId)} mengajar ${M(o.subjectId)?.code} di ${kName(o.classId)} pada ${D} ${hm(x[0])}–${hm(x[1])}`}}
   return null}
 function cleanup(){S.lessons=S.lessons.filter(l=>M(l.subjectId)&&K(l.classId)&&T(l.teacherId));S.teachers.forEach(t=>t.subjects=(t.subjects||[]).filter(M));S.place=S.place.filter(p=>L(p.lessonId))}
 const colOf=(l,view)=>(view!=='guru'&&S.colorBy!=='subjek'&&T(l.teacherId)?.color)||M(l.subjectId)?.color||'#888';
@@ -537,7 +545,7 @@ function tMerge(keepId,dropId){const keep=T(keepId),drop=T(dropId);if(!keep||!dr
   if(S.ganti){(S.ganti.abs||[]).forEach(a=>{if(a.g===dropId)a.g=keepId});Object.values(S.ganti.asg||{}).forEach(o=>Object.values(o).forEach(x=>{if(x.t===dropId)x.t=keepId;if(x.g===dropId)x.g=keepId}));if(S.ganti.cfg)S.ganti.cfg.kecuali=(S.ganti.cfg.kecuali||[]).filter(x=>x!==dropId)}
   S.teachers=S.teachers.filter(t=>t!==drop);
   let out=0;const kept=[];S.place.slice().sort((a,b)=>(b.lock?1:0)-(a.lock?1:0)).forEach(p=>{const l=L(p.lessonId);if(!l||l.teacherId!==keepId){kept.push(p);return}
-    const [a,b]=ivl(l,p.d,p.s,p.len);if(kept.some(q=>{const m=L(q.lessonId);if(!m||m.teacherId!==keepId||q.d!==p.d)return false;const [c,e]=ivl(m,q.d,q.s,q.len);return c<b&&a<e})){out++;return}kept.push(p)});
+    const [a,b]=ivlX(l,p.d,p.s,p.len);if(kept.some(q=>{const m=L(q.lessonId);if(!m||m.teacherId!==keepId||q.d!==p.d)return false;const [c,e]=ivlX(m,q.d,q.s,q.len);return c<b&&a<e})){out++;return}kept.push(p)});
   S.place=S.place.filter(p=>kept.includes(p));if(VID===dropId)VID=keepId;
   let left=0;if(out){const r=solve('isi',S.rules);S.place=r.out;left=r.fail}
   save();render();
@@ -673,7 +681,8 @@ function gridHTML(view,id,inter){
     while(s<mx){if(s===r&&d===0)h+=`<td class="rh" rowspan="${days.length}">REHAT ${kk?rehatLabel(0,kk):rehatLabel()}</td>`;
       if(s>=n){h+='<td class="off"></td>';s++;continue}
       if(kk&&gapAt(d,s,kk)){h+=`<td class="gp" title="Tiada waktu ini bagi ${esc(kk.name)}"></td>`;s++;continue}
-      const fx=fxStart(d,s,kk);if(fx){const L2=Math.min(+fx.len,n-s);h+=`<td colspan="${L2}" class="fxc" style="--fc:${fxCol(fx)};color:${inkOn(fxCol(fx))}" title="${fxTitle(fx)}"><div><b>${esc(fxCode(fx))}</b><small>${esc(fx.name)}</small></div></td>`;s+=L2;continue}
+      let fx=fxStart(d,s,kk),fk=null;if(fx&&view==='guru'&&!fxAll(fx)){const o=ownedFx(id,d,s);fx=o?o.f:null;fk=o?o.k:null}
+      if(fx){const L2=Math.min(+fx.len,n-s);h+=`<td colspan="${L2}" class="fxc" style="--fc:${fxCol(fx)};color:${inkOn(fxCol(fx))}" title="${fxTitle(fx)}${fk?' · '+esc(fk.name):''}"><div><b>${esc(fxCode(fx))}</b><small>${fk?esc(fk.name):kk&&!fxAll(fx)?(fxOwner(fx,kk,d)?esc(tCode(fxOwner(fx,kk,d))):'<i>tiada guru</i>'):esc(fx.name)}</small></div></td>`;s+=L2;continue}
       const pid=occ[d+'_'+s];
       if(pid){const p=P(pid);h+=cellTD(p,view,inter,'');s+=p.len}else{h+=`<td class="e" data-d="${d}" data-s="${s}"></td>`;s++}}
     h+='</tr>'});
@@ -689,7 +698,7 @@ function indukHTML(inter,dayList,focus){
         if(s>=n){h+='<td class="off"></td>';s++;continue}
         const fa=fxStart(d,s);if(fa&&fxAll(fa)){const L2=Math.min(+fa.len,n-s);if(ki===0)h+=`<td colspan="${L2}" rowspan="${nk}" class="fxc" style="--fc:${fxCol(fa)};color:${inkOn(fxCol(fa))}" title="${fxTitle(fa)}"><div class="v">${esc(fxCode(fa)).split('').join('<br>')}</div></td>`;s+=L2;continue}
         if(gapAt(d,s,k)){h+=`<td class="gp" title="Tiada waktu ini bagi ${esc(k.name)}"></td>`;s++;continue}
-        const fk=fxStart(d,s,k);if(fk){const L2=Math.min(+fk.len,n-s);h+=`<td colspan="${L2}" class="fxc" style="--fc:${fxCol(fk)};color:${inkOn(fxCol(fk))}" title="${fxTitle(fk)}"><div><b>${esc(fxCode(fk))}</b></div></td>`;s+=L2;continue}
+        const fk=fxStart(d,s,k);if(fk){const L2=Math.min(+fk.len,n-s),ow=fxOwner(fk,k,d);h+=`<td colspan="${L2}" class="fxc" style="--fc:${fxCol(fk)};color:${inkOn(fxCol(fk))}" title="${fxTitle(fk)} · dikendalikan ${ow?esc(tName(ow)):'(tiada guru sebelum)'}"><div><b>${esc(fxCode(fk))}</b><small>${ow?esc(tCode(ow)):''}</small></div></td>`;s+=L2;continue}
         const pid=occ[d+'_'+s];
         if(pid){const p=P(pid);h+=cellTD(p,'induk',inter,focus);s+=p.len}else{h+=`<td class="e" data-k="${k.id}" data-d="${d}" data-s="${s}"></td>`;s++}}
       h+='</tr>'})});
@@ -721,7 +730,7 @@ function vPapan(){buildOcc();const days=S.cfg.days,r=+S.cfg.rehatAfter;
   S.classes.forEach(k=>{const occ=CO[k.id]||{},lf=left(k);h+=`<tr class="${PK===k.id?'on':''}"><th class="kh" data-a="pkPick" data-id="${k.id}" title="Tunjuk kad ${esc(k.name)} sahaja">${esc(k.name)}<small>${lf?lf+' masa belum':'✓ lengkap'}</small></th>`;
     days.forEach((dn,d)=>{const n=daySlots(d);let s=0;while(s<n){if(s===r)h+='<td class="pkr"></td>';const c0=s===0?' d0':'';
       if(gapAt(d,s,k)){h+=`<td class="gp${c0}" title="Tiada waktu ini bagi ${esc(k.name)}"></td>`;s++;continue}
-      const fx=fxStart(d,s,k);if(fx){const L2=Math.min(+fx.len,n-s);h+=`<td colspan="${L2}" class="fxc${c0}" style="--fc:${fxCol(fx)};color:${inkOn(fxCol(fx))}" title="${fxTitle(fx)}"><b>${esc(fxCode(fx))}</b></td>`;s+=L2;continue}
+      const fx=fxStart(d,s,k);if(fx){const L2=Math.min(+fx.len,n-s);h+=`<td colspan="${L2}" class="fxc${c0}" style="--fc:${fxCol(fx)};color:${inkOn(fxCol(fx))}" title="${fxTitle(fx)}"><b>${esc(fxCode(fx))}</b>${fxAll(fx)||!fxOwner(fx,k,d)?'':`<small>${esc(tCode(fxOwner(fx,k,d)))}</small>`}</td>`;s+=L2;continue}
       const pid=occ[d+'_'+s];if(pid){const p=P(pid);h+=cellTD(p,'induk',true,'').replace('class="fl"',`class="fl${c0}"`);s+=p.len}
       else{h+=`<td class="e${c0}" data-k="${k.id}" data-d="${d}" data-s="${s}"></td>`;s++}}});
     h+='</tr>'});
@@ -744,7 +753,7 @@ function solve(mode,R){
     if(it>=4&&performance.now()-t0>2500)break;
     const C={},TT={},TV={},same={},cday={},tday={},out=keep.map(p=>({...p}));
     const mark=(l,d,s,len)=>{const c=C[l.classId]??={},t=l.teacherId?(TT[l.teacherId]??={}):null;for(let k=0;k<len;k++){c[d+'_'+(s+k)]=1;if(t)t[d+'_'+(s+k)]=1}
-      if(l.teacherId){const [a,b]=ivl(l,d,s,len);((TV[l.teacherId]??={})[d]??=[]).push([a,b])}
+      if(l.teacherId){const [a,b]=ivlX(l,d,s,len);((TV[l.teacherId]??={})[d]??=[]).push([a,b])}
       same[l.id+'_'+d]=(same[l.id+'_'+d]||0)+1;cday[l.classId+'_'+d]=(cday[l.classId+'_'+d]||0)+len;if(l.teacherId)tday[l.teacherId+'_'+d]=(tday[l.teacherId+'_'+d]||0)+len};
     out.forEach(p=>{const l=L(p.lessonId);if(l)mark(l,p.d,p.s,p.len)});
     const todo=[];S.lessons.forEach(l=>{if(!M(l.subjectId)||!K(l.classId))return;const need=units(l);out.filter(p=>p.lessonId===l.id).forEach(p=>{const i=need.indexOf(p.len);if(i>-1)need.splice(i,1)});need.forEach(len=>todo.push({l,len,w:ld[l.teacherId]||0,z:Math.random()}))});
@@ -757,7 +766,7 @@ function solve(mode,R){
           if(u.len>1&&s<r&&s+u.len>r)continue;
           {let bad=false;for(let k=0;k<u.len;k++)if(fxAt(d,s+k,KL)){bad=true;break}if(bad)continue}
           let ok=true;for(let k=0;k<u.len;k++){const key=d+'_'+(s+k);if(CC[key]){ok=false;break}}if(!ok)continue;
-          if(TM){const [a,b]=ivl(l,d,s,u.len);if((TV[l.teacherId]?.[d]||[]).some(x=>x[0]<b&&a<x[1]))continue}
+          if(TM){const [a,b]=ivlX(l,d,s,u.len);if((TV[l.teacherId]?.[d]||[]).some(x=>x[0]<b&&a<x[1]))continue}
           if(TM&&R.maxRun>0){let a=s,run=u.len;while(a>0&&a!==r&&TM[d+'_'+(a-1)]){run++;a--}let z=s+u.len;while(z<n&&z!==r&&TM[d+'_'+z]){run++;z++}if(run>R.maxRun)continue}
           let sc=Math.random()*3;
           if(R.spread)sc+=(same[l.id+'_'+d]||0)*80;
@@ -811,7 +820,7 @@ function ppTable(rows,view){
       if(skip(s)){s++;continue}
       if(s>=n){h+='<td class="off"></td>';s++;continue}
       if(row.k&&gapAt(row.d,s,row.k)){h+='<td class="off"></td>';s++;continue}
-      let fx=fxStart(row.d,s);if(fx&&!fxAll(fx)){const fk=row.k?fxStart(row.d,s,row.k):fx;if(fk){const L2=Math.min(+fk.len,n-s);h+=`<td colspan="${L2}" class="fx" style="background:${fxCol(fk)};color:${inkOn(fxCol(fk))}"><b>${esc(fxCode(fk))}</b></td>`;s+=L2;continue}fx=null}
+      let fx=fxStart(row.d,s);if(fx&&!fxAll(fx)){const o=row.tid?ownedFx(row.tid,row.d,s):null,fk=row.tid?(o&&o.f):row.k?fxStart(row.d,s,row.k):fx;if(fk){const L2=Math.min(+fk.len,n-s),sub=o?o.k.name:row.k&&fxOwner(fk,row.k,row.d)?tCode(fxOwner(fk,row.k,row.d)):'';h+=`<td colspan="${L2}" class="fx" style="background:${fxCol(fk)};color:${inkOn(fxCol(fk))}"><b>${esc(fxCode(fk))}</b>${sub?`<small>${esc(sub)}</small>`:''}</td>`;s+=L2;continue}fx=null}
       if(fx){const L2=Math.min(+fx.len,n-s),st=`background:${fxCol(fx)};color:${inkOn(fxCol(fx))}`;if(!shared)h+=`<td colspan="${L2}" class="fx" style="${st}"><b>${esc(fxCode(fx))}</b></td>`;else if(ri===0)h+=`<td colspan="${L2}" rowspan="${rows.length}" class="fx" style="${st}">${esc(fxCode(fx)).split('').join('<br>')}</td>`;s+=L2;continue}
       const pid=row.occ[row.d+'_'+s];
       if(pid){const p=P(pid),l=L(p.lessonId),m=M(l.subjectId),c=colOf(l,cv),sub=view==='guru'?kName(l.classId):tCode(l.teacherId);
@@ -894,7 +903,7 @@ function pgEntity(view,id){
   const title=view==='kelas'?esc(kTitle(e)):esc(e.name);
   const meta=view==='kelas'&&e.gk&&T(e.gk)?'Guru kelas: <b>'+esc(T(e.gk).name)+'</b>':'';
   const leg=ls.map(l=>{const m=M(l.subjectId);return legItem(colOf(l,cv),`<b>${esc(m.code)}</b> ${esc(m.name)} — ${view==='kelas'?esc(tName(l.teacherId)):esc(kName(l.classId))} <em>(${l.perWeek} masa)</em>`)}).join('');
-  return ppPage(title,meta,ppTable(S.cfg.days.map((dn,d)=>({label:dn,d,occ,k:view==='kelas'?K(id):null})),view),leg,5)}
+  return ppPage(title,meta,ppTable(S.cfg.days.map((dn,d)=>({label:dn,d,occ,k:view==='kelas'?K(id):null,tid:view==='guru'?id:null})),view),leg,5)}
 function pgInduk(d){
   buildOcc();const byT=S.colorBy!=='subjek';
   const leg=byT?S.teachers.filter(t=>S.lessons.some(l=>l.teacherId===t.id)).map(t=>legItem(t.color,`<b>${esc(t.code)}</b> ${esc(t.name)}`)).join(''):S.subjects.map(m=>legItem(m.color,`<b>${esc(m.code)}</b> ${esc(m.name)}`)).join('');
@@ -1063,7 +1072,7 @@ const monthCount=(tid,ym,skip)=>Object.entries(GS().asg).filter(([d])=>d.startsW
 function gStatus(iso,t,row,ignPid){const d=dayIdx(iso),{p}=row;buildOcc();
   if(t.id===row.l.teacherId)return 'self';
   for(let k=0;k<p.len;k++){if(absAt(iso,t.id,p.s+k))return 'tidak hadir'}
-  const [a,b]=ivl(row.l,d,p.s,p.len);if(tBusy(t.id,d,a,b))return 'mengajar';
+  const [a,b]=ivlX(row.l,d,p.s,p.len);if(tBusy(t.id,d,a,b))return 'mengajar';
   const asg=gGet(iso);for(const [pid,x] of Object.entries(asg)){if(pid===ignPid||x.t!==t.id)continue;const xa=x.a??mins(x.s,d),xb=x.b??endOf(x.s+(x.len||1)-1,d);if(xa<b&&a<xb)return 'ganti lain'}
   return 'kosong'}
 const relToday=(iso,tid,ign)=>Object.entries(gGet(iso)).filter(([pid,x])=>pid!==ign&&x.t===tid).reduce((a,[,x])=>a+(x.len||1),0);
@@ -1074,7 +1083,7 @@ function gBest(iso,row){const g=GS(),d=dayIdx(iso),ym=iso.slice(0,7);buildOcc();
     const kenal=S.lessons.some(l=>l.teacherId===t.id&&l.classId===row.l.classId),sama=S.lessons.some(l=>l.teacherId===t.id&&l.subjectId===row.l.subjectId);
     const sc=rt*100+monthCount(t.id,ym,iso)*6+teach*2-(kenal?30:0)-(sama?12:0)+Math.random();
     if(sc<bs){bs=sc;best=t}}return best}
-function snapRow(row,x){const {p,l,a}=row,m=M(l.subjectId),[ia,ib]=ivl(l,p.d,p.s,p.len);return Object.assign(x,{s:p.s,len:p.len,a:ia,b:ib,k:kName(l.classId),sub:m?.code||'',subN:m?.name||'',g:l.teacherId,gN:tName(l.teacherId),sb:a.sebab})}
+function snapRow(row,x){const {p,l,a}=row,m=M(l.subjectId),[ia,ib]=ivlX(l,p.d,p.s,p.len);return Object.assign(x,{s:p.s,len:p.len,a:ia,b:ib,k:kName(l.classId),sub:m?.code||'',subN:m?.name||'',g:l.teacherId,gN:tName(l.teacherId),sb:a.sebab})}
 function gAuto(iso,all){const asg=gAsg(iso),rows=gRows(iso),ids=new Set(rows.map(r=>r.p.id));
   Object.keys(asg).forEach(pid=>{if(!ids.has(pid)||(all&&!asg[pid].m))delete asg[pid]});
   rows.forEach(r=>{const x=asg[r.p.id];if(x&&(x.m||(x.t&&T(x.t))))return snapRow(r,x);const b=gBest(iso,r);asg[r.p.id]=snapRow(r,{t:b?b.id:'',m:false})});
@@ -1086,7 +1095,7 @@ function vGanti(){const g=GS(),iso=GD,d=dayIdx(iso),A=absOn(iso),rows=gRows(iso)
   const opt=(r)=>{const cur=asg[r.p.id]?.t||'';const st=S.teachers.filter(t=>t.id!==r.l.teacherId).map(t=>({t,s:gStatus(iso,t,r,r.p.id)}));const rank={kosong:0,'ganti lain':1,mengajar:2,'tidak hadir':3};st.sort((a,b)=>rank[a.s]-rank[b.s]||relToday(iso,a.t.id)-relToday(iso,b.t.id));
     return `<option value="">— Pilih guru ganti —</option><option value="-" ${cur==='-'?'selected':''}>Tiada ganti (kelas diselia / digabung)</option>`+st.map(({t,s})=>`<option value="${t.id}" ${cur===t.id?'selected':''} ${s!=='kosong'&&cur!==t.id?'disabled':''}>${esc(t.name)} · ${s==='kosong'?'kosong · '+relToday(iso,t.id,r.p.id)+' ganti hari ini':s}</option>`).join('')};
   const mtx=`<table class="gm"><thead><tr><th>Guru</th>${Array.from({length:daySlots(Math.max(d,0))},(_,s)=>(s===rA?'<th class="r">R</th>':'')+`<th>${s+1}<small>${hm(mins(s))}</small></th>`).join('')}<th>Ganti</th></tr></thead><tbody>${S.teachers.map(t=>{const rel=Object.entries(asg).filter(([,x])=>x.t===t.id);
-    return `<tr><th><i style="background:${t.color}"></i>${esc(t.name)}</th>${Array.from({length:daySlots(Math.max(d,0))},(_,s)=>{const pre=s===rA?'<td class="r"></td>':'';const f=fxAt(d,s);if(f)return pre+`<td class="fx">${esc(fxCode(f))}</td>`;
+    return `<tr><th><i style="background:${t.color}"></i>${esc(t.name)}</th>${Array.from({length:daySlots(Math.max(d,0))},(_,s)=>{const pre=s===rA?'<td class="r"></td>':'';const f0=fxAt(d,s),f=f0&&(fxAll(f0)?f0:ownedFx(t.id,d,s)?.f);if(f)return pre+`<td class="fx">${esc(fxCode(f))}</td>`;
       if(absAt(iso,t.id,s))return pre+'<td class="th" title="Tidak hadir">TH</td>';const rx=rel.find(([,x])=>s>=x.s&&s<x.s+(x.len||1));if(rx)return pre+`<td class="gt" title="Ganti ${esc(rx[1].k)}">${esc(rx[1].k)}</td>`;
       const pid=TO[t.id]?.[d+'_'+s];if(pid){const l=L(P(pid).lessonId);return pre+`<td class="aj" title="${esc(M(l.subjectId)?.name)} · ${esc(kName(l.classId))}">${esc(M(l.subjectId)?.code)}</td>`}return pre+'<td class="ks"></td>'}).join('')}<td class="n">${rel.reduce((a,[,x])=>a+(x.len||1),0)||''}</td></tr>`}).join('')}</tbody></table>`;
   return `<div class="gb"><aside class="gl">
