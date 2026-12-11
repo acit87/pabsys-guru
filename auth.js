@@ -9,6 +9,8 @@ const PAB_CONFIG = {
   wa: '60198707176',          // nombor WhatsApp untuk pembayaran / sokongan
   jenama: 'eRPH Guru',
   harga: { basic: 35, basicAsal: 80, premium: 299 },   // RM; harga sebenar dikira semula di pelayan (Edge Function)
+  // eJadual Waktu Sekolah: harga sebenar dikira di pelayan (fungsi SQL ejadual_cipta). Nilai di sini untuk paparan sahaja.
+  ejadual: { kod: 'ejadual', nama: 'eJadual Waktu Sekolah', harga: 150, hargaAsal: 499 },
   // Senarai produk yang boleh dilanggan. Subjek RPH baharu ditambah di sini apabila siap.
   produk: {
     mt1: 'eRPH Matematik Tahun 1 (KP2027)',
@@ -52,7 +54,7 @@ const PAB_CONFIG = {
     cpsv23: 'eRPH Kelas Cantum Pendidikan Seni Visual Tahun 2 & 3', csn23: 'eRPH Kelas Cantum Sains Tahun 2 & 3', csn45: 'eRPH Kelas Cantum Sains Tahun 4 & 5', csj45: 'eRPH Kelas Cantum Sejarah Tahun 4 & 5', crbt45: 'eRPH Kelas Cantum Reka Bentuk dan Teknologi Tahun 4 & 5'
     // opr: 'Guru Satu Klik (OPR & Analisis)'   // modul tambahan, disembunyikan buat masa ini
   },
-  ppk: ['ppk1'],   // Program Pembentukan Karakter KP2027 — 2027 untuk Tahun 1 sahaja, dibuka dalam ppk.html
+  ppk: ['ppk1'],   // Program Pembentukan Karakter KP2027, dibuka dalam ppk.html
   pem: ['pmbm', 'pmmt'],
   cantum: ['cbm23', 'cbm45', 'cbi23', 'cbi45', 'cmt23', 'cmt45', 'csn23', 'csn45', 'cpi23', 'cpi45', 'csj45', 'crbt45', 'cpj23', 'cpj45', 'cpk23', 'cpk45', 'cmz23', 'cpsv23', 'cpsv45'],   // Kelas bercantum (SKM), dibuka dalam cantum.html   // Program Pemulihan Khas, dibuka dalam pemulihan.html
   bayar: { fpx: false, tng: true },   // FPX: tukar kepada true selepas akaun ToyyibPay disahkan
@@ -101,11 +103,13 @@ const PAB_CONFIG = {
     if (j === 'cantum') return aliran === 'cantum';
     return aliran === 'cantum' ? [1, 6].includes(tahunOf(k)) : true; }
   function access(p, produk) { if (!p) return false; if (p.is_admin) return true; const list = [].concat(produk || []), mine = p.produk || [];
+    // eJadual: langganan berasingan (tidak dibuka oleh Premium eRPH '*'), dengan tarikh tamat sendiri
+    if (list.includes('ejadual')) return mine.includes('ejadual') && (!p.ejadual_tamat || p.ejadual_tamat >= today());
     if (!p.aktif || (p.tamat && p.tamat < today())) return false;
     if (!list.length) return true;
     return list.some(x => mine.includes(x) || (mine.includes('*') && sesuai(aliranOf(p), x))); }
   async function claim() { const s = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); try { localStorage.setItem(SID, s); } catch (e) {} await sb.rpc('set_sesi', { s }); }
-  async function logout() { if (sb) await sb.auth.signOut(); try { localStorage.removeItem(SID); } catch (e) {} location.href = 'index.html'; }
+  async function logout() { if (sb) await sb.auth.signOut(); try { localStorage.removeItem(SID); } catch (e) {} location.href = /ejadual/.test(location.pathname) ? 'ejadual.html' : 'index.html'; }
   function watch() {
     setInterval(async () => { const p = await profile(); let mine = null; try { mine = localStorage.getItem(SID); } catch (e) {}
       if (!p) return logout();
@@ -122,12 +126,14 @@ const PAB_CONFIG = {
     if (!sb) { overlay(`<h2>Tetapan belum lengkap</h2><p>Isi <b>url</b> dan <b>key</b> Supabase dalam fail auth.js. Rujuk PANDUAN.md.</p>`); return null; }
     overlay('<h2>Memeriksa akses…</h2><p>Sila tunggu sebentar.</p>');
     const p = await profile();
-    if (!p) { location.href = 'index.html?next=' + encodeURIComponent(location.pathname.split('/').pop()); return null; }
+    const EJ = [].concat(produk).includes('ejadual');
+    if (!p) { location.href = (EJ ? 'ejadual.html' : 'index.html') + '?next=' + encodeURIComponent(location.pathname.split('/').pop()); return null; }
     if (!access(p, produk)) {
-      const nm = [].concat(produk).length > 1 ? 'mana-mana subjek RPH' : (PAB_CONFIG.produk[produk] || produk);
-      overlay(`<h2>Akses belum aktif</h2><p>Akaun <b>${esc(p.email)}</b> belum mempunyai akses kepada <b>${esc(nm)}</b>${p.tamat && p.tamat < today() ? ' (langganan tamat ' + esc(p.tamat) + ')' : ''}. Langgan subjek ini untuk mengaktifkannya.</p>
-      <a class="b w" href="index.html#langgan">Langgan sekarang</a>
-      <a class="b" href="index.html">Kembali ke akaun saya</a><button class="o" type="button" id="pab-out">Log keluar</button>`);
+      const nm = EJ ? PAB_CONFIG.ejadual.nama : [].concat(produk).length > 1 ? 'mana-mana subjek RPH' : (PAB_CONFIG.produk[produk] || produk);
+      const tm = EJ ? p.ejadual_tamat : p.tamat;
+      overlay(`<h2>Akses belum aktif</h2><p>Akaun <b>${esc(p.email)}</b> belum mempunyai akses kepada <b>${esc(nm)}</b>${tm && tm < today() ? ' (langganan tamat ' + esc(tm) + ')' : ''}. ${EJ ? 'Langgan eJadual untuk mengaktifkannya.' : 'Langgan subjek ini untuk mengaktifkannya.'}</p>
+      <a class="b w" href="${EJ ? 'ejadual.html' : 'index.html#langgan'}">Langgan sekarang</a>
+      <a class="b" href="${EJ ? 'ejadual.html' : 'index.html'}">Kembali ke akaun saya</a><button class="o" type="button" id="pab-out">Log keluar</button>`);
       document.getElementById('pab-out').onclick = logout; return null;
     }
     unlock();
