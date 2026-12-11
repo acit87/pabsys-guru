@@ -83,9 +83,11 @@ dialog#pilDlg{border:0;border-radius:20px;padding:18px 20px;width:min(860px,calc
   <h3 style="margin:20px 0 8px">Pelawat yang log masuk (terkini)</h3>
   <div class="scroll"><table><thead><tr><th>Masa</th><th>Email</th><th>Laman</th><th>Peranti</th></tr></thead><tbody id="tb5"></tbody></table></div>
 </main>
+<style>.pilCepat{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.pilCepat button{min-height:40px;border-radius:999px;border:2px solid #b45309;background:#fff7ed;color:#7c2d12;font-weight:800;padding:0 14px;cursor:pointer}.pilCepat button[data-cepat=biasa]{border-color:#1d4ed8;background:#eff6ff;color:#1e3a8a}.pilCepat button[data-cepat=semuacantum]{border-color:#94a3b8;background:#f8fafc;color:#334155}</style>
 <dialog id="pilDlg" aria-labelledby="pilH">
   <div class="pilTop"><h2 id="pilH">Pilih subjek</h2><button type="button" class="o" id="pilX" aria-label="Tutup">✕</button></div>
   <p id="pilWho" class="pilWho"></p>
+  <div class="pilCepat"><b>Pilihan pantas:</b><button type="button" data-cepat="cantum">⚡ Premium Kelas Cantum</button><button type="button" data-cepat="biasa">⚡ Premium Kelas Biasa</button><button type="button" data-cepat="semuacantum">Semua subjek Kelas Cantum (individu)</button></div>
   <label class="prem"><input type="checkbox" id="pilPrem"> <b>Premium sekolah</b> <select id="pilAliran" style="margin-left:8px;min-height:32px"><option value="biasa">Kelas biasa (semua kecuali cantum)</option><option value="cantum">Kelas cantum (T1, T6, cantum T2–5)</option></select></label>
   <div class="pilTools"><input id="pilQ" type="search" placeholder="Cari subjek… (cth: matematik, tahun 3)"><button type="button" class="y" id="pilMinta">★ Tandakan yang diminta</button><button type="button" class="o" id="pilKosong">Kosongkan</button></div>
   <div id="pilList" class="pilList"></div>
@@ -356,6 +358,11 @@ const bukaPilih = id => { PIL = rows.find(x => x.id === id); delete $('#pilList'
 $('#pilQ').addEventListener('input', pilDraw); $('#pilPrem').addEventListener('change', pilKira); $('#pilAliran').addEventListener('click', e => e.stopPropagation()); $('#pilAliran').addEventListener('change', pilKira); $('#pilX').addEventListener('click', () => $('#pilDlg').close());
 $('#pilList').addEventListener('change', pilKira);
 $('#pilList').addEventListener('click', e => { const b = e.target.closest('[data-semua]'); if (!b) return; const box = b.parentElement.nextElementSibling.querySelectorAll('[data-pk]'), all = [...box].every(x => x.checked); box.forEach(x => x.checked = !all); pilKira(); });
+document.querySelector('.pilCepat').addEventListener('click', e => { const b = e.target.closest('[data-cepat]'); if (!b) return; const v = b.dataset.cepat;
+  $('#pilQ').value = ''; pilDraw();
+  if (v === 'semuacantum') { $('#pilPrem').checked = false; document.querySelectorAll('#pilList [data-pk]').forEach(c => { c.checked = /^c(bm|bi|mt|sn|pi|sj|rbt|pj|pk|mz|psv)\d\d$/.test(c.dataset.pk); }); }
+  else { $('#pilPrem').checked = true; $('#pilAliran').value = v; }
+  pilKira(); });
 $('#pilMinta').addEventListener('click', () => { $('#pilQ').value = ''; pilDraw(); (PIL.minta || []).forEach(k => { const c = document.querySelector(`#pilList [data-pk="${k}"]`); if (c) c.checked = true; }); pilKira(); });
 $('#pilKosong').addEventListener('click', () => { $('#pilQ').value = ''; pilDraw(); document.querySelectorAll('#pilList [data-pk]').forEach(c => c.checked = false); $('#pilPrem').checked = false; pilKira(); });
 $('#pilSimpan').addEventListener('click', async () => {
