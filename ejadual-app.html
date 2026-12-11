@@ -365,7 +365,7 @@ const PAL=['#e53935','#d81b60','#8e24aa','#5e35b1','#3949ab','#1e88e5','#039be5'
 const nextColor=list=>PAL.find(c=>!list.some(x=>x.color===c))||PAL[list.length%PAL.length];
 const inkOn=hx=>{const n=parseInt(String(hx).slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>165?'#10231d':'#fff'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const RULES0={spread:true,teras:true,fizikal:true,balance:true,maxRun:6};
+const RULES0={spread:true,teras:true,fizikal:true,balance:true,maxRun:6,rehatSama:true};
 const blank=()=>({ver:4,colorBy:'guru',mode:'wz',step:0,reached:0,rules:{...RULES0},school:{jenis:'biasa',name:'',kod:'',logo:'',tahun:String(new Date().getFullYear()+1),pk1:'',gb:''},cfg:{start:'07:30',daySlots:[10,10,10,10,9],slotDur:[30,30,30,30,15,30,30,30,30,30],rehatAfter:5,rehatMin:20,days:['Isnin','Selasa','Rabu','Khamis','Jumaat'],fixed:[{id:'fx1',name:'Perhimpunan',code:'PH',color:'#ffd54f',d:0,s:0,len:1},{id:'fx2',name:'Program Pembentukan Karakter',code:'PPK',color:'#d946c8',d:-1,s:4,len:1}]},teachers:[],classes:[],subjects:[],lessons:[],place:[]});
 const guessJ=n=>/^\s*(pn|puan|cik|ustazah|dr\.?\s*\(p\)|mrs|ms|miss)\b|\bbinti\b|\bbt\.?\s/i.test(n)?'P':/^\s*(en|encik|ustaz|tuan|tn|mr)\b|\bbin\b|\ba\/l\b/i.test(n)?'L':'';
 const guessKat=n=>/jasmani|\bpj\b|pjk|kesihatan|sukan/i.test(n)?'fizikal':/melayu|inggeris|english|matematik|sains|science|\bbm\b|\bbi\b|\bmt\b|cina|tamil|arab/i.test(n)?'teras':'biasa';
@@ -467,6 +467,7 @@ function why(l,d,s,len,ign){
   const kk=K(l.classId);for(let k=0;k<len;k++){const f=fxAt(d,s+k,kk);if(f)return `${D} waktu ${s+k+1} ialah ${f.name}${fxAll(f)?'':' (Tahun '+f.tahun.join(', ')+')'}`}
   if(s+len>daySlots(d))return `${D} hanya ada ${daySlots(d)} waktu`;
   const r=rAt(K(l.classId));if(len>1&&s<r&&s+len>r)return `Sesi ${len} masa tidak boleh merentas waktu rehat`;
+  if(S.rules?.rehatSama!==false){const nb=s+len===r?r:s===r?r-1:-1;if(nb>-1){const o=CO[l.classId]?.[d+'_'+nb];if(o&&o!==ign){const ol=L(P(o)?.lessonId);if(ol&&ol.subjectId===l.subjectId)return `${M(l.subjectId)?.code} sudah ada ${nb<r?'sebelum':'selepas'} rehat — mata pelajaran sama tidak boleh sebelum & selepas rehat`}}}
   for(let k=0;k<len;k++){const key=d+'_'+(s+k);
     const c=CO[l.classId]?.[key];if(c&&c!==ign){const o=L(P(c).lessonId);return `Kelas ${kName(l.classId)} sudah ada ${M(o.subjectId)?.code} pada ${D} waktu ${s+k+1}`}
     }
@@ -565,6 +566,11 @@ function tMerge(keepId,dropId){const keep=T(keepId),drop=T(dropId);if(!keep||!dr
   save();render();
   toast(`✓ ${drop.name} digabungkan ke dalam ${keep.name}`+(out?(left?` · ${left} sesi tidak muat — susun manual di Papan kerja`:` · ${out} petak bertindih disusun semula secara automatik`):''),left>0)}
 const dupCard=()=>{const d=tDups();return d.length?`<div class="card dupc"><b>⚠ ${d.length} guru mungkin ditulis dua kali</b><small>Nama yang sama dengan gelaran / ejaan berbeza dikira sebagai guru berlainan. Gabungkan supaya setiap guru hanya ada <b>satu jadual</b>.</small>${d.map(g=>`<div class="dupr">${g.map(t=>`<span><i style="background:${t.color}"></i>${esc(t.name)} <em>${loadOf(t.id)} masa</em></span>`).join('<b>=</b>')}<span class="sp" style="flex:1"></span>${g.map(t=>`<button class="btn" data-a="tMerge" data-keep="${t.id}" data-drop="${g.find(x=>x!==t).id}">Kekalkan "${esc(t.name)}"</button>`).join('')}</div>`).join('')}</div>`:''};
+/* semak: subjek sama sebelum & selepas rehat (cth. PJ 30 min sebelum + 30 min selepas) */
+function rehatViol(){if(S.rules?.rehatSama===false)return [];buildOcc();const r=rAt(),out=[];
+  S.classes.forEach(k=>S.cfg.days.forEach((_,d)=>{const a=CO[k.id]?.[d+'_'+(r-1)],b=CO[k.id]?.[d+'_'+r];if(!a||!b||a===b)return;const la=L(P(a)?.lessonId),lb=L(P(b)?.lessonId);if(la&&lb&&la.subjectId===lb.subjectId)out.push({k,d,pa:P(a),pb:P(b),m:M(la.subjectId)})}));return out}
+function fixRehat(){const v=rehatViol();if(!v.length)return;snap();let n=0;v.forEach(x=>{const rm=[x.pa,x.pb].filter(p=>!p.lock);S.place=S.place.filter(q=>!rm.includes(q));n+=rm.length});
+  const r=solve('isi',S.rules);S.place=r.out;save();render();toast(`✓ ${n} petak dialih supaya ${v.map(x=>x.m?.code+' '+x.k.name).join(', ')} tidak terbahagi oleh rehat`+(r.fail?` · ${r.fail} sesi tidak muat — susun di Papan kerja`:''),r.fail>0)}
 function w2(){const nc=nextColor(S.teachers);return `<h2>Guru</h2>${dupCard()}${XLCARD}<p class="lead">Masukkan semua guru. Setiap guru diberi <b>warna sendiri</b> supaya mudah dikenal pasti dalam jadual kelas nanti.</p>
 <div class="card"><div class="row" data-form="guru">
 <label class="f" style="flex:2">Nama guru<input name="name" required placeholder="cth. Pn. Aminah binti Ali"></label>
@@ -671,7 +677,7 @@ ${VIEW!=='induk'?'<button data-a="pv" data-k="induk">Jadual induk (semua kelas)<
 <button data-a="pv" data-k="guru">Semua jadual guru<small>${S.teachers.length} halaman A4 melintang</small></button></div></details>
 <button class="btn" data-a="setup" title="Kembali ke tetapan sekolah, guru, kelas & agihan">⚙</button>${window.EJ_ACC?`<details class="dd"><summary class="btn" title="${esc(window.EJ_ACC.nama||'')}">👤</summary><div class="menu" style="right:0;left:auto"><div class="accn"><b>${esc(window.EJ_ACC.nama||'')}</b><small>${esc(window.EJ_ACC.email||'')}</small></div><button data-a="ejLogout" style="color:var(--bad)">Log keluar</button></div></details>`:''}</header>
 ${GANTI?vGanti():VIEW==='papan'?vPapan():`<div class="wb">
-<aside class="wl"><input id="q" placeholder="Cari ${vname}…" style="width:100%;margin-bottom:10px">${VIEW!=='kelas'&&tDups().length?`<div class="dupn">⚠ ${tDups().length} guru ditulis dua kali.<button data-a="dupGo">Semak & gabung</button></div>`:''}<h4>${VIEW==='induk'?'Pilih guru untuk disusun':VIEW==='kelas'?'Kelas':'Guru'} (${ents.length})</h4>
+<aside class="wl"><input id="q" placeholder="Cari ${vname}…" style="width:100%;margin-bottom:10px">${rehatViol().length?`<div class="dupn">⚠ ${rehatViol().map(x=>`<b>${esc(x.m?.code||'')}</b> ${esc(x.k.name)} (${S.cfg.days[x.d]})`).join(', ')} terbahagi oleh rehat.<button data-a="fixRehat">Betulkan automatik</button></div>`:''}${VIEW!=='kelas'&&tDups().length?`<div class="dupn">⚠ ${tDups().length} guru ditulis dua kali.<button data-a="dupGo">Semak & gabung</button></div>`:''}<h4>${VIEW==='induk'?'Pilih guru untuk disusun':VIEW==='kelas'?'Kelas':'Guru'} (${ents.length})</h4>
 ${ents.map(e=>{const [p,n]=prog(e);return `<button class="it ${e.id===VID?'on':''}" data-a="pick" data-id="${e.id}" data-n="${esc(e.name.toLowerCase())}" ${e.color?`style="--c:${e.color}"`:''}>${n&&p>=n?'<span class="ck">✓</span>':''}${e.color?'<span class="dot"></span>':''}${esc(e.name)} ${gabTag(e)}<div class="mb"><i style="width:${n?p/n*100:0}%"></i></div></button>`}).join('')}</aside>
 <section class="wc">${VIEW==='induk'?`<div class="wct"><h2>Jadual induk</h2><div class="dseg">${['Semua',...S.cfg.days].map((x,i)=>`<button class="${INDAY===i-1?'on':''}" data-a="inday" data-i="${i-1}">${x}</button>`).join('')}</div>${ent?`<span>Guru dipilih: <b style="color:var(--ink)">${esc(ent.name)}</b> (petak berbingkai)</span>`:''}<span class="hint">💡 Tekan kanan pada petak untuk 🔒 kunci</span></div>
 <div class="gw">${indukHTML(true,INDAY<0?S.cfg.days.map((_,i)=>i):[INDAY],VID)}</div>`
@@ -762,8 +768,8 @@ function solve(mode,R){
   let best=null,tries=0;
   for(let it=0;it<80;it++){tries=it+1;
     if(it>=4&&performance.now()-t0>2500)break;
-    const C={},TT={},TV={},same={},cday={},tday={},out=keep.map(p=>({...p}));
-    const mark=(l,d,s,len)=>{const c=C[l.classId]??={},t=l.teacherId?(TT[l.teacherId]??={}):null;for(let k=0;k<len;k++){c[d+'_'+(s+k)]=1;if(t)t[d+'_'+(s+k)]=1}
+    const C={},CS={},TT={},TV={},same={},cday={},tday={},out=keep.map(p=>({...p}));
+    const mark=(l,d,s,len)=>{const c=C[l.classId]??={},cs=CS[l.classId]??={},t=l.teacherId?(TT[l.teacherId]??={}):null;for(let k=0;k<len;k++){c[d+'_'+(s+k)]=1;cs[d+'_'+(s+k)]=l.subjectId;if(t)t[d+'_'+(s+k)]=1}
       if(l.teacherId){const [a,b]=ivlX(l,d,s,len);((TV[l.teacherId]??={})[d]??=[]).push([a,b])}
       same[l.id+'_'+d]=(same[l.id+'_'+d]||0)+1;cday[l.classId+'_'+d]=(cday[l.classId+'_'+d]||0)+len;if(l.teacherId)tday[l.teacherId+'_'+d]=(tday[l.teacherId+'_'+d]||0)+len};
     out.forEach(p=>{const l=L(p.lessonId);if(l)mark(l,p.d,p.s,p.len)});
@@ -775,6 +781,7 @@ function solve(mode,R){
       for(let d=0;d<nd;d++){const n=daySlots(d);
         for(let s=0;s+u.len<=n;s++){
           if(u.len>1&&s<rr&&s+u.len>rr)continue;
+          if(R.rehatSama!==false){const nb=s+u.len===rr?rr:s===rr?rr-1:-1;if(nb>-1&&CS[l.classId]?.[d+'_'+nb]===l.subjectId)continue}
           {let bad=false;for(let k=0;k<u.len;k++)if(fxAt(d,s+k,KL)){bad=true;break}if(bad)continue}
           let ok=true;for(let k=0;k<u.len;k++){const key=d+'_'+(s+k);if(CC[key]){ok=false;break}}if(!ok)continue;
           if(TM){const [a,b]=ivlX(l,d,s,u.len);if((TV[l.teacherId]?.[d]||[]).some(x=>x[0]<b&&a<x[1]))continue}
@@ -797,6 +804,7 @@ function openAuto(){const R=S.rules;
 <label class="ck"><input type="checkbox" checked disabled><span><b>Petak 🔒 dikunci tidak diubah</b><small>Wajib</small></span></label>
 <label class="ck"><input type="checkbox" data-r="spread" ${R.spread?'checked':''}><span><b>Mata pelajaran sama tidak berulang dalam satu hari</b><small>Masa seminggu diagih ke hari yang berlainan bagi setiap kelas</small></span></label>
 <label class="ck"><input type="checkbox" data-r="teras" ${R.teras?'checked':''}><span><b>Subjek teras diutamakan pada waktu awal (sebelum rehat)</b><small>Ikut kategori "Teras" dalam langkah Mata Pelajaran</small></span></label>
+<label class="ck"><input type="checkbox" data-r="rehatSama" ${R.rehatSama!==false?'checked':''}><span><b>Mata pelajaran sama tidak diletak sebelum & selepas rehat</b><small>cth. BM waktu sebelum rehat dan BM lagi selepas rehat dalam kelas yang sama — tidak dibenarkan (juga semasa susun manual)</small></span></label>
 <label class="ck"><input type="checkbox" data-r="fizikal" ${R.fizikal?'checked':''}><span><b>Subjek amali / fizikal tidak sejurus selepas rehat</b><small>cth. Pendidikan Jasmani</small></span></label>
 <label class="ck"><input type="checkbox" data-r="balance" ${R.balance?'checked':''}><span><b>Beban guru diagih sama rata setiap hari</b><small>Elak guru terlalu padat pada hari tertentu</small></span></label>
 <label class="ck"><input type="checkbox" data-r="runOn" ${R.maxRun>0?'checked':''}><span><b>Guru tidak mengajar lebih <input type="number" data-r="maxRun" min="2" max="12" value="${R.maxRun>0?R.maxRun:6}" style="width:64px;min-height:32px;padding:2px 6px;font-size:14px"> masa berturut-turut</b><small>Waktu rehat memutuskan kiraan berturut</small></span></label>
@@ -1312,6 +1320,7 @@ document.addEventListener('click',e=>{
   else if(a==='import')$('fImport').click();
   else if(a==='gToggle'){S.gantiOn=S.gantiOn===false;if(!S.gantiOn&&VIEW==='ganti')VIEW='induk';save();render();toast(S.gantiOn?'✓ Fungsi Guru Ganti dihidupkan':'Fungsi Guru Ganti disembunyikan (rekod disimpan)')}
   else if(a==='pkPick'){PK=PK===id&&b.tagName==='TH'?'':id;render()}
+  else if(a==='fixRehat')fixRehat();
   else if(a==='dupGo'){S.mode='wz';S.step=2;save();render();scrollTopWz()}
   else if(a==='tMerge'){tMerge(b.dataset.keep,b.dataset.drop)}
   else if(a==='tplDl')dlTemplate();
