@@ -70,14 +70,14 @@ footer{font-size:13px}
 </head>
 <body>
 <nav>
-  <a class="logo" href="index.html"><i style="background:none;padding:0;overflow:hidden;width:48px;height:48px;border-radius:13px;box-shadow:0 6px 18px -6px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.18)"><img src="logo-erph.jpg" alt="" width="48" height="48" style="width:100%;height:100%;object-fit:cover;display:block"></i>Pembentukan Karakter</a>
+  <a class="logo" href="index.html"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg></i>Pembentukan Karakter</a>
   <div class="lk"><a href="#app">Borang</a><a href="rph.html">eRPH subjek</a></div>
   <a class="btn y" href="index.html">Akaun saya</a>
 </nav>
 <header class="band hero"><div class="in">
   <span class="pill"><b>KP2027</b> Modul Bimbingan Guru · Sekolah Rendah</span>
   <h1>Program Pembentukan Karakter</h1>
-  <p class="lead">42 amalan setahun bagi setiap tahun, sudah diagihkan mengikut takwim 2027. Pilih tahun dan hari pelaksanaan: borang aktiviti 15 minit terus terisi dengan elemen, nilai, kod amalan, fokus dan cadangan situasi.</p>
+  <p class="lead">Pada 2027 program ini dilaksanakan untuk <b>murid Tahun 1</b>, 15 minit sebelum waktu rehat. 42 amalan sudah diagihkan mengikut takwim 2027. Pilih hari pelaksanaan: borang aktiviti 15 minit terus terisi dengan elemen, nilai, kod amalan, fokus dan cadangan situasi.</p>
   <div class="els"><div><b>Penyayang</b>12 amalan</div><div><b>Berdaya Tahan</b>9 amalan</div><div><b>Berupaya Memimpin</b>12 amalan</div><div><b>Warganegara Aktif</b>9 amalan</div></div>
 </div></header>
 
@@ -89,7 +89,7 @@ footer{font-size:13px}
       <label>Tahun</label><div class="seg" id="thn"></div>
       <label>Kumpulan negeri</label><div class="seg" id="grp"><button type="button" data-g="B" aria-pressed="true">B (Isnin–Jumaat)</button><button type="button" data-g="A" aria-pressed="false">A (Ahad–Khamis)</button></div>
       <label>Hari pelaksanaan setiap minggu</label><div class="seg" id="hari"></div>
-      <div class="two"><div><label for="m1">Masa mula</label><input id="m1" type="time" value="07:30"></div><div><label for="m2">Masa tamat</label><input id="m2" type="time" value="07:45"></div></div>
+      <div class="two"><div><label for="m1">Masa mula <span style="font-weight:500;color:#64748b">(15 minit sebelum rehat)</span></label><input id="m1" type="time" value="09:45"></div><div><label for="m2">Masa tamat</label><input id="m2" type="time" value="10:00"></div></div>
       <label for="kelas">Kelas</label><input id="kelas" placeholder="cth: 1 Bestari">
       <label for="guru">Nama guru</label><input id="guru">
       <label for="sek">Nama sekolah</label><input id="sek">
@@ -141,7 +141,7 @@ const WEEKS = (() => { const out = []; let n = 0; for (let m = D(1,4); m <= D(11
 
 // ================= KEADAAN =================
 let ALLOW = [1,2,3,4,5,6];
-const S = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem('ppk-s') || '{}'); } catch (e) {} return Object.assign({t:1, g:'B', h:1, m1:'07:30', m2:'07:45', kelas:'', guru:'', sek:'', i:0, v:'b'}, s); })();
+const S = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem('ppk-s') || '{}'); } catch (e) {} return Object.assign({t:1, g:'B', h:1, m1:'09:45', m2:'10:00', kelas:'', guru:'', sek:'', i:0, v:'b'}, s); })();
 const keep = () => { try { localStorage.setItem('ppk-s', JSON.stringify(S)); } catch (e) {} };
 const catKey = (t, kod) => 'ppk-c-' + t + '-' + kod;
 const getCat = (t, kod) => { try { return localStorage.getItem(catKey(t, kod)) || ''; } catch (e) { return ''; } };
@@ -196,7 +196,7 @@ const jadualPages = (t, M) => { const P = plan(t), rows = []; let last = 0;
 // ================= PAPARAN =================
 const scaleFit = () => { const v = $('.view'), s = $('#pv'), w = v.clientWidth - 32, k = Math.min(1, w / 794); s.style.transform = `scale(${k})`; s.style.height = (s.scrollHeight * k) + 'px'; s.style.width = '794px'; };
 const draw = () => { keep(); const P = plan(S.t); S.i = Math.max(0, Math.min(S.i, P.length - 1));
-  $('#thn').innerHTML = [1,2,3,4,5,6].map(t => `<button type="button" data-t="${t}" aria-pressed="${S.t === t}" ${ALLOW.includes(t) ? '' : 'disabled title="Belum dilanggan"'}>Tahun ${t}</button>`).join('');
+  S.t = 1; $('#thn').innerHTML = [1].map(t => `<button type="button" data-t="${t}" aria-pressed="${S.t === t}" ${ALLOW.includes(t) ? '' : 'disabled title="Belum dilanggan"'}>Tahun ${t}</button>`).join('');
   document.querySelectorAll('#grp button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === S.g));
   const hs = S.g === 'A' ? [0,1,2,3,4] : [1,2,3,4,5]; if (!hs.includes(S.h)) S.h = hs[0];
   $('#hari').innerHTML = hs.map(h => `<button type="button" data-h="${h}" aria-pressed="${S.h === h}">${HARI[h]}</button>`).join('');
