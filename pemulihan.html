@@ -154,7 +154,10 @@ const range = (w, g) => { const s = g === 'A' ? add(w.mon, -1) : w.mon, e = g ==
 // ================= KEADAAN =================
 let ALLOW = ['bm', 'mt'];
 const S = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem('pem-s') || '{}'); } catch (e) {} return Object.assign({s:'bm', g:'B', d:[1,2,3,4,5], m1:'08:00', m2:'09:00', kelas:'', bil:'', guru:'', sek:'', mula:{bm:0, mt:0}, i:0, v:'r'}, s); })();
-const keep = () => { try { localStorage.setItem('pem-s', JSON.stringify(S)); } catch (e) {} };
+// Data peribadi (nama guru, sekolah, kelas, bilangan murid) tidak disimpan kekal dalam pelayar — hanya semasa mengisi
+const PERIBADI = ['guru', 'sek', 'kelas', 'bil'];
+const keep = () => { try { const o = {...S}; PERIBADI.forEach(k => delete o[k]); localStorage.setItem('pem-s', JSON.stringify(o)); } catch (e) {} };
+PERIBADI.forEach(k => { S[k] = ''; }); keep();
 
 // ================= SENARAI PELAJARAN =================
 const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
@@ -357,7 +360,7 @@ $('#dlYear').addEventListener('click', dlYear); $('#dlYear2').addEventListener('
 const mula = p => { const all = p.is_admin || (p.produk || []).includes('*');
   ALLOW = ['bm', 'mt'].filter(s => all || (p.produk || []).includes(KOD[s]));
   const h = (location.hash.match(/pm(bm|mt)/) || [])[1]; if (h && ALLOW.includes(h)) S.s = h;
-  if (!S.guru && p.nama) S.guru = p.nama; if (!S.sek && p.sekolah) S.sek = p.sekolah; $('#guru').value = S.guru; $('#sek').value = S.sek; draw(); };
+  $('#guru').value = S.guru; $('#sek').value = S.sek; draw(); };   // nama guru & sekolah tidak diisi automatik
 window.PEMAPP = { mula, plan, LES, S };
 if (window.PAB && PAB.gate && !window.PEM_TEST) PAB.gate(['pmbm', 'pmmt']).then(p => { if (p) mula(p); });
 }

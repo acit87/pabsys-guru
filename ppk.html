@@ -143,10 +143,14 @@ const WEEKS = (() => { const out = []; let n = 0; for (let m = D(1,4); m <= D(11
 // ================= KEADAAN =================
 let ALLOW = [1,2,3,4,5,6];
 const S = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem('ppk-s') || '{}'); } catch (e) {} return Object.assign({t:1, g:'B', h:1, m1:'09:45', m2:'10:00', kelas:'', guru:'', sek:'', i:0, v:'b'}, s); })();
-const keep = () => { try { localStorage.setItem('ppk-s', JSON.stringify(S)); } catch (e) {} };
+// Data peribadi (nama guru, sekolah, kelas, bilangan murid) tidak disimpan kekal dalam pelayar — hanya semasa mengisi
+const PERIBADI = ['guru', 'sek', 'kelas', 'bil'];
+const keep = () => { try { const o = {...S}; PERIBADI.forEach(k => delete o[k]); localStorage.setItem('ppk-s', JSON.stringify(o)); } catch (e) {} };
+PERIBADI.forEach(k => { S[k] = ''; }); keep();
 const catKey = (t, kod) => 'ppk-c-' + t + '-' + kod;
-const getCat = (t, kod) => { try { return localStorage.getItem(catKey(t, kod)) || ''; } catch (e) { return ''; } };
-const setCat = (t, kod, v) => { try { v ? localStorage.setItem(catKey(t, kod), v) : localStorage.removeItem(catKey(t, kod)); } catch (e) {} };
+const getCat = (t, kod) => { try { return sessionStorage.getItem(catKey(t, kod)) || ''; } catch (e) { return ''; } };
+const setCat = (t, kod, v) => { try { v ? sessionStorage.setItem(catKey(t, kod), v) : sessionStorage.removeItem(catKey(t, kod)); } catch (e) {} };
+try { Object.keys(localStorage).filter(k => k.startsWith('ppk-c-')).forEach(k => localStorage.removeItem(k)); } catch (e) {}   // buang catatan lama yang tersimpan kekal
 
 // ================= JADUAL: 42 amalan diagih bergilir-gilir ikut elemen =================
 const order = t => { const by = {E1:[], E2:[], E3:[], E4:[]}; AM.filter(a => a.tahun === t).forEach(a => by[a.el].push(a));
@@ -336,7 +340,7 @@ const KOD = [1,2,3,4,5,6].map(t => 'ppk' + t);
 const mula = p => { const all = p.is_admin || (p.produk || []).includes('*');
   ALLOW = [1,2,3,4,5,6].filter(t => all || (p.produk || []).includes('ppk' + t));
   const h = (location.hash.match(/ppk(\d)/) || [])[1]; if (h && ALLOW.includes(+h)) S.t = +h; else if (!ALLOW.includes(S.t)) S.t = ALLOW[0];
-  if (!S.guru && p.nama) S.guru = p.nama; if (!S.sek && p.sekolah) S.sek = p.sekolah; $('#guru').value = S.guru; $('#sek').value = S.sek; draw(); };
+  $('#guru').value = S.guru; $('#sek').value = S.sek; draw(); };   // nama guru & sekolah tidak diisi automatik
 window.PPKAPP = { mula, draw, plan, S };
 if (window.PAB && PAB.gate && !window.PPK_TEST) PAB.gate(KOD).then(p => { if (p) mula(p); });
 }
