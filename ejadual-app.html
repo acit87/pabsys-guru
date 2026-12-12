@@ -1443,14 +1443,20 @@ try{render()}catch(err){console.error(err);showCrash(err&&err.message||String(er
       var ct=r.data?+r.data.dikemaskini||0:0,lt=0;try{lt=tsOf(JSON.parse(localStorage.getItem(LSK)||'null'))}catch(e){}
       if(ct>lt&&ct>lastPush)show('Ada kemas kini daripada komputer lain','new','Muat semula',function(){tarik().then(function(){location.reload()})})}catch(e){}}
   async function tarik(){var r=await P.sb.from('ejadual_data').select('data').eq('pengguna',UID).maybeSingle();if(r.error)throw r.error;if(r.data&&r.data.data)localStorage.setItem(LSK,JSON.stringify(r.data.data));return r.data}
-  P.gate('ejadual').then(async function(p){if(!p)return;UID=p.id;window.EJ_UID=p.id;window.EJ_ACC={nama:p.nama||p.email,email:p.email,logout:function(){if(pending){clearTimeout(timer);push().then(function(){P.logout()})}else P.logout()}};LSK='ejadual_v1_'+p.id;
+  P.gate('ejadual').then(async function(p){if(!p)return;UID=p.id;window.EJ_UID=p.id;window.EJ_ACC={nama:p.nama||p.email,email:p.email,logout:function(){function out(){if(!pending&&!noTable){try{localStorage.removeItem(LSK)}catch(e){}}P.logout()}if(pending){clearTimeout(timer);push().then(out)}else out()}};LSK='ejadual_v1_'+p.id;
     var local=null,cloud=null,err=null;
     try{local=JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){}
-    if(!local){try{local=JSON.parse(localStorage.getItem('ejadual_v1')||'null')}catch(e){}}
+    var legacy=null;if(!local){try{legacy=JSON.parse(localStorage.getItem('ejadual_v1')||'null')}catch(e){}}
     show('☁ Memuatkan data akaun…');
     try{var r=await P.sb.from('ejadual_data').select('data').eq('pengguna',UID).maybeSingle();if(r.error)throw r.error;cloud=r.data&&r.data.data}catch(e){err=e;console.error(e)}
     if(cloud&&(!local||tsOf(cloud)>=tsOf(local))){localStorage.setItem(LSK,JSON.stringify(cloud));show('☁ Data akaun dimuatkan');setTimeout(function(){if(st.className==='')st.style.display='none'},2500)}
     else if(local){try{localStorage.setItem(LSK,JSON.stringify(local))}catch(e){}if(!err){pending=JSON.stringify(local);push()}}
+    else if(legacy&&!err){var nm=String((legacy.school&&legacy.school.name)||'tanpa nama').replace(/[<>&"]/g,'');st.style.display='none';
+      var lg=document.createElement('div');lg.id='ejLegacy';lg.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:8100;background:#8a6a00;color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:92vw;font:600 13px Lexend,Inter,system-ui,sans-serif;box-shadow:0 10px 24px -10px #0008';
+      lg.innerHTML='<span>Ada jadual lama dalam pelayar ini: <b>'+nm+'</b>. Adakah ini sekolah anda?</span><button type="button" data-y style="border:0;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer">Ya, guna</button><button type="button" data-n style="border:0;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer">Bukan</button>';
+      document.body.appendChild(lg);
+      lg.querySelector('[data-y]').onclick=function(){localStorage.setItem(LSK,JSON.stringify(legacy));try{localStorage.removeItem('ejadual_v1')}catch(e){}pending=JSON.stringify(legacy);push().then(function(){location.reload()})};
+      lg.querySelector('[data-n]').onclick=function(){lg.remove()}}
     else st.style.display='none';
     if(err){noTable=/ejadual_data|relation|schema cache|PGRST205|42P01/i.test(err.message||err.code||'');show(noTable?'⚠ Simpanan awan belum disediakan — data hanya dalam pelayar ini':'⚠ Tidak dapat memuatkan data akaun — guna data dalam pelayar ini','err')}
     window.EJ_START()})})();
