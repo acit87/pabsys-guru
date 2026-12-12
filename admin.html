@@ -370,7 +370,9 @@ $('#pilSimpan').addEventListener('click', async () => {
   const resit = $('#resOn').checked && list.length > 0, sen = Math.round(parseFloat($('#resRM').value || '0') * 100);
   if (resit && !(sen >= 0)) { msg('Isi jumlah bayaran untuk resit.', 1); return; }
   const btn = $('#pilSimpan'); btn.disabled = true;
-  const alr = $('#pilAliran').value === 'cantum' ? 'cantum' : 'biasa', upd = { produk: list, aktif: list.length > 0, tamat, minta: (r.minta || []).filter(k => !list.includes(k) && !pr) };
+  // eJadual ialah langganan berasingan: kekalkan jika pengguna sudah ada, jangan terpadam semasa pilih subjek eRPH
+  const ejKeep = (r.produk || []).includes('ejadual') ? ['ejadual'] : [];
+  const alr = $('#pilAliran').value === 'cantum' ? 'cantum' : 'biasa', upd = { produk: [...list, ...ejKeep], aktif: list.length > 0 || ejKeep.length > 0, tamat, minta: (r.minta || []).filter(k => (!list.includes(k) && !pr) || k === 'ejadual') };
   if (pr) upd.aliran = alr;
   const { error: e0 } = await P.sb.from('profiles').update(upd).eq('id', r.id);
   if (!e0 && pr && r.kod_sekolah && (r.aliran || 'biasa') !== alr) { await P.sb.from('sekolah').update({ aliran: alr }).eq('kod', r.kod_sekolah); await P.sb.from('profiles').update({ aliran: alr }).eq('kod_sekolah', r.kod_sekolah); }
