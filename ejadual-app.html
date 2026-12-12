@@ -569,7 +569,7 @@ ${FX().length?`<table class="t stack"><thead><tr><th>Warna</th><th>Nama aktiviti
 <td class="num"><button class="btn d" data-a="fxDel" data-id="${f.id}">Buang</button></td></tr>`).join('')}</tbody></table>`:'<p class="lead" style="margin:0">Tiada aktiviti tetap.</p>'}
 <p style="margin:10px 0 0"><button class="btn" data-a="fxAdd">+ Tambah aktiviti tetap</button></p></div>`}
 
-const XLCARD=`<div class="card xlc"><span class="xli">📊</span><div><b>Ada senarai agihan tugas dalam Excel?</b><small>Muat turun templat (Nama Guru, Kelas, Mata Pelajaran, Jumlah Waktu Seminggu), isi, kemudian muat naik semula. Guru, kelas, subjek & agihan diisi sendiri dan jadual terus dijana.</small></div><button class="btn" data-a="tplDl">⬇ Templat Excel</button><button class="btn p" data-a="tplUp">⬆ Muat naik agihan</button></div>`;
+const XLCARD=`<div class="card xlc"><span class="xli">📊</span><div><b>Ada senarai agihan tugas dalam Excel?</b><small>Muat turun templat (Nama Guru, Kelas, Mata Pelajaran, Masa Seminggu), isi, kemudian muat naik semula. Guru, kelas, subjek & agihan diisi sendiri dan jadual terus dijana.</small></div><button class="btn" data-a="tplDl">⬇ Templat Excel</button><button class="btn p" data-a="tplUp">⬆ Muat naik agihan</button></div>`;
 /* ---------- susunan kelas & guru sama ---------- */
 const kMin=k=>{const t=(k.tahun||[]).map(Number).filter(Boolean);if(t.length)return Math.min(...t);const m=String(k.name).match(/[1-6]/);return m?+m[0]:9};
 const sortK=()=>{S.classes.sort((a,b)=>kMin(a)-kMin(b)||(a.tahun||[]).length-(b.tahun||[]).length||String(a.name).localeCompare(String(b.name),'ms',{numeric:true}))};
@@ -650,13 +650,13 @@ ${S.teachers.map(x=>{const n=loadOf(x.id),o=n>+x.max;return `<button class="agi 
 <section>
 <div class="card agh" style="--c:${t.color}"><span class="big" style="background:${t.color};color:${inkOn(t.color)}">${esc(t.code)}</span><div style="flex:1"><small style="color:var(--mut)">Guru ${idx} daripada ${S.teachers.length}${t.done?' · <b style="color:var(--ok)">✓ telah disimpan</b>':''}</small><br><b style="font-size:20px">${esc(t.name)}</b><br><span style="color:${over?'var(--bad)':'var(--mut)'}">Jumlah ${tl} masa seminggu${tl?' ('+jam(tl)+')':''} · had ${t.max} masa${over?' — melebihi had!':''}</span></div></div>
 ${subs.map((sid,i)=>{const m=M(sid),ls=S.lessons.filter(l=>l.teacherId===t.id&&l.subjectId===sid),sum=ls.reduce((a,l)=>a+ +l.perWeek,0);return `<div class="card subj" style="--c:${m.color}">
-<h3><span class="pill" style="background:${m.color};color:${inkOn(m.color)}">${i+1}</span> ${esc(m.name)} <small style="color:var(--mut);font-weight:400">${esc(m.code)} · ${sum} masa</small><span style="flex:1"></span><button class="btn d" data-a="agSub" data-id="${sid}" style="min-height:36px">✕ Buang</button></h3>
+<h3><span class="pill" style="background:${m.color};color:${inkOn(m.color)}">${i+1}</span> ${esc(m.name)} <small style="color:var(--mut);font-weight:400">${esc(m.code)} · ${jam(sum)} seminggu</small><span style="flex:1"></span><button class="btn d" data-a="agSub" data-id="${sid}" style="min-height:36px">✕ Buang</button></h3>
 <p class="lead" style="margin:12px 0 8px;font-size:13px">Kelas yang diajar <small>(tekan untuk pilih — boleh pilih kelas Tahap 1 dan Tahap 2 sekali gus)</small></p>
 <div class="tg">${S.classes.map(k=>{const on=ls.some(l=>l.classId===k.id),oth=S.lessons.filter(l=>l.subjectId===sid&&l.classId===k.id&&l.teacherId!==t.id).map(l=>tCode(l.teacherId));return `<button class="${on?'on':''}" data-a="agKls" data-s="${sid}" data-id="${k.id}" style="--c:${t.color};${on?'color:'+inkOn(t.color):''}" ${oth.length?`title="Juga diajar oleh ${esc(oth.join(', '))}"`:''}>${on?'✓ ':''}${esc(k.name)}${oth.length?` <small>· ${esc(oth.join(', '))}</small>`:''}</button>`}).join('')}</div>
-${ls.length?`<p class="lead" style="margin:14px 0 0;font-size:13px">Bilangan masa seminggu & susunan setiap sesi</p>`+ls.map(l=>`<div class="lrow"><b>${esc(kName(l.classId))}</b>
-<span class="stp"><button data-a="agPer" data-id="${l.id}" data-d="-1" aria-label="Kurang">−</button><input type="number" min="1" max="40" inputmode="numeric" data-per="${l.id}" value="${l.perWeek}" aria-label="Jumlah masa seminggu ${esc(kName(l.classId))}"><button data-a="agPer" data-id="${l.id}" data-d="1" aria-label="Tambah">+</button></span>
-<span class="bseg">${[1,2,3].map(n=>`<button class="${(+l.block||1)===n?'on':''}" data-a="agBlk" data-id="${l.id}" data-b="${n}" title="${n} masa = ${jam(n)}, ambil ${n} petak berturut">${n} masa<small style="display:block;font-size:11px;opacity:.8">${jam(n)}</small></button>`).join('')}</span>
-<small style="color:var(--mut)">${l.perWeek} masa = ${jam(+l.perWeek)} seminggu<br>${sesiTxt(l)}</small></div>`).join(''):'<p class="lead" style="margin:10px 0 0;font-size:13px;color:var(--bad)">Pilih sekurang-kurangnya satu kelas.</p>'}</div>`}).join('')}
+${ls.length?`<p class="lead" style="margin:14px 0 0;font-size:13px">Pilih <b>masa seminggu</b> dan <b>panjang setiap sesi</b> (30 minit atau 1 jam)</p>`+ls.map(l=>`<div class="lrow"><b>${esc(kName(l.classId))}</b>
+<label class="f" style="margin:0">Masa seminggu<select data-per="${l.id}" aria-label="Masa seminggu ${esc(kName(l.classId))}">${Array.from({length:40},(_,q)=>q+1).map(n=>`<option value="${n}" ${n===+l.perWeek?'selected':''}>${jam(n)}</option>`).join('')}</select></label>
+<span class="f" style="margin:0"><span style="font-size:13px;color:var(--mut)">Setiap sesi</span><span class="bseg">${[1,2,...((+l.block||1)===3?[3]:[])].map(n=>`<button class="${(+l.block||1)===n?'on':''}" data-a="agBlk" data-id="${l.id}" data-b="${n}">${n===1?'30 minit':jam(n)}</button>`).join('')}</span></span>
+<small style="color:var(--mut)">= ${sesiTxt(l)}<br>(${l.perWeek} petak seminggu)</small></div>`).join(''):'<p class="lead" style="margin:10px 0 0;font-size:13px;color:var(--bad)">Pilih sekurang-kurangnya satu kelas.</p>'}</div>`}).join('')}
 ${pick?`<div class="card"><b>${subs.length?'Tambah mata pelajaran lain':'Pilih mata pelajaran yang diajar'}</b><p class="lead" style="margin:2px 0 12px;font-size:13px">Tekan satu mata pelajaran.</p>
 <div class="tg">${free.map(m=>`<button data-a="agSub" data-id="${m.id}" style="--c:${m.color}">${esc(m.name)} <small>${esc(m.code)}</small></button>`).join('')||'<span class="lead">Semua mata pelajaran sudah dipilih.</span>'}</div>
 ${subs.length?'<p style="margin:12px 0 0"><button class="btn" data-a="agMoreX">Batal</button></p>':''}</div>`:(free.length?`<button class="more" data-a="agMore">+ Tambah mata pelajaran lain untuk ${esc(t.name)}</button>`:'')}
@@ -798,7 +798,7 @@ function solve(mode,R){
       if(l.teacherId){const [a,b]=ivlX(l,d,s,len);((TV[l.teacherId]??={})[d]??=[]).push([a,b])}
       same[l.id+'_'+d]=(same[l.id+'_'+d]||0)+1;cday[l.classId+'_'+d]=(cday[l.classId+'_'+d]||0)+len;if(l.teacherId)tday[l.teacherId+'_'+d]=(tday[l.teacherId+'_'+d]||0)+len};
     out.forEach(p=>{const l=L(p.lessonId);if(l)mark(l,p.d,p.s,p.len)});
-    const todo=[];S.lessons.forEach(l=>{if(!M(l.subjectId)||!K(l.classId))return;const b=Math.min(3,Math.max(1,+l.block||1)),rem=Math.max(0,(+l.perWeek||0)-out.filter(p=>p.lessonId===l.id).reduce((a,p)=>a+p.len,0)),need=R.campur!==false&&b>1?mixU(rem,b,nd):units({perWeek:rem,block:b});need.forEach(len=>todo.push({l,len,w:ld[l.teacherId]||0,z:Math.random()}))});
+    const todo=[];S.lessons.forEach(l=>{if(!M(l.subjectId)||!K(l.classId))return;const b=Math.min(3,Math.max(1,+l.block||1)),rem=Math.max(0,(+l.perWeek||0)-out.filter(p=>p.lessonId===l.id).reduce((a,p)=>a+p.len,0)),need=units({perWeek:rem,block:b});need.forEach(len=>todo.push({l,len,w:ld[l.teacherId]||0,z:Math.random()}))});
     const fzP=u=>isFiz(M(u.l.subjectId))?1:0;
     todo.sort((a,b)=>fzP(b)-fzP(a)||b.len-a.len||(b.w-a.w)*(it?0.6+Math.random():1)||a.z-b.z);
     let fail=0,pen=0;
@@ -837,7 +837,7 @@ function openAuto(){const R=S.rules;
 <label class="ck"><input type="checkbox" data-r="rapat" ${R.rapat!==false?'checked':''}><span><b>Rapatkan jadual kelas (tiada lompong)</b><small>Waktu kosong diletak di hujung hari, bukan di tengah — kelas tidak menunggu tanpa guru</small></span></label>
 <label class="ck"><input type="checkbox" data-r="rehatSama" ${R.rehatSama!==false?'checked':''}><span><b>Mata pelajaran sama tidak diletak sebelum & selepas rehat</b><small>cth. BM waktu sebelum rehat dan BM lagi selepas rehat dalam kelas yang sama — tidak dibenarkan (juga semasa susun manual)</small></span></label>
 <label class="ck"><input type="checkbox" checked disabled><span><b>Pendidikan Jasmani (PJ) hanya sebelum rehat</b><small>Wajib — PJ tidak diletak selepas rehat. PJ sedia ada selepas rehat akan dialih semula</small></span></label>
-<label class="ck"><input type="checkbox" data-r="campur" ${R.campur!==false?'checked':''}><span><b>Campur sesi 1 jam & 30 minit (selang-seli)</b><small>Untuk jana automatik sahaja — subjek tidak semuanya 1 jam dalam sehari; sebahagian dipecah kepada 30 minit</small></span></label>
+<label class="ck"><input type="checkbox" data-r="campur" ${R.campur!==false?'checked':''}><span><b>Selang-seli subjek 1 jam & 30 minit</b><small>Untuk jana automatik sahaja — dalam sehari, subjek 1 jam diselang-seli dengan subjek 30 minit. Saiz petak setiap subjek ikut tetapan Agihan Tugas (tidak dipecah)</small></span></label>
 <label class="ck"><input type="checkbox" data-r="balance" ${R.balance?'checked':''}><span><b>Beban guru diagih sama rata setiap hari</b><small>Elak guru terlalu padat pada hari tertentu</small></span></label>
 <label class="ck"><input type="checkbox" data-r="runOn" ${R.maxRun>0?'checked':''}><span><b>Guru tidak mengajar lebih <input type="number" data-r="maxRun" min="2" max="12" value="${R.maxRun>0?R.maxRun:6}" style="width:64px;min-height:32px;padding:2px 6px;font-size:14px"> masa berturut-turut</b><small>Waktu rehat memutuskan kiraan berturut</small></span></label>
 <div class="modes"><button data-a="runAuto" data-m="isi"><b>Isi yang belum disusun sahaja</b><small>Susunan sedia ada dikekalkan</small></button>
@@ -851,7 +851,14 @@ function rapat(){let moved=0,g=0,again=true;
     outer:for(const k of S.classes)for(let d=0;d<S.cfg.days.length;d++){const n=daySlots(d),occ=CO[k.id]||{};let last=-1;for(let s=0;s<n;s++)if(occ[d+'_'+s])last=s;
       for(let e=0;e<last;e++){if(occ[d+'_'+e]||fxAt(d,e,k))continue;
         const cands=S.place.filter(p=>p.d===d&&p.s>e&&!p.lock&&L(p.lessonId)?.classId===k.id).sort((a,b)=>b.s-a.s);
-        for(const p of cands){const l=L(p.lessonId);if(why(l,d,e,p.len,p.id))continue;p.s=e;moved++;again=true;break outer}}}}
+        for(const p of cands){const l=L(p.lessonId);if(why(l,d,e,p.len,p.id))continue;p.s=e;moved++;again=true;break outer}
+        /* anjak semua petak selepas lompong ke kiri */
+        let gl=0;while(e+gl<n&&!occ[d+'_'+(e+gl)]&&!fxAt(d,e+gl,k))gl++;
+        const tail=cands.slice().sort((a,b)=>a.s-b.s);if(!tail.length||S.place.some(p=>p.d===d&&p.s>e&&p.lock&&L(p.lessonId)?.classId===k.id))continue;
+        const bak=S.place;S.place=S.place.filter(p=>!tail.includes(p));let ok=true;
+        for(const p of tail){buildOcc();if(why(L(p.lessonId),d,p.s-gl,p.len)){ok=false;break}S.place.push({...p,s:p.s-gl})}
+        if(ok){moved+=tail.length;again=true;break outer}S.place=bak;buildOcc()}}}
+
   return moved}
 function runAuto(mode){
   $('dlg').classList.remove('show');toast('Sedang menjana… sila tunggu');
@@ -1045,21 +1052,24 @@ const SUBKOD=[[/bahasa\s*melayu/i,'BM'],[/bahasa\s*inggeris|english/i,'BI'],[/ba
 const nrm=s=>String(s??'').toLowerCase().replace(/[.\s]+/g,' ').trim();
 function subCode(n){const f=SUBKOD.find(([r])=>r.test(n));if(f)return f[1];const w=String(n).replace(/[^A-Za-z\s]/g,'').split(/\s+/).filter(x=>x&&!/^(dan|&)$/i.test(x));return (w.length>1?w.map(x=>x[0]).join(''):String(n).slice(0,3)).toUpperCase().slice(0,4)||'MP'}
 function tCodeFor(name){const w=String(name).replace(/^(pn|puan|en|encik|cik|ustaz|ustazah|dr|tn|tuan|mr|mrs|ms)\.?\s+/i,'').split(/\s+/).filter(x=>x&&!/^(bin|binti|bt|a\/l|a\/p)$/i.test(x));let c=(w.length>1?w[0][0]+w[1][0]+(w[2]?.[0]||''):String(w[0]||name).slice(0,3)).toUpperCase(),k=c,i=2;while(S.teachers.some(t=>t.code===k))k=c+i++;return k}
-const TPL_H=['Nama Guru','Kelas','Mata Pelajaran','Jumlah Waktu Seminggu','Sesi (pilihan: 1, 2 atau 3 masa)'];
+const TPL_H=['Nama Guru','Kelas','Mata Pelajaran','Masa Seminggu (cth. 5 jam)','Setiap Sesi (30 minit / 1 jam)'];
+const sesiLbl=b=>+b===1?'30 minit':jam(+b);
+/* "5 jam", "1 jam 30 min", "90 min" → masa (30 min); nombor sahaja = bilangan masa (format lama) */
+function toMasa(v){const x=String(v??'').toLowerCase().replace(',','.').trim();if(!x)return NaN;if(/jam|min|j\b|m\b/.test(x)){const h=parseFloat((x.match(/([\d.]+)\s*j/)||[])[1])||0,mm=parseFloat((x.match(/([\d.]+)\s*m/)||[])[1])||0;return Math.round((h*60+mm)/30)}return Math.round(parseFloat(x))}
 async function dlTemplate(){
   toast('Menyediakan templat Excel…');try{await loadXLSX()}catch(e){toast('Modul Excel perlukan sambungan internet',1);return}
   const ord=x=>S.teachers.findIndex(t=>t.id===x.teacherId)*1000+S.classes.findIndex(k=>k.id===x.classId);
-  let rows=S.lessons.filter(l=>T(l.teacherId)&&K(l.classId)&&M(l.subjectId)).sort((a,b)=>ord(a)-ord(b)).map(l=>[tName(l.teacherId),kName(l.classId),M(l.subjectId).name,+l.perWeek,+l.block||1]);
+  let rows=S.lessons.filter(l=>T(l.teacherId)&&K(l.classId)&&M(l.subjectId)).sort((a,b)=>ord(a)-ord(b)).map(l=>[tName(l.teacherId),kName(l.classId),M(l.subjectId).name,jam(+l.perWeek),sesiLbl(+l.block||1)]);
   const GB=S.school.jenis==='gabung';
-  if(!rows.length)rows=GB?[['Pn. Aminah binti Yusof','Tahun 1','Bahasa Melayu',10,2],['Pn. Aminah binti Yusof','Tahun 2 & 3','Bahasa Melayu',10,2],['En. Rahman bin Ali','Tahun 4 & 5','Matematik',7,1],['En. Rahman bin Ali','Tahun 6','Matematik',7,1],['Cik Siti Nur binti Hassan','Tahun 2 & 3','Bahasa Inggeris',8,2]]
-    :[['Pn. Aminah binti Yusof','1 Bestari','Bahasa Melayu',10,2],['Pn. Aminah binti Yusof','2 Bestari','Bahasa Melayu',10,2],['En. Rahman bin Ali','1 Bestari','Matematik',7,1],['En. Rahman bin Ali','1 Bestari','Pendidikan Jasmani',2,2],['Cik Siti Nur binti Hassan','1 Bestari','Bahasa Inggeris',8,2]];
+  if(!rows.length)rows=GB?[['Pn. Aminah binti Yusof','Tahun 1','Bahasa Melayu','5 jam','1 jam'],['Pn. Aminah binti Yusof','Tahun 2 & 3','Bahasa Melayu','5 jam','1 jam'],['En. Rahman bin Ali','Tahun 4 & 5','Matematik','3 jam 30 min','30 minit'],['En. Rahman bin Ali','Tahun 6','Matematik','3 jam 30 min','30 minit'],['Cik Siti Nur binti Hassan','Tahun 2 & 3','Bahasa Inggeris','4 jam','1 jam']]
+    :[['Pn. Aminah binti Yusof','1 Bestari','Bahasa Melayu','5 jam','1 jam'],['Pn. Aminah binti Yusof','2 Bestari','Bahasa Melayu','5 jam','1 jam'],['En. Rahman bin Ali','1 Bestari','Matematik','3 jam 30 min','30 minit'],['En. Rahman bin Ali','1 Bestari','Pendidikan Jasmani','1 jam','30 minit'],['Cik Siti Nur binti Hassan','1 Bestari','Bahasa Inggeris','4 jam','1 jam']];
   const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([TPL_H,...rows]);ws['!cols']=[{wch:34},{wch:18},{wch:30},{wch:22},{wch:30}];XLSX.utils.book_append_sheet(wb,ws,'Agihan');
   const cap=S.cfg.daySlots.reduce((a,x)=>a+ +x,0)-fxMasa(),n=Math.max(S.teachers.length,S.classes.length,S.subjects.length);
   const P2=[['PANDUAN MENGISI TEMPLAT AGIHAN TUGAS — eJadual Waktu'],[],
     ['1. Isi helaian "Agihan": satu baris bagi setiap guru + kelas + mata pelajaran.'],
     ['2. Nama guru yang sama mesti ditulis sama setiap baris (atau biarkan kosong di bawah nama pertama).'],
-    ['3. Jumlah Waktu Seminggu = bilangan masa (1 masa = 30 minit). Cth. 10 masa = 5 jam seminggu.'],
-    ['4. Sesi (pilihan): 2 = setiap sesi 1 jam (2 masa berturut). Kosong = 1 masa.'],
+    ['3. Masa Seminggu: tulis dalam jam, cth. "5 jam" atau "3 jam 30 min".'],
+    ['4. Setiap Sesi: "1 jam" atau "30 minit". Kosong = 30 minit. Cth. 5 jam seminggu dengan sesi 1 jam = 5 sesi × 1 jam.'],
     [GB?'   KELAS CANTUM: tulis tahun yang dicantum, cth. "Tahun 2 & 3" atau "Tahun 4 & 5". Tahun 1 & 6 tidak boleh dicantum.':'   KELAS BIASA: tulis nama kelas seperti dalam sistem, cth. "1 Bestari", "2 Cemerlang".'],
     [`5. Kapasiti setiap kelas: ${cap} masa seminggu${splitFx().length?' bagi '+grpLbl()[0]+', '+capOf(KB)+' masa bagi '+grpLbl()[1]:''} (selepas aktiviti tetap seperti Perhimpunan & PPK).`],
     ['6. Simpan fail, kemudian tekan "⬆ Muat naik agihan" dalam eJadual. Jadual dijana secara automatik.'],
@@ -1075,14 +1085,14 @@ async function readAgihan(f){
   let hi=aoa.findIndex(r=>r.some(c=>/guru/i.test(c))&&r.some(c=>/kelas/i.test(c)));
   const H=hi>-1?aoa[hi].map(String):[],fc=(re,no)=>H.findIndex(c=>re.test(c)&&!(no&&no.test(c)));
   const ci=hi>-1?{g:fc(/guru/i),k:fc(/kelas/i),m:fc(/mata|subjek|pelajaran/i),n:fc(/jumlah|waktu|masa/i,/sesi/i),b:fc(/sesi/i)}:{g:0,k:1,m:2,n:3,b:4};
-  if(ci.g<0||ci.k<0||ci.m<0||ci.n<0){toast('Lajur tidak dijumpai. Pastikan ada lajur Nama Guru, Kelas, Mata Pelajaran & Jumlah Waktu Seminggu.',1);return}
+  if(ci.g<0||ci.k<0||ci.m<0||ci.n<0){toast('Lajur tidak dijumpai. Pastikan ada lajur Nama Guru, Kelas, Mata Pelajaran & Masa Seminggu.',1);return}
   const rows=[],err=[];let lastG='';
   aoa.slice(hi+1).forEach((r,i)=>{const g=String(r[ci.g]??'').trim(),k=String(r[ci.k]??'').trim(),m=String(r[ci.m]??'').trim(),n=String(r[ci.n]??'').trim(),b=ci.b>-1?String(r[ci.b]??'').trim():'';const rn=hi+i+2;
     if(!g&&!k&&!m&&!n)return;const gg=g||lastG;if(g)lastG=g;
     if(!gg||!k||!m){err.push(`Baris ${rn}: ${!gg?'nama guru':!k?'kelas':'mata pelajaran'} kosong`);return}
-    const nn=Math.round(parseFloat(n));if(!(nn>=1&&nn<=40)){err.push(`Baris ${rn}: jumlah waktu "${n}" tidak sah (1–40)`);return}
+    const nn=toMasa(n);if(!(nn>=1&&nn<=40)){err.push(`Baris ${rn}: masa seminggu "${n}" tidak sah (30 minit – 20 jam)`);return}
     const ys=[...new Set((k.match(/[1-6]/g)||[]).map(Number))];if(ys.length>1&&/&|\/|,|\bdan\b/i.test(k)&&ys.some(y=>y===1||y===6)&&!S.classes.some(x=>nrm(x.name)===nrm(k))){err.push(`Baris ${rn}: "${k}" — Tahun 1 & 6 tidak boleh dicantum`);return}
-    const bb=Math.min(3,Math.max(1,Math.round(parseFloat(b))||1));rows.push({g:gg,k,m,n:nn,b:bb,rn})});
+    const bb=Math.min(3,Math.max(1,toMasa(b)||1));rows.push({g:gg,k,m,n:nn,b:bb,rn})});
   if(!rows.length){toast('Tiada baris agihan yang sah dalam fail ini',1);return}
   IMP={rows,err,file:f.name};openImpDlg()}
 function openImpDlg(){const {rows,err,file}=IMP,uq=f=>[...new Map(rows.map(r=>[f==='g'?tKey(r[f]):nrm(r[f]),r[f]])).values()];
