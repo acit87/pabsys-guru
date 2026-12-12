@@ -367,7 +367,7 @@ const PAL=['#e53935','#d81b60','#8e24aa','#5e35b1','#3949ab','#1e88e5','#039be5'
 const nextColor=list=>PAL.find(c=>!list.some(x=>x.color===c))||PAL[list.length%PAL.length];
 const inkOn=hx=>{const n=parseInt(String(hx).slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>165?'#10231d':'#fff'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const RULES0={spread:true,teras:true,fizikal:true,balance:true,maxRun:6,rehatSama:true,rapat:true};
+const RULES0={spread:true,teras:true,fizikal:true,balance:true,maxRun:6,rehatSama:true,rapat:true,campur:true};
 const blank=()=>({ver:4,colorBy:'guru',mode:'wz',step:0,reached:0,rules:{...RULES0},school:{jenis:'biasa',name:'',kod:'',logo:'',tahun:String(new Date().getFullYear()+1),pk1:'',gb:''},cfg:{start:'07:30',daySlots:[10,10,10,10,9],slotDur:[30,30,30,30,15,30,30,30,30,30],rehatAfter:5,rehatMin:20,days:['Isnin','Selasa','Rabu','Khamis','Jumaat'],fixed:[{id:'fx1',name:'Perhimpunan',code:'PH',color:'#ffd54f',d:0,s:0,len:1},{id:'fx2',name:'Program Pembentukan Karakter',code:'PPK',color:'#d946c8',d:-1,s:4,len:1}]},teachers:[],classes:[],subjects:[],lessons:[],place:[]});
 const guessJ=n=>/^\s*(pn|puan|cik|ustazah|dr\.?\s*\(p\)|mrs|ms|miss)\b|\bbinti\b|\bbt\.?\s/i.test(n)?'P':/^\s*(en|encik|ustaz|tuan|tn|mr)\b|\bbin\b|\ba\/l\b/i.test(n)?'L':'';
 const guessKat=n=>/jasmani|\bpj\b|pjk|kesihatan|sukan/i.test(n)?'fizikal':/melayu|inggeris|english|matematik|sains|science|\bbm\b|\bbi\b|\bmt\b|cina|tamil|arab/i.test(n)?'teras':'biasa';
@@ -463,7 +463,11 @@ const jam=n=>{const m=n*30;return ((m>=60?Math.floor(m/60)+' jam ':'')+(m%60?m%6
 
 /* ---------- unit & pertindihan ---------- */
 function units(l){const n=Math.max(0,+l.perWeek||0),b=Math.min(3,Math.max(1,+l.block||1)),a=Array(Math.floor(n/b)).fill(b);if(n%b)a.push(n%b);return a}
-function unplaced(l){const need=units(l);S.place.filter(p=>p.lessonId===l.id).forEach(p=>{const i=need.indexOf(p.len);if(i>-1)need.splice(i,1)});return need}
+function unplaced(l){const need=units(l),ps=S.place.filter(p=>p.lessonId===l.id);let odd=false;ps.forEach(p=>{const i=need.indexOf(p.len);if(i>-1)need.splice(i,1);else odd=true});if(!odd)return need;
+  const rem=Math.max(0,(+l.perWeek||0)-ps.reduce((a,p)=>a+p.len,0));return units({perWeek:rem,block:l.block})}
+/* jana auto: campur sesi 1 jam & 30 minit — bilangan sesi di antara minimum (ikut blok) dan satu sesi sehari */
+function mixU(n,b,nd){if(n<=0)return [];const k0=Math.ceil(n/b),k1=Math.max(k0,Math.min(nd,n)),k=Math.min(n,Math.max(k0,Math.round((k0+k1)/2))),base=Math.floor(n/k),ex=n%k;return Array(k).fill(base).map((x,i)=>i<ex?x+1:x)}
+const isFiz=m=>!!m&&(m.kat==='fizikal'||/jasmani|\bpjk?\b|kesihatan|sukan/i.test((m.code||'')+' '+(m.name||'')))
 let CO={},TO={},TI={};
 function buildOcc(){CO={};TO={};TI={};for(const p of S.place){const l=L(p.lessonId);if(!l)continue;for(let k=0;k<p.len;k++){const key=p.d+'_'+(p.s+k);(CO[l.classId]??={})[key]=p.id;if(l.teacherId)(TO[l.teacherId]??={})[key]=p.id}
   if(l.teacherId){const [a,b]=ivlX(l,p.d,p.s,p.len);((TI[l.teacherId]??={})[p.d]??=[]).push([a,b,p.id])}}}
@@ -774,18 +778,21 @@ function solve(mode,R){
   let best=null,tries=0;
   for(let it=0;it<80;it++){tries=it+1;
     if(it>=4&&performance.now()-t0>2500)break;
-    const C={},CS={},TT={},TV={},same={},cday={},tday={},out=keep.map(p=>({...p}));
-    const mark=(l,d,s,len)=>{const c=C[l.classId]??={},cs=CS[l.classId]??={},t=l.teacherId?(TT[l.teacherId]??={}):null;for(let k=0;k<len;k++){c[d+'_'+(s+k)]=1;cs[d+'_'+(s+k)]=l.subjectId;if(t)t[d+'_'+(s+k)]=1}
+    const C={},CS={},CL={},TT={},TV={},same={},cday={},tday={},out=keep.map(p=>({...p}));
+    const mark=(l,d,s,len)=>{const c=C[l.classId]??={},cs=CS[l.classId]??={},t=l.teacherId?(TT[l.teacherId]??={}):null;const cl=CL[l.classId]??={};for(let k=0;k<len;k++){c[d+'_'+(s+k)]=1;cs[d+'_'+(s+k)]=l.subjectId;cl[d+'_'+(s+k)]=len;if(t)t[d+'_'+(s+k)]=1}
       if(l.teacherId){const [a,b]=ivlX(l,d,s,len);((TV[l.teacherId]??={})[d]??=[]).push([a,b])}
       same[l.id+'_'+d]=(same[l.id+'_'+d]||0)+1;cday[l.classId+'_'+d]=(cday[l.classId+'_'+d]||0)+len;if(l.teacherId)tday[l.teacherId+'_'+d]=(tday[l.teacherId+'_'+d]||0)+len};
     out.forEach(p=>{const l=L(p.lessonId);if(l)mark(l,p.d,p.s,p.len)});
-    const todo=[];S.lessons.forEach(l=>{if(!M(l.subjectId)||!K(l.classId))return;const need=units(l);out.filter(p=>p.lessonId===l.id).forEach(p=>{const i=need.indexOf(p.len);if(i>-1)need.splice(i,1)});need.forEach(len=>todo.push({l,len,w:ld[l.teacherId]||0,z:Math.random()}))});
-    todo.sort((a,b)=>b.len-a.len||(b.w-a.w)*(it?0.6+Math.random():1)||a.z-b.z);
+    const todo=[];S.lessons.forEach(l=>{if(!M(l.subjectId)||!K(l.classId))return;const b=Math.min(3,Math.max(1,+l.block||1)),rem=Math.max(0,(+l.perWeek||0)-out.filter(p=>p.lessonId===l.id).reduce((a,p)=>a+p.len,0)),need=R.campur!==false&&b>1?mixU(rem,b,nd):units({perWeek:rem,block:b});need.forEach(len=>todo.push({l,len,w:ld[l.teacherId]||0,z:Math.random()}))});
+    const fzP=u=>R.fizikal&&isFiz(M(u.l.subjectId))?1:0;
+    todo.sort((a,b)=>fzP(b)-fzP(a)||b.len-a.len||(b.w-a.w)*(it?0.6+Math.random():1)||a.z-b.z);
     let fail=0,pen=0;
-    for(const u of todo){const l=u.l,KL=K(l.classId),rr=rAt(KL),kat=M(l.subjectId).kat||'biasa',CC=C[l.classId]??={},TM=l.teacherId?(TT[l.teacherId]??={}):null;
+    for(const u of todo){const l=u.l,KL=K(l.classId),rr=rAt(KL),kat=M(l.subjectId).kat||'biasa',fz=isFiz(M(l.subjectId)),CC=C[l.classId]??={},TM=l.teacherId?(TT[l.teacherId]??={}):null;
       let bs=Infinity,bd=-1,bsl=-1;
+      for(let pass=0;pass<2&&bd<0;pass++)
       for(let d=0;d<nd;d++){const n=daySlots(d);
         for(let s=0;s+u.len<=n;s++){
+          if(pass===0&&R.fizikal&&fz&&s+u.len>rr)continue;
           if(u.len>1&&s<rr&&s+u.len>rr)continue;
           if(R.rehatSama!==false){const nb=s+u.len===rr?rr:s===rr?rr-1:-1;if(nb>-1&&CS[l.classId]?.[d+'_'+nb]===l.subjectId)continue}
           {let bad=false;for(let k=0;k<u.len;k++)if(fxAt(d,s+k,KL)){bad=true;break}if(bad)continue}
@@ -795,14 +802,18 @@ function solve(mode,R){
           let sc=Math.random()*3;
           if(R.spread)sc+=(same[l.id+'_'+d]||0)*80;
           sc+=s*1.1;if(R.teras&&kat==='teras')sc+=s*1.5+(s>=rr?30:0)
-          if(R.fizikal&&kat==='fizikal'&&s===rr)sc+=60;
+          if(R.fizikal&&fz&&s+u.len>rr)sc+=500+s*5;
+          {const cs=CS[l.classId]||{};if((s>0&&s!==rr&&cs[d+'_'+(s-1)]===l.subjectId)||(s+u.len!==rr&&cs[d+'_'+(s+u.len)]===l.subjectId))sc+=45}
+          if(R.rapat!==false&&s>0&&s!==rr&&!CC[d+'_'+(s-1)]&&!fxAt(d,s-1,KL))sc+=8;
+          if(R.campur!==false){const cl=CL[l.classId]||{},pv=s>0&&s!==rr?cl[d+'_'+(s-1)]:0,nx=s+u.len!==rr?cl[d+'_'+(s+u.len)]:0;if(pv===u.len)sc+=7;if(nx===u.len)sc+=7;if(pv&&pv!==u.len)sc-=2;if(nx&&nx!==u.len)sc-=2}
           if(R.balance&&TM)sc+=(tday[l.teacherId+'_'+d]||0)*3;
           sc+=(cday[l.classId+'_'+d]||0)*1.2;
           if(sc<bs){bs=sc;bd=d;bsl=s}}}
       if(bd<0){fail++;continue}
       out.push({id:uid(),lessonId:l.id,d:bd,s:bsl,len:u.len,lock:false});mark(l,bd,bsl,u.len);pen+=bs}
+    if(R.rapat!==false)S.classes.forEach(k=>{const c=C[k.id]||{};for(let d=0;d<nd;d++){const n=daySlots(d);let last=-1;for(let q=0;q<n;q++)if(c[d+'_'+q])last=q;for(let e=0;e<last;e++)if(!c[d+'_'+e]&&!fxAt(d,e,k))pen+=60}});
     if(!best||fail<best.fail||(fail===best.fail&&pen<best.pen))best={out,fail,pen,it:it+1};
-    if(best.fail===0&&it>=10)break}
+    if(best.fail===0&&it>=25)break}
   best.it=tries;return best}
 function openAuto(){const R=S.rules;
   $('dlg').innerHTML=`<div class="box" role="dialog" aria-label="Jana automatik"><h3>⚡ Jana jadual automatik</h3><p class="lead" style="margin:0 0 10px">Sistem mencuba banyak susunan dan memilih yang terbaik mengikut peraturan di bawah.</p>
@@ -812,7 +823,8 @@ function openAuto(){const R=S.rules;
 <label class="ck"><input type="checkbox" data-r="teras" ${R.teras?'checked':''}><span><b>Subjek teras diutamakan pada waktu awal (sebelum rehat)</b><small>Ikut kategori "Teras" dalam langkah Mata Pelajaran</small></span></label>
 <label class="ck"><input type="checkbox" data-r="rapat" ${R.rapat!==false?'checked':''}><span><b>Rapatkan jadual kelas (tiada lompong)</b><small>Waktu kosong diletak di hujung hari, bukan di tengah — kelas tidak menunggu tanpa guru</small></span></label>
 <label class="ck"><input type="checkbox" data-r="rehatSama" ${R.rehatSama!==false?'checked':''}><span><b>Mata pelajaran sama tidak diletak sebelum & selepas rehat</b><small>cth. BM waktu sebelum rehat dan BM lagi selepas rehat dalam kelas yang sama — tidak dibenarkan (juga semasa susun manual)</small></span></label>
-<label class="ck"><input type="checkbox" data-r="fizikal" ${R.fizikal?'checked':''}><span><b>Subjek amali / fizikal tidak sejurus selepas rehat</b><small>cth. Pendidikan Jasmani</small></span></label>
+<label class="ck"><input type="checkbox" data-r="fizikal" ${R.fizikal?'checked':''}><span><b>Pendidikan Jasmani (PJ) hanya sebelum rehat</b><small>Subjek fizikal / PJ tidak diletak selepas rehat</small></span></label>
+<label class="ck"><input type="checkbox" data-r="campur" ${R.campur!==false?'checked':''}><span><b>Campur sesi 1 jam & 30 minit (selang-seli)</b><small>Untuk jana automatik sahaja — subjek tidak semuanya 1 jam dalam sehari; sebahagian dipecah kepada 30 minit</small></span></label>
 <label class="ck"><input type="checkbox" data-r="balance" ${R.balance?'checked':''}><span><b>Beban guru diagih sama rata setiap hari</b><small>Elak guru terlalu padat pada hari tertentu</small></span></label>
 <label class="ck"><input type="checkbox" data-r="runOn" ${R.maxRun>0?'checked':''}><span><b>Guru tidak mengajar lebih <input type="number" data-r="maxRun" min="2" max="12" value="${R.maxRun>0?R.maxRun:6}" style="width:64px;min-height:32px;padding:2px 6px;font-size:14px"> masa berturut-turut</b><small>Waktu rehat memutuskan kiraan berturut</small></span></label>
 <div class="modes"><button data-a="runAuto" data-m="isi"><b>Isi yang belum disusun sahaja</b><small>Susunan sedia ada dikekalkan</small></button>
@@ -830,7 +842,10 @@ function rapat(){let moved=0,g=0,again=true;
   return moved}
 function runAuto(mode){
   $('dlg').classList.remove('show');toast('Sedang menjana… sila tunggu');
-  setTimeout(()=>{snap();const b=solve(mode,S.rules);S.place=b.out;if(S.rules?.rapat!==false)rapat();save();render();
+  setTimeout(()=>{snap();const t0=performance.now(),orig=S.place;let b=null,bp=null,bg=1e9;
+    for(let k=0;k<6;k++){const x=solve(mode,S.rules);S.place=x.out;if(S.rules?.rapat!==false)rapat();const g=S.rules?.rapat!==false?lompong().length:0;
+      if(!b||x.fail<b.fail||(x.fail===b.fail&&g<bg)){b=x;bp=S.place;bg=g}S.place=orig;if((b.fail===0&&bg===0)||performance.now()-t0>7000)break}
+    S.place=bp;save();render();
     const tot=S.lessons.reduce((a,l)=>a+(+l.perWeek||0),0),dn=S.lessons.reduce((a,l)=>a+Math.min(placedOf(l.id),+l.perWeek||0),0);
     if(b.fail)toast(`${dn}/${tot} masa disusun (${b.it} percubaan). ${b.fail} sesi tidak muat — cuba longgarkan peraturan, kurangkan had berturut, atau semak beban guru.`,1);
     else toast(`✓ Semua ${tot} masa disusun tanpa pertindihan (${b.it} percubaan)`)},40)}
