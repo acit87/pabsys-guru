@@ -291,7 +291,7 @@ go.onclick=function(){if(cE.checked&&cJ.checked)location.href='ejadual.html?juga
     <div class="intro">
       <span class="eyebrow">✦ Sesi persekolahan 2027</span>
       <h1>RPH 2027 anda, <em>siap dalam beberapa saat.</em></h1>
-      <p class="lead">RPH harian, RPH setahun dalam Word dan RPT 2027 — disusun mengikut DSKP dan Kurikulum Persekolahan 2027. Daftar, bayar melalui DuitNow QR, dan mula guna sebaik bayaran disahkan.</p>
+      <p class="lead">RPH harian, RPH setahun dalam Word dan RPT 2027 — disusun mengikut DSKP dan Kurikulum Persekolahan 2027. Daftar, bayar dalam talian (FPX / DuitNow QR), dan akaun diaktifkan serta-merta.</p>
       <div class="stats">
         <div><b>72</b>subjek, Prasekolah hingga Tahun 6</div>
         <div><b>DSKP</b>dan Dokumen Kurikulum KP2027</div>
@@ -406,7 +406,7 @@ go.onclick=function(){if(cE.checked&&cJ.checked)location.href='ejadual.html?juga
           <li>RPH setahun dalam satu fail Word + RPT 2027</li>
           <li>Refleksi berstruktur dalam setiap RPH</li>
           <li>Muat turun PDF dan kongsi ke Google Classroom</li>
-          <li>Bayar DuitNow QR, akaun diaktifkan selepas disahkan</li>
+          <li>Bayar dalam talian (FPX / DuitNow QR), akaun aktif serta-merta</li>
         </ul>
         <button class="btn" type="button" data-go>Daftar &amp; langgan</button>
       </div>
@@ -616,7 +616,7 @@ const showDash = async () => {
   const rphOn = [...P.config.rph, ...(P.config.ppk || []), ...(P.config.pem || []), ...(P.config.cantum || [])].filter(k => P.access(p, k));
   $('#prod').innerHTML = rphOn.length
     ? `<p class="small">${all ? (p.is_admin ? 'Semua subjek dibuka (admin).' : p.aliran === 'cantum' ? 'Premium Kelas Cantum: Tahun 1 & 6, RPH Kelas Cantum Tahun 2–5, Pembentukan Karakter dan Pemulihan Khas.' : 'Premium Kelas Biasa: semua subjek dibuka.') : rphOn.length + ' subjek aktif:'}</p>${shelfOpen(rphOn)}<div style="display:flex;gap:10px;flex-wrap:wrap">${rphOn.some(k => /^c(bm|bi|mt|sn|pi|sj|rbt|pj|pk|mz|psv)\d\d$/.test(k)) ? '<a class="btn" href="cantum.html" style="background:#b45309;color:#fff">Buka RPH Kelas Cantum →</a>' : ''}${rphOn.some(k => !/^ppk|^pm(bm|mt)$|^c(bm|bi|mt|sn|pi|sj|rbt|pj|pk|mz|psv)\d\d$/.test(k)) ? '<a class="btn gold" href="rph.html">Buka eRPH 2027 →</a>' : ''}${rphOn.some(k => /^pm(bm|mt)$/.test(k)) ? '<a class="btn" href="pemulihan.html" style="background:#0f766e;color:#fff">Buka RPH Pemulihan Khas →</a>' : ''}${rphOn.some(k => /^ppk/.test(k)) ? '<a class="btn" href="ppk.html" style="background:#8b3fd1;color:#fff">Buka Borang Pembentukan Karakter →</a>' : ''}</div>`
-    : `<p class="small">Belum ada subjek aktif. Pilih pakej di bawah dan bayar melalui DuitNow QR untuk mula menggunakan eRPH 2027.</p>`;
+    : `<p class="small">Belum ada subjek aktif. Pilih pakej di bawah dan bayar dalam talian (FPX / DuitNow QR) untuk mula menggunakan eRPH 2027.</p>`;
   const notOn = Object.keys(P.config.produk).filter(k => !P.access(p, k));
   chips('#pk3', notOn, p.minta || []);
   ALL = all; NOTON = notOn; $('#pakej').hidden = $('#kodBox').hidden = all; pakejDraw();
@@ -687,8 +687,8 @@ const lepasDiskaun = rm => Math.round(rm * (100 - DISK)) / 100;
 const rmTxt = v => 'RM' + (Number.isInteger(v) ? v : v.toFixed(2));
 function total() { const n = picked('#pk3').length, j = lepasDiskaun(n * H.basic);
   $('#tot').innerHTML = n ? `${n} subjek · ${rmTxt(j)}<s>RM${n * H.basicAsal}</s>` : 'Tiada subjek dipilih';
-  $('#fpx').disabled = !n; $('#fpx').textContent = n ? `FPX ${rmTxt(j)}` : 'FPX'; $('#tngB').disabled = !n; $('#tngB').textContent = n ? `DuitNow QR ${rmTxt(j)}` : 'DuitNow QR';
-  $('#prem').textContent = `Bayar ${rmTxt(lepasDiskaun(H.premium))} dengan FPX`; $('#tngP').textContent = `Bayar ${rmTxt(lepasDiskaun(H.premium))} dengan DuitNow QR`; }
+  $('#fpx').disabled = !n; $('#fpx').textContent = n ? `Bayar ${rmTxt(j)} (FPX / DuitNow QR)` : 'Bayar (FPX / DuitNow QR)'; $('#tngB').disabled = !n; $('#tngB').textContent = n ? `DuitNow QR ${rmTxt(j)}` : 'DuitNow QR';
+  $('#prem').textContent = `Bayar ${rmTxt(lepasDiskaun(H.premium))} (FPX / DuitNow QR)`; $('#tngP').textContent = `Bayar ${rmTxt(lepasDiskaun(H.premium))} dengan DuitNow QR`; }
 async function gunaPromo(k, senyap) { k = (k || '').trim().toUpperCase(); $('#promo').value = k;
   if (!k) { PROMO = ''; DISK = 0; $('#pmsg').textContent = ''; total(); return; }
   const { data, error } = await P.sb.rpc('semak_promo', { k });
