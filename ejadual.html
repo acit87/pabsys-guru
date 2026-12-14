@@ -152,7 +152,8 @@ label.up input{display:none}label.up.ok{border-color:var(--g);color:var(--g);bac
           <div class="row"><label class="f">Kod promo <small>(jika ada)</small><input id="promo" maxlength="30" autocomplete="off" style="text-transform:uppercase"></label><button type="button" class="btn o" id="pcek">Semak</button></div>
           <p class="msg" id="pmsg"></p>
           <div class="tot"><span>Jumlah bayaran</span><span><b id="tot">RM150</b><s id="totOld">RM499</s></span></div>
-          <button type="button" class="btn gold" id="tngB">Bayar dengan DuitNow QR</button>
+          <button type="button" class="btn gold" id="tngB">Bayar (FPX / DuitNow QR)</button>
+          <small style="display:block;margin-top:8px;color:var(--mut)">Anda akan dibawa ke halaman ToyyibPay yang selamat. eJadual diaktifkan serta-merta selepas bayaran berjaya.</small>
           <p class="msg" id="bmsg" role="status"></p>
         </div>
         <div class="juga" id="juga" hidden><b>Anda juga memilih eRPH Guru</b><p>Gunakan akaun yang sama untuk melanggan eRPH 2027 — tidak perlu daftar semula.</p><a class="btn o" href="index.html#langgan" id="jugaGo">Teruskan ke langganan eRPH →</a></div>
@@ -164,24 +165,7 @@ label.up input{display:none}label.up.ok{border-color:var(--g);color:var(--g);bac
   <footer><span>© 2026 pabsys.my · eJadual Waktu Sekolah</span><span><a href="index.html?pilih=1">eRPH Guru</a> · <a id="waFoot" target="_blank" rel="noopener">Hubungi kami di WhatsApp</a></span></footer>
 </div>
 
-<dialog id="tngDlg" aria-labelledby="tngH">
-  <form method="dialog" class="x"><button aria-label="Tutup">✕</button></form>
-  <h2 id="tngH">Bayar dengan DuitNow QR</h2>
-  <ol class="steps"><li>Imbas kod QR ini dengan <b>Touch 'n Go eWallet</b> atau <b>mana-mana aplikasi bank / e-wallet</b>. Jika anda membuka laman ini di telefon, tekan lama gambar QR untuk simpan, kemudian pilih gambar itu dari galeri dalam aplikasi.</li></ol>
-  <img src="tng-qr.png" alt="DuitNow QR untuk bayaran eJadual Waktu (penerima: MOHD FIRDAUS BIN MOKTAR)" class="qr">
-  <div class="amt">Jumlah perlu dibayar<b id="tngAmt">RM0.00</b><small id="tngFor">eJadual Waktu Sekolah</small></div>
-  <ol class="steps" start="2"><li>Masukkan jumlah <b>tepat</b> seperti di atas dan bayar. Nama penerima: <b>MOHD FIRDAUS BIN MOKTAR</b>.</li><li>Ambil <b>tangkapan skrin resit</b> pembayaran dan muat naik di bawah.</li></ol>
-  <label class="up" for="tngFile"><input id="tngFile" type="file" accept="image/*,application/pdf"><span id="tngFileTxt">Pilih gambar resit</span></label>
-  <button class="btn" type="button" id="tngSend">Hantar untuk pengesahan</button>
-  <p class="msg" id="tngMsg" role="status"></p>
-</dialog>
-<dialog id="okDlg" aria-labelledby="okH">
-  <div class="okI" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-  <h2 id="okH" style="text-align:center;margin:0 0 6px">Resit diterima</h2>
-  <p style="color:var(--mut)">Terima kasih! Admin akan menyemak pembayaran anda. eJadual Waktu akan diaktifkan sebaik sahaja bayaran disahkan — anda boleh terus log masuk di laman ini selepas itu.</p>
-  <a class="btn" id="okWa" target="_blank" rel="noopener">Maklumkan admin di WhatsApp</a>
-  <form method="dialog"><button class="btn o" style="margin-top:10px">Tutup</button></form>
-</dialog>
+
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="auth.js"></script>
@@ -259,12 +243,12 @@ async function showDash(fresh) {
   $('#payBox').hidden = false;
   if (bil && bil.status === 'semakan') { st.innerHTML = `<div class="st wait"><i>⏳</i><div><b>Resit sedang disemak</b><span>Pembayaran ${RMt(bil.amaun)} diterima pada ${esc(new Date(bil.dicipta).toLocaleDateString('ms-MY'))}. eJadual akan diaktifkan sebaik sahaja admin mengesahkannya.</span></div></div>`; $('#payBox').hidden = true; }
   else if (bil && bil.status === 'gagal') st.innerHTML = `<div class="st bad"><i>!</i><div><b>Pembayaran tidak dapat disahkan</b><span>Sila semak resit dan bayar semula, atau <a href="${esc(P.waLink('Salam, bayaran eJadual saya tidak dapat disahkan. Email: ' + p.email))}" target="_blank" rel="noopener">hubungi kami</a>.</span></div></div>`;
-  else st.innerHTML = `<div class="st wait"><i>1</i><div><b>Langkah terakhir: buat bayaran</b><span>Akaun anda sudah didaftar. Bayar melalui DuitNow QR dan muat naik resit untuk mengaktifkan eJadual Waktu.</span></div></div>`;
+  else st.innerHTML = `<div class="st wait"><i>1</i><div><b>Langkah terakhir: buat bayaran</b><span>Akaun anda sudah didaftar. Bayar dalam talian (FPX atau DuitNow QR) dan eJadual Waktu diaktifkan serta-merta.</span></div></div>`;
   let sp = ''; try { sp = sessionStorage.getItem('ej-promo') || ''; } catch (_) {}
   if (sp && !PROMO) gunaPromo(sp, true); else total();
 }
 function total() { const j = Math.round(EJ.harga * (100 - DISK)) / 100, t = 'RM' + (Number.isInteger(j) ? j : j.toFixed(2));
-  $('#tot').textContent = t; $('#totOld').textContent = 'RM' + EJ.hargaAsal; $('#tngB').textContent = `Bayar ${t} dengan DuitNow QR`; }
+  $('#tot').textContent = t; $('#totOld').textContent = 'RM' + EJ.hargaAsal; $('#tngB').textContent = `Bayar ${t} (FPX / DuitNow QR)`; }
 async function gunaPromo(k, senyap) { k = (k || '').trim().toUpperCase(); $('#promo').value = k; const m = $('#pmsg');
   if (!k) { PROMO = ''; DISK = 0; setMsg(m, ''); total(); return; }
   const { data, error } = await P.sb.rpc('semak_promo', { k });
@@ -273,32 +257,28 @@ async function gunaPromo(k, senyap) { k = (k || '').trim().toUpperCase(); $('#pr
 $('#pcek').addEventListener('click', () => gunaPromo($('#promo').value));
 $('#promo').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); gunaPromo($('#promo').value); } });
 
-// BAYAR: DuitNow QR → muat naik resit → admin sahkan
-let BIL = null;
-$('#tngB').addEventListener('click', async () => { const b = $('#tngB'); b.disabled = true; setMsg($('#bmsg'), 'Menyediakan bayaran…');
-  const { data, error } = await P.sb.rpc('ejadual_cipta', { p_promo: PROMO });
-  b.disabled = false; if (error || !data) { setMsg($('#bmsg'), 'Bayaran tidak dapat dimulakan: ' + (error ? error.message : 'ralat'), 1); return; }
-  setMsg($('#bmsg'), ''); BIL = data; $('#tngAmt').textContent = RMt(data.amaun); $('#tngFor').textContent = EJ.nama + (data.promo ? ' · kod ' + data.promo : '');
-  $('#tngMsg').textContent = ''; $('#tngFile').value = ''; $('#tngFileTxt').textContent = 'Pilih gambar resit'; $('#tngFile').parentElement.classList.remove('ok'); $('#tngSend').disabled = false;
-  $('#tngDlg').showModal(); });
-$('#tngFile').addEventListener('change', () => { const f = $('#tngFile').files[0]; $('#tngFileTxt').textContent = f ? '✓ ' + f.name : 'Pilih gambar resit'; $('#tngFile').parentElement.classList.toggle('ok', !!f); });
-$('#tngSend').addEventListener('click', async () => { const m = $('#tngMsg'), f = $('#tngFile').files[0];
-  if (!f) return setMsg(m, 'Sila muat naik gambar resit pembayaran dahulu.', 1);
-  if (f.size > 5 * 1024 * 1024) return setMsg(m, 'Saiz fail terlalu besar (had 5 MB).', 1);
-  $('#tngSend').disabled = true; setMsg(m, 'Memuat naik resit…');
-  const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
-  const path = ME.id + '/ejadual-' + BIL.id + '.' + ext;
-  const { error: ue } = await P.sb.storage.from('resit').upload(path, f, { upsert: true, contentType: f.type || undefined });
-  if (ue) { setMsg(m, 'Gagal memuat naik resit: ' + ue.message, 1); $('#tngSend').disabled = false; return; }
-  setMsg(m, 'Menghantar…');
-  const { data, error } = await P.sb.rpc('ejadual_hantar', { p_id: BIL.id, p_resit: path });
-  if (error || data !== 'ok') { setMsg(m, error ? error.message : data, 1); $('#tngSend').disabled = false; return; }
-  $('#okWa').href = P.waLink(`Salam, saya telah membuat bayaran eJadual Waktu Sekolah sebanyak ${RMt(BIL.amaun)} melalui DuitNow QR dan memuat naik resit.\nNama: ${ME.nama || ''}\nEmail akaun: ${ME.email}`);
-  $('#tngDlg').close(); await showDash(); $('#okDlg').showModal(); });
+// BAYAR: FPX / DuitNow QR melalui ToyyibPay → disahkan automatik oleh Edge Function "bayar"
+$('#tngB').addEventListener('click', async () => { const b = $('#tngB'), m = $('#bmsg'); b.disabled = true; setMsg(m, 'Menyediakan bil pembayaran…');
+  try { const { data, error } = await P.sb.functions.invoke('bayar', { body: { action: 'cipta', pakej: 'ejadual', promo: PROMO } });
+    let e = data && data.error; if (error) { try { e = (await error.context.json()).error; } catch (_) { e = e || error.message; } }
+    if (!data || !data.url) throw new Error(e || 'Tidak dapat menyediakan bil.');
+    setMsg(m, 'Membawa anda ke halaman pembayaran…'); location.href = data.url;
+  } catch (e) { setMsg(m, 'Pembayaran tidak dapat dimulakan: ' + e.message, 1); b.disabled = false; } });
+// Pulang dari ToyyibPay: ?status_id=1&billcode=XXXX
+const BC = Q.get('billcode');
+async function semakBayaran() { if (!BC) return; const m = $('#bmsg');
+  history.replaceState(null, '', location.pathname);
+  if (Q.get('status_id') === '3') { setMsg(m, 'Pembayaran tidak berjaya atau dibatalkan. Anda boleh cuba lagi.', 1); return; }
+  $('#state').innerHTML = `<div class="st wait"><i>⏳</i><div><b>Mengesahkan pembayaran anda…</b><span>Sila tunggu sebentar.</span></div></div>`; $('#payBox').hidden = true;
+  for (let i = 0; i < 8; i++) {
+    const { data } = await P.sb.functions.invoke('bayar', { body: { action: 'semak', billcode: BC } });
+    if (data && data.status === 'berjaya') { await showDash(); return; }
+    await new Promise(r => setTimeout(r, 3000)); }
+  await showDash(); setMsg(m, 'Pembayaran masih diproses oleh bank. Muat semula halaman ini dalam beberapa minit.', 1); }
 
 $('#jugaGo').addEventListener('click', () => { try { sessionStorage.setItem('pab-pilih', 'erph'); } catch (_) {} });
 
-(async () => { if (P.ready && await P.user()) await showDash(true); else if (NEXT) { tab('in'); setMsg($('#mIn'), 'Sila log masuk untuk membuka eJadual Waktu.'); } else if (Q.get('ada')) { tab('in'); setMsg($('#mIn'), 'Sudah ada akaun eRPH Guru? Log masuk dengan email & kata laluan yang sama. Belum ada akaun? Tekan Daftar baharu.'); } })();
+(async () => { if (P.ready && await P.user()) { await showDash(!BC); semakBayaran(); } else if (NEXT) { tab('in'); setMsg($('#mIn'), 'Sila log masuk untuk membuka eJadual Waktu.'); } else if (Q.get('ada')) { tab('in'); setMsg($('#mIn'), 'Sudah ada akaun eRPH Guru? Log masuk dengan email & kata laluan yang sama. Belum ada akaun? Tekan Daftar baharu.'); } })();
 }
 </script>
 </body>
