@@ -210,6 +210,7 @@ dialog#okDlg::backdrop,dialog#lupaOk::backdrop{background:rgba(10,19,48,.7)}
 .bk.on .bkc .tick{background:#0f7a5f}.bk.on .bkc .tick::before{content:"✓";color:#fff;background:none}
 .ejp{display:flex;align-items:center;gap:14px;margin-top:16px;max-width:560px;padding:14px 16px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(120deg,rgba(31,157,107,.28),rgba(31,157,107,.1));border:1px solid rgba(127,224,181,.45);transition:transform .15s,border-color .15s}
 .ejp:hover{transform:translateY(-2px);border-color:#7fe0b5}
+.egp{margin-top:12px;background:linear-gradient(120deg,rgba(255,201,60,.26),rgba(255,201,60,.08));border-color:rgba(255,201,60,.5)}.egp:hover{border-color:#ffc93c}.egp .ejt small{color:#f5e6bd}.egp .ejb{background:#ffc93c;color:#2b1a10}
 .ejic{flex:none;width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:24px}
 .ejt{flex:1;min-width:0;text-align:left}.ejt b{display:block;font-size:16px}.ejt small{display:block;color:#cfe9dd;font-size:13px;line-height:1.4}
 .ejb{display:inline-block;background:#d8b25a;color:#0a1330;font-size:10.5px;font-weight:800;letter-spacing:.08em;padding:2px 8px;border-radius:999px;margin-bottom:3px}
@@ -284,7 +285,7 @@ go.onclick=function(){if(cE.checked&&cJ.checked)location.href='ejadual.html?juga
 <div class="page">
   <header class="top">
     <a class="logo" href="index.html" aria-label="eRPH &amp; eJadual — laman utama"><i style="background:none;padding:0;overflow:hidden;width:48px;height:48px;border-radius:13px;box-shadow:0 6px 18px -6px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.18)"><img src="logo-pabsys.jpg" alt="" width="48" height="48" style="width:100%;height:100%;object-fit:cover;display:block"></i><span>eRPH &amp; eJadual<small>RPH 2027 · Jadual Waktu</small></span></a>
-    <nav class="nav"><a href="ejadual.html">eJadual Waktu</a><a href="#harga" id="navPk">Pakej &amp; harga</a><a href="#akaun" class="cta" id="navAk">Log masuk</a></nav>
+    <nav class="nav"><a href="ejadual.html">eJadual Waktu</a><a href="egame.html">eGame</a><a href="#harga" id="navPk">Pakej &amp; harga</a><a href="#akaun" class="cta" id="navAk">Log masuk</a></nav>
   </header>
 
   <main class="hero" id="akaun">
@@ -298,6 +299,7 @@ go.onclick=function(){if(cE.checked&&cJ.checked)location.href='ejadual.html?juga
         <div><b>Word</b>PDF dan Google Classroom</div>
       </div>
       <a class="ejp" href="ejadual.html"><img class="ejic" src="logo-ejadual.jpg" alt="" width="46" height="46" style="padding:0;object-fit:cover"><span class="ejt"><span class="ejb">BAHARU</span><b>eJadual Waktu Sekolah</b><small>Jadual induk, kelas &amp; guru siap dalam minit. Kelas biasa &amp; cantum, tanpa pertindihan.</small></span><span class="ejh"><s>RM499</s><b>RM150</b><em>Lihat →</em></span></a>
+      <a class="ejp egp" href="egame.html"><img class="ejic" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcng9IjMwIiBmaWxsPSIjZmZjOTNjIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTYgMjIpIHNjYWxlKC43NCkiPjxwYXRoIGQ9Ik0yNiAxNjBRMjQgOTggNjAgOThUOTQgMTYweiIgZmlsbD0iI2YwOWEyYyIvPjxwYXRoIGQ9Ik0yOCAxNjBRMjYgMTA0IDYwIDEwNFQ5MiAxNjB6IiBmaWxsPSIjMWY2ZmM0Ii8+PGNpcmNsZSBjeD0iMjgiIGN5PSIyOCIgcj0iMTYiIGZpbGw9IiNmMDlhMmMiLz48Y2lyY2xlIGN4PSI5MiIgY3k9IjI4IiByPSIxNiIgZmlsbD0iI2YwOWEyYyIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjgiIHI9IjgiIGZpbGw9IiMwMDAzIi8+PGNpcmNsZSBjeD0iOTIiIGN5PSIyOCIgcj0iOCIgZmlsbD0iIzAwMDMiLz48ZWxsaXBzZSBjeD0iNjAiIGN5PSI2MiIgcng9IjQ1IiByeT0iNDIiIGZpbGw9IiNmMDlhMmMiLz48ZWxsaXBzZSBjeD0iNjAiIGN5PSI4MCIgcng9IjI3IiByeT0iMjAiIGZpbGw9IiNmZmYyZGMiLz48cGF0aCBkPSJNNjAgMTh2MTZNNDggMjBsMyAxM003MiAyMGwtMyAxM00xOCA1OGwxNCA0TTE4IDcybDE0IDFNMTAyIDU4bC0xNCA0TTEwMiA3MmwtMTQgMSIgc3Ryb2tlPSIjM2EyMDEyIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zNiA2MnE4LTEwIDE2IDBNNjggNjJxOC0xMCAxNiAwIiBzdHJva2U9IiMxZjE2MTIiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGVsbGlwc2UgY3g9IjYwIiBjeT0iNzQiIHJ4PSI2IiByeT0iNC41MDAiIGZpbGw9IiMyYjFhMTQiLz48cGF0aCBkPSJNNDggODJxMTIgMTggMjQgMHoiIGZpbGw9IiM4YzFmMmEiLz48ZWxsaXBzZSBjeD0iMjgiIGN5PSI3NiIgcng9IjYiIHJ5PSI0IiBmaWxsPSIjZjA3NzZhIiBvcGFjaXR5PSIuNTUiLz48ZWxsaXBzZSBjeD0iOTIiIGN5PSI3NiIgcng9IjYiIHJ5PSI0IiBmaWxsPSIjZjA3NzZhIiBvcGFjaXR5PSIuNTUiLz48L2c+PC9zdmc+" alt="" width="46" height="46" style="padding:0;background:none"><span class="ejt"><span class="ejb">BAHARU</span><b>eGame: 20 permainan kelas</b><small>Matematik, Bahasa Melayu, English dan Sains. Cuba Sang Kancil secara percuma.</small></span><span class="ejh"><b>RM100</b><em>Main →</em></span></a>
     </div>
 
     <div class="card">
@@ -444,10 +446,28 @@ go.onclick=function(){if(cE.checked&&cJ.checked)location.href='ejadual.html?juga
           <li>Cetak, PDF, JPEG &amp; Excel A4 melintang + <b>jadual kelas gaya comel</b></li>
         </ul>
       </div>
+      <div class="pkc ej" id="egame">
+        <span class="ribbon" style="background:#ffc93c;color:#2b1a10">Baharu</span>
+        <div class="ejL">
+          <span class="tag">Untuk guru, ibu bapa dan sekolah</span>
+          <h3>eGame</h3>
+          <p class="sub">20 permainan ulang kaji untuk murid Tahun 1 hingga 6.</p>
+          <div class="rm">RM100<small>/ setahun</small></div>
+          <a class="btn" href="egame.html" style="background:#ffc93c;color:#2b1a10;text-decoration:none">Cuba dan langgan eGame</a>
+        </div>
+        <ul>
+          <li><b>Semua 20 permainan</b> dalam satu pakej</li>
+          <li>Matematik, Bahasa Melayu, English dan Sains</li>
+          <li>Mod berpasukan untuk papan pintar</li>
+          <li>Guru boleh <b>tulis soalan sendiri</b></li>
+          <li>Harga sama: individu 5 peranti, sekolah 20 peranti</li>
+          <li><b>Sang Kancil percuma</b>, tanpa log masuk</li>
+        </ul>
+      </div>
     </div>
   </section>
 
-  <footer class="site-foot"><span>© 2026 pabsys.my · eRPH Guru &amp; eJadual Waktu</span><a id="waFoot" target="_blank" rel="noopener">Hubungi kami di WhatsApp</a></footer>
+  <footer class="site-foot"><span>© 2026 pabsys.my · eRPH Guru, eJadual Waktu &amp; eGame</span><a id="waFoot" target="_blank" rel="noopener">Hubungi kami di WhatsApp</a></footer>
 </div>
 
 <dialog id="tngDlg" aria-labelledby="tngH">
