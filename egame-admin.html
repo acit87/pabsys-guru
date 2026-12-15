@@ -20,7 +20,44 @@ input{border:2px solid #d8b974;padding:4px 12px;font-size:16px;background:#fff;c
 <h2>Bayaran dalam talian</h2><p id="fpx">Sedang disemak…</p>
 <h2>Fail permainan berbayar</h2><p>Pilih semua fail dalam folder <b>muat-naik-supabase</b>. Fail lama dengan nama yang sama akan diganti.</p><div class="bar"><input id="fail" type="file" accept=".html" multiple aria-label="Fail permainan"><button class="go" id="naik">Muat naik</button></div><div id="fails"></div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="auth.js"></script><script src="egame/akaun.js"></script><script src="egame/tetapan.js"></script><script src="egame/senarai.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="auth.js"></script><script>/* Log masuk eGame. Guna akaun yang sama seperti eRPH dan eJadual, tetapi sesi log masuk disimpan berasingan
+   supaya had peranti eGame (5 atau 20) tidak mengganggu had 2 peranti eRPH, dan sebaliknya. */
+window.EG=(()=>{const P=window.PAB,sb=P&&P.ready?window.supabase.createClient(P.config.url,P.config.key,{auth:{storageKey:'egame-log',detectSessionInUrl:false}}):null;
+  const peranti=()=>{const u=navigator.userAgent;return(/iPad/.test(u)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?/Mobile/.test(u)?'Telefon Android':'Tablet atau TV Android':/Windows/.test(u)?'Komputer Windows':/Mac/.test(u)?'Mac':/CrOS/.test(u)?'Chromebook':'Peranti lain')};
+  return{...P,sb,ready:!!sb,
+    async profile(){if(!sb)return null;const{data}=await sb.auth.getSession();if(!data.session)return null;const r=await sb.from('profiles').select('*').eq('id',data.session.user.id).single();return r.data||null},
+    claim:()=>sb.rpc('egame_masuk',{p_peranti:peranti()}),
+    async masihSah(){const{data,error}=await sb.rpc('egame_guna');return error?true:data!==false},
+    async keluar(){try{await sb.rpc('egame_keluar')}catch{}await sb.auth.signOut({scope:'local'})}}})();
+</script><script>/* Tetapan eGame.
+   percuma : permainan yang terbuka tanpa log masuk (failnya mesti ada dalam folder egame/ ini)
+   harga   : RM, untuk paparan sahaja. Harga sebenar ditetapkan dalam Edge Function "bayar-egame".
+   had     : had peranti, untuk paparan sahaja. Had sebenar ditetapkan dalam fungsi SQL egame_had. */
+const TETAPAN={percuma:['kancil'],harga:100,had:{individu:5,sekolah:20}};
+</script><script>/* Senarai permainan: [kod, nama, penerangan, pemain, warna, kategori] */
+const KAT=['Semua','Matematik','Bahasa','Sains','Berpasukan'];
+const PERMAINAN=[
+['kancil','Sang Kancil Seberang Sungai','Lompat ke buaya yang membawa jawapan betul.','4 subjek','#0f6a5c','mbs'],
+['tarik','Tarik Tali','Dua pasukan menjawab serentak dan menarik tali.','4 subjek · 2 pasukan','#b5451f','mbsp'],
+['penalti','Sepakan Penalti','Sepak bola ke jawapan betul dan kalahkan penjaga gol.','4 subjek · 1 atau 2 pasukan','#17653a','mbsp'],
+['roda','Roda Ilmu','Pusing roda, jawab soalan dan kumpul markah.','4 subjek · 2 hingga 4 pasukan','#a83a12','mbsp'],
+['wau','Wau Terbang','Terbangkan wau ke awan jawapan dan elak gagak.','4 subjek','#1769a8','mbs'],
+['belon','Letup Belon','Letupkan belon jawapan sebelum ia terlepas.','4 subjek','#1b7fc2','mbs'],
+['ular','Ular dan Tangga','Jawab betul untuk baling dadu dan mendaki papan.','4 subjek · hingga 4 pasukan','#1f5d3a','mbsp'],
+['kilat','Betul atau Salah','Jawab sebanyak mungkin dalam 60 saat.','4 subjek','#5b2a9d','mbs'],
+['padan','Padan Kad','Uji ingatan dan padankan soalan dengan jawapan.','4 subjek · 1 atau 2 pasukan','#7a2f6f','mbsp'],
+['perahu','Lumba Perahu','Taip jawapan sifir dan kira-kira untuk mendayung laju.','Matematik','#0d6c8f','m'],
+['pancing','Pancing Jumlah','Tangkap ikan yang jumlahnya sama dengan sasaran.','Matematik · tambah','#145b8c','m'],
+['kedai','Gerai Pasar Malam','Jual makanan dan pulangkan baki yang betul.','Matematik · wang','#4b2a6b','m'],
+['piza','Piza Pecahan','Letak pepperoni mengikut pecahan yang dipesan.','Matematik · pecahan','#a3361a','m'],
+['jam','Jam Berapa?','Pusing jarum jam untuk menunjukkan masa.','Matematik · masa','#3b3f9c','m'],
+['keretapi','Keretapi Nombor','Susun nombor ke atas gerabak mengikut tertib.','Matematik · susun nombor','#8f2f1c','m'],
+['eja','Eja Kata','Susun huruf menjadi perkataan yang betul.','Bahasa Melayu dan English','#2b5d4a','b'],
+['teka','Selamatkan Monyet','Teka huruf sebelum semua belon meletup.','Bahasa Melayu dan English','#27703d','b'],
+['carikata','Cari Kata','Cari perkataan yang tersembunyi dalam petak huruf.','Bahasa Melayu dan English','#0f6b6f','b'],
+['kilang','Kilang Pengasingan','Asingkan barang kitar semula, haiwan, asid dan alkali.','Sains','#3c5563','s'],
+['congkak','Congkak','Permainan tradisional. Lawan komputer atau rakan.','Strategi · 1 atau 2 pemain','#7a3d16','mp']];
+</script>
 <script>
 {
 const A=window.EG,$=i=>document.getElementById(i),e=A.esc,PERLU=PERMAINAN.map(g=>g[0]).filter(k=>!TETAPAN.percuma.includes(k));let rows=[],PR={};

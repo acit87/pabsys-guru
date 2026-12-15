@@ -4,20 +4,518 @@
 <meta name="description" content="20 permainan pembelajaran untuk sekolah rendah: Matematik, Bahasa Melayu, English dan Sains. Main di telefon, komputer atau papan pintar.">
 <meta name="claude:search" content="Himpunan 20 permainan pembelajaran sekolah rendah dalam Bahasa Melayu. Pilih kad untuk bermain: Sang Kancil, Tarik Tali, Sepakan Penalti, Roda Ilmu, Congkak, Cari Kata dan lain-lain. Tapis ikut subjek. Educational game arcade for Malaysian primary schools, quiz, maths, spelling and class team games on a yellow page.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="egame/teras.css">
-<link rel="stylesheet" href="egame/hub.css"></head><body>
+<style>:root{color-scheme:light;--ink:#2b1a10;--main:#0f5a4c;--cream:#fff6dd;--top:#8a4b22;--top2:#5f3013;--red:#d9303e;--sun:#ffc93c;--line:#0b4439}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--main);color:var(--ink);font:600 17px/1.4 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+h1,h2,p{margin:0}h1,h2{font-weight:800;line-height:1.05}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+.go{background:var(--red);color:#fff;font-size:22px;font-weight:800;border-radius:16px;padding:8px 26px;box-shadow:0 5px 0 #8f1826}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #8f1826}
+.alt{background:#f0dcae;border-radius:14px;padding:6px 18px}
+#app{height:100%;display:flex;flex-direction:column}
+#stage{flex:1;position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{background:var(--top);color:#fff;padding:8px 14px 10px;box-shadow:0 5px 0 var(--top2);position:relative;z-index:2}
+#hud{display:flex;align-items:center;gap:8px 14px;max-width:1000px;margin:auto}
+#info{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#score{font-weight:800}
+#hearts{display:flex;gap:3px}#hearts svg{width:24px;height:24px}
+#hud button{background:var(--top2);border-radius:12px;width:44px;padding:0;display:grid;place-items:center}
+#hud button svg{width:22px;height:22px;fill:#fff}
+#sign{max-width:1000px;margin:8px auto 0;background:var(--cream);color:var(--ink);border-radius:14px;overflow:hidden;text-align:center}
+#q{font-size:clamp(20px,3.4vw,32px);font-weight:800;line-height:1.15;padding:8px 14px;min-height:62px;display:grid;place-items:center;overflow-wrap:anywhere}
+.ok{background:#d3f2b4!important}.no{background:#ffd5cf!important}
+#menu{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:18px 16px}
+#menu h1{font-size:clamp(34px,8vw,52px);color:#fff;text-align:center;-webkit-text-stroke:10px var(--line);paint-order:stroke fill;position:relative}
+#gap{flex:1 0 190px}
+#card{background:var(--cream);border-radius:24px;padding:16px;width:100%;max-width:520px;box-shadow:0 7px 0 #d8b974}
+fieldset{border:0;padding:0;margin:0 0 12px}legend{padding:0 0 4px}
+.pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.pick button{background:#f3e0b3;border-radius:14px;padding:6px 4px;grid-column:span 2;line-height:1.15}
+#subs button:nth-child(-n+2),.two button{grid-column:span 3!important}
+.pick button[aria-pressed=true]{background:var(--main);color:#fff}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;justify-content:space-between}
+.row label{display:flex;gap:8px;align-items:center;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--main)}
+#best{font-size:15px;color:#6b4a2c}
+#veil{position:fixed;inset:0;background:#0a2320b8;display:grid;place-items:center;padding:14px;overflow:auto;z-index:9}
+#box{background:var(--cream);color:var(--ink);border-radius:24px;padding:22px;width:100%;max-width:520px;box-shadow:0 7px 0 #d8b974;display:grid;gap:12px;text-align:center}
+#box h2{font-size:34px}#box .stars svg{width:54px;height:54px}
+#box .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+#box ul{list-style:none;margin:0;padding:0;text-align:left;max-height:30vh;overflow:auto;background:#f8e8c2;border-radius:14px}
+#box li{padding:7px 14px;border-bottom:2px solid var(--cream);line-height:1.25}#box li b{color:#0f5a4c;font-weight:800}
+textarea{width:100%;height:34vh;min-height:130px;font:600 16px/1.5 "Baloo 2",sans-serif;border:3px solid #d8b974;border-radius:14px;padding:10px;background:#fff;color:var(--ink);resize:vertical;user-select:text;-webkit-user-select:text}
+.big{font-size:44px;font-weight:800;line-height:1}.left{text-align:left}
+@media(max-width:480px){#hud{gap:8px;font-size:15px}#hearts svg{width:20px;height:20px}}
+@media(min-width:860px){#menu{display:grid;grid-template:auto 1fr/1fr minmax(0,460px);gap:0 4vw;padding:5vh 6vw;align-content:center}#menu h1{text-align:left;font-size:52px;align-self:start}#gap{display:none}#card{grid-area:1/2/3/3;align-self:center}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Permainan jenis papan */
+#latar,#latar svg{position:absolute;inset:0;width:100%;height:100%}
+#arena{position:absolute;inset:0;overflow:hidden}
+#bar{height:10px;background:var(--top2);position:relative;z-index:2}#bar i{display:block;height:100%;background:#7cc043;transform-origin:left}#bar i.low{background:var(--red)}
+.papan #gap{display:grid;place-items:center;min-height:0;width:100%;max-width:520px}.papan #gap svg{width:100%;height:100%;max-height:52vh;display:block}
+@media(max-width:859px){.papan #gap{flex:1 1 190px;min-height:150px}.papan #gap svg{max-height:none}}
+@media(min-width:860px){.papan #menu{grid-template:auto minmax(0,1fr)/1fr minmax(0,460px)}.papan #card{grid-area:1/2/3/3}.papan #gap{grid-area:2/1;max-width:none}}
+.apung{position:absolute;z-index:8;font-size:32px;font-weight:800;pointer-events:none;-webkit-text-stroke:7px #0009;paint-order:stroke fill;animation:apung .9s forwards;transform:translate(-50%,-50%)}
+@keyframes apung{to{transform:translate(-50%,-160%);opacity:0}}
+.goyang{animation:goyang .4s}@keyframes goyang{25%{translate:-8px 0}75%{translate:8px 0}}
+.jub{background:#fff;border-radius:16px;font-weight:800;line-height:1.1;box-shadow:0 5px 0 #0003;padding:6px 10px;min-height:58px;font-size:clamp(17px,2.3vw,26px);overflow-wrap:anywhere}
+.jub:disabled{cursor:default}.jub.redup{opacity:.45}
+.tiga{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.skorpas{display:flex;gap:8px;flex-wrap:wrap}.skorpas span{flex:1;border-radius:12px;padding:4px 8px;text-align:center;background:#fff6dd;border:4px solid #0000;line-height:1.2;font-size:16px;white-space:nowrap}.skorpas .kini{border-color:#2b1a10;font-weight:800;color:#fff}
+</style>
+<style>html,body{height:100%}body{background:#ffc93c;overflow:auto;user-select:auto;-webkit-user-select:auto}
+#laman{max-width:1240px;margin:auto;padding:clamp(16px,3vw,34px) clamp(14px,3vw,36px) 40px}
+header{display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:end}
+h1{font-size:clamp(46px,8vw,76px)}header p{font-size:18px;max-width:32em;margin:4px 0 14px}
+#geng{width:min(38vw,470px);display:block;align-self:end}
+nav{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:18px}nav button{border-radius:16px;padding:10px 20px;background:#fff6dd}nav #akaun{background:var(--ink);color:#fff}
+#tapis{display:flex;gap:8px;overflow-x:auto;margin:0 calc(-1*clamp(14px,3vw,36px)) 18px;padding:14px clamp(14px,3vw,36px);background:#f2b21f}
+#tapis button{flex:none;border-radius:999px;padding:6px 20px;background:#ffe08a;font-weight:700}#tapis button[aria-pressed=true]{background:var(--ink);color:#fff}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.kad{padding:0;text-align:left;border-radius:22px;overflow:hidden;background:var(--c);color:#fff;display:flex;flex-direction:column;position:relative;box-shadow:0 6px 0 #0003;transition:transform .15s}
+.kad:hover{transform:translateY(-4px)}.kad:active{transform:translateY(4px)}
+.kad img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+.kad div{padding:10px 14px 14px;display:grid;gap:4px;align-content:start;flex:1}.kad h2{font-size:22px}.kad p{line-height:1.25;font-size:16px}.kad small{font-size:14px;font-weight:700;opacity:.95;color:#ffe9a8}
+.kad i{position:absolute;top:10px;right:10px;background:var(--red);color:#fff;border-radius:12px;padding:3px 12px;font-style:normal;font-weight:800;font-size:15px}.kad i.free{background:#0f6a5c}
+@media(max-width:1000px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kad h2{font-size:18px}.kad p{display:none}.kad div{padding:8px 10px 12px}header{grid-template-columns:1fr}#geng{width:100%;max-width:340px;order:-1;justify-self:center}header p{font-size:17px}}
+footer{margin-top:26px}footer a{color:var(--ink)}
+#pentas{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--ink);z-index:5}
+#pentas button{background:var(--ink);color:#fff;text-align:left;padding:6px 16px;flex:none}#pentas iframe{border:0;flex:1;width:100%}
+#box form{display:grid;gap:10px;text-align:left}#box label{display:grid;gap:2px;font-size:15px}
+#box input{min-height:46px;font:inherit;font-size:17px;border:3px solid #d8b974;border-radius:12px;padding:4px 12px;background:#fff;color:var(--ink);width:100%;user-select:text;-webkit-user-select:text}
+#box form .go{justify-self:center}#box a.go{text-decoration:none;justify-self:center}.ralat{color:#a3182a}
+</style></head><body>
 <div id="laman"><header><div><h1>eGame</h1><p>20 permainan untuk kelas sekolah rendah. Main di telefon, komputer atau papan pintar.</p><nav><button id="akaun">Log masuk</button><button id="beli" hidden></button><button id="cg">Tulis soalan cikgu</button></nav></div><svg id="geng" viewBox="-10 0 480 150" aria-hidden="true"></svg></header>
 <div id="tapis" role="group" aria-label="Tapis permainan"></div>
 <main id="grid"></main><footer><a href="index.html">Kembali ke pabsys.my</a></footer></div>
 <div id="pentas" hidden><button id="balik">← Semua permainan</button></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="auth.js"></script><script src="egame/akaun.js"></script>
-<script src="egame/tetapan.js"></script><script src="egame/soalan.js"></script><script src="egame/teras.js"></script><script src="egame/rangka.js"></script><script src="egame/senarai.js"></script>
+<script src="auth.js"></script><script>/* Log masuk eGame. Guna akaun yang sama seperti eRPH dan eJadual, tetapi sesi log masuk disimpan berasingan
+   supaya had peranti eGame (5 atau 20) tidak mengganggu had 2 peranti eRPH, dan sebaliknya. */
+window.EG=(()=>{const P=window.PAB,sb=P&&P.ready?window.supabase.createClient(P.config.url,P.config.key,{auth:{storageKey:'egame-log',detectSessionInUrl:false}}):null;
+  const peranti=()=>{const u=navigator.userAgent;return(/iPad/.test(u)?'iPad':/iPhone/.test(u)?'iPhone':/Android/.test(u)?/Mobile/.test(u)?'Telefon Android':'Tablet atau TV Android':/Windows/.test(u)?'Komputer Windows':/Mac/.test(u)?'Mac':/CrOS/.test(u)?'Chromebook':'Peranti lain')};
+  return{...P,sb,ready:!!sb,
+    async profile(){if(!sb)return null;const{data}=await sb.auth.getSession();if(!data.session)return null;const r=await sb.from('profiles').select('*').eq('id',data.session.user.id).single();return r.data||null},
+    claim:()=>sb.rpc('egame_masuk',{p_peranti:peranti()}),
+    async masihSah(){const{data,error}=await sb.rpc('egame_guna');return error?true:data!==false},
+    async keluar(){try{await sb.rpc('egame_keluar')}catch{}await sb.auth.signOut({scope:'local'})}}})();
+</script>
+<script>/* Tetapan eGame.
+   percuma : permainan yang terbuka tanpa log masuk (failnya mesti bernama egame-<kod>.html di sebelah fail ini)
+   harga   : RM, untuk paparan sahaja. Harga sebenar ditetapkan dalam Edge Function "bayar-egame".
+   had     : had peranti, untuk paparan sahaja. Had sebenar ditetapkan dalam fungsi SQL egame_had. */
+const TETAPAN={percuma:['kancil'],harga:100,had:{individu:5,sekolah:20}};
+</script><script>/* Bank soalan semua permainan. Format setiap baris: soalan|jawapan betul|salah|salah
+   bm = Bahasa Melayu, en = English, sn = Sains. Setiap satu ada tiga set: Tahun 1-2, 3-4, 5-6. */
+/* ---------- Soalan: soalan|betul|salah|salah ---------- */
+const P=s=>s.trim().split('\n').map(l=>l.split('|').map(x=>x.trim()));
+const BANK={
+bm:[P(`Lawan bagi "besar"|kecil|tinggi|luas
+Lawan bagi "panas"|sejuk|kering|terang
+Lawan bagi "tinggi"|rendah|kurus|jauh
+Lawan bagi "rajin"|malas|pandai|baik
+Lawan bagi "gelap"|terang|hitam|malam
+Lawan bagi "cepat"|lambat|laju|segera
+Lawan bagi "bersih"|kotor|cantik|kemas
+Se____ kucing|ekor|orang|buah
+Se____ rumah|buah|biji|ekor
+Se____ guru|orang|ekor|buah
+Se____ telur|biji|helai|batang
+Se____ kertas|helai|biji|buah
+Se____ pensel|batang|ekor|helai
+Ibu kepada ibu saya ialah|nenek|adik|kakak
+Tempat ibu memasak|dapur|garaj|bilik tidur
+Burung itu ____ di udara|terbang|berenang|merangkak
+Ayah sedang membaca ____|buku|nasi|kasut
+Suku kata pertama dalam "buku"|bu|ku|ub
+Bilangan suku kata dalam "sekolah"|3|2|4
+Kata tanya untuk tempat|Di mana|Siapa|Bila
+Kata tanya untuk orang|Siapa|Bila|Berapa
+Ejaan yang betul|sekolah|sekola|skolah
+Ejaan yang betul|basikal|basikel|besikal
+Adik minum ____|susu|roti|baju`),
+P(`Sama erti dengan "pandai"|cerdik|malas|lemah
+Sama erti dengan "gembira"|riang|sedih|marah
+Sama erti dengan "cantik"|indah|hodoh|kasar
+Lawan bagi "untung"|rugi|jimat|kaya
+Lawan bagi "jimat"|boros|hemat|cermat
+Lawan bagi "berani"|penakut|gagah|kuat
+Se____ cincin|bentuk|helai|ekor
+Se____ payung|kaki|helai|biji
+Se____ bunga|kuntum|bilah|ekor
+Se____ pisau|bilah|kuntum|helai
+Se____ surat|pucuk|bentuk|bilah
+Se____ serai|rumpun|kuntum|bentuk
+Maksud "ringan tulang"|rajin|kurus|lemah
+Maksud "berat tulang"|malas|gemuk|kuat
+Maksud "kaki ayam"|tidak berkasut|suka ayam|lari laju
+Maksud "buah tangan"|hadiah|jari|buah-buahan
+Maksud "cakar ayam"|tulisan buruk|pandai melukis|luka di kaki
+Maksud "anak emas"|paling disayangi|anak sulung|anak kaya
+Adik ____ bola di padang.|menendang|ditendang|tertendang
+Kek itu ____ oleh kakak.|dibuat|membuat|berbuat
+Ali sakit ____ dia tetap hadir.|tetapi|kerana|atau
+Saya makan ____ saya lapar.|kerana|tetapi|atau
+Kami pergi ____ pasar.|ke|di|pada
+Buku itu ada ____ atas meja.|di|ke|dari`),
+P(`Bagai aur dengan ____|tebing|sungai|buluh
+Sediakan payung sebelum ____|hujan|panas|petang
+Sikit-sikit, lama-lama jadi ____|bukit|lautan|batu
+Melentur buluh biarlah dari ____|rebungnya|akarnya|daunnya
+Bagai kacang lupakan ____|kulit|biji|tanah
+Di mana ada kemahuan, di situ ada ____|jalan|harapan|rezeki
+Genggam bara api biar sampai jadi ____|arang|asap|debu
+Berat sama dipikul, ringan sama ____|dijinjing|dibawa|diangkat
+Bagai isi dengan ____|kuku|kulit|tulang
+Bagai katak di bawah ____|tempurung|batu|daun
+Ada udang di sebalik ____|batu|daun|pasir
+Air dicincang tidak akan ____|putus|habis|kering
+Sama erti dengan "musnah"|hancur|bina|teguh
+Sama erti dengan "masyhur"|terkenal|terpencil|tersorok
+Lawan bagi "moden"|tradisional|canggih|baharu
+Lawan bagi "cetek"|dalam|rendah|sempit
+Lawan bagi "asli"|tiruan|tulen|semula jadi
+Orang yang menulis buku|pengarang|pelukis|pelakon
+Orang yang mencipta lagu|komposer|pengacara|pelakon
+Maksud "batu api"|penghasut|pemarah|pembakar
+Maksud "tangkai jering"|kedekut|kurus|tinggi
+Maksud "cahaya mata"|anak|lampu|cermin mata
+Maksud "langkah kanan"|bernasib baik|jalan laju|tersalah jalan
+Maksud "besar hati"|gembira|sombong|sakit`)],
+en:[P(`"Kucing" in English|cat|dog|cow
+"Buku" in English|book|bag|pen
+"Merah" in English|red|blue|green
+"Ayam" in English|chicken|duck|goat
+"Sekolah" in English|school|house|shop
+"Payung" in English|umbrella|shoe|hat
+The opposite of "big"|small|tall|long
+The opposite of "hot"|cold|warm|dry
+The opposite of "up"|down|left|in
+The opposite of "happy"|sad|glad|kind
+The opposite of "day"|night|sun|week
+One cat, two ____|cats|cat|cates
+She ____ a girl.|is|am|are
+I ____ a pupil.|am|is|are
+They ____ happy.|are|is|am
+The number after nine|ten|eight|six
+We see with our ____|eyes|ears|nose
+We hear with our ____|ears|hands|eyes
+The colour of grass|green|pink|blue
+The day after Monday|Tuesday|Sunday|Friday
+I eat an ____|apple|banana|mango
+A baby cat is a ____|kitten|puppy|calf
+A bird can ____|fly|drive|read
+We sleep on a ____|bed|plate|tree`),
+P(`One child, many ____|children|childs|childes
+One mouse, many ____|mice|mouses|mouse
+One leaf, many ____|leaves|leafs|leaf
+Past tense of "go"|went|goed|gone
+Past tense of "eat"|ate|eated|eaten
+Past tense of "buy"|bought|buyed|buys
+Past tense of "see"|saw|seed|seen
+He ____ to school every day.|walks|walk|walking
+This is ____ umbrella.|an|a|two
+Another word for "fast"|quick|slow|late
+The opposite of "heavy"|light|big|hard
+The opposite of "full"|empty|round|deep
+The opposite of "early"|late|soon|first
+A person who treats animals|vet|pilot|baker
+A person who bakes bread|baker|tailor|nurse
+Look! They ____ football now.|are playing|played|plays
+Yesterday, I ____ my room.|cleaned|clean|cleans
+____ do you live?|Where|Who|What
+____ is your birthday?|When|Who|Where
+The month after March|April|May|February
+Good, better, ____|best|goodest|bestest
+An elephant is ____ than a cat.|bigger|big|biggest
+Ali and I are friends. ____ are friends.|We|They|He
+Please be quiet ____ the library.|in|on|to`),
+P(`She has ____ her homework.|done|did|do
+Past tense of "teach"|taught|teached|teach
+Past tense of "bring"|brought|bringed|brang
+If it rains, we ____ at home.|will stay|stayed|staying
+Another word for "huge"|enormous|tiny|narrow
+Another word for "brave"|courageous|afraid|shy
+The opposite of "ancient"|modern|old|antique
+The opposite of "generous"|selfish|kind|helpful
+The opposite of "arrive"|depart|reach|enter
+"Raining cats and dogs" means|raining heavily|pets are falling|a light rain
+"A piece of cake" means|very easy|very sweet|very small
+Neither Ali ____ Abu came.|nor|or|and
+I am interested ____ science.|in|on|at
+She is good ____ drawing.|at|in|on
+He is afraid ____ snakes.|of|with|to
+The book ____ by Ali last week.|was read|reads|is reading
+A group of lions|pride|flock|school
+A group of fish|school|herd|pride
+One ox, two ____|oxen|oxes|ox
+The boy ____ won is my friend.|who|which|whose
+"Quickly" is an ____|adverb|adjective|article
+She sings ____.|beautifully|beautiful|beauty
+I have lived here ____ 2020.|since|for|from
+The ____ girl in the class|tallest|taller|most tall`)],
+sn:[P(`Kita mendengar dengan|telinga|hidung|lidah
+Kita menghidu dengan|hidung|mata|kulit
+Haiwan yang bertelur|ayam|kucing|lembu
+Haiwan yang melahirkan anak|kucing|ayam|itik
+Bahagian tumbuhan yang menyerap air|akar|bunga|buah
+Ikan berenang menggunakan|sirip|kaki|kepak
+Badan burung diliputi|bulu pelepah|sisik|cangkerang
+Magnet boleh menarik|paku besi|pemadam|kertas
+Bahan yang menyerap air|tuala|plastik|kaca
+Tumbuhan memerlukan|cahaya matahari|gula-gula|susu
+Objek yang tenggelam di dalam air|batu|daun|belon
+Sumber cahaya semula jadi|Matahari|lampu|lilin
+Haiwan yang makan rumput|lembu|harimau|ular
+Haiwan yang hidup di dalam air|ikan|monyet|arnab
+Haiwan yang bertanduk|kambing|arnab|kucing
+Bilangan kaki labah-labah|8|6|10
+Bilangan kaki semut|6|8|4
+Rasa gula|manis|masam|pahit
+Rasa limau nipis|masam|manis|masin
+Anak pokok tumbuh daripada|biji benih|batu|pasir
+Kita merasa makanan dengan|lidah|telinga|mata
+Waktu kita nampak bintang|malam|pagi|tengah hari
+Haiwan yang mempunyai belalai|gajah|zirafah|kuda
+Haiwan yang mempunyai cangkerang|kura-kura|kucing|burung`),
+P(`Haiwan yang makan tumbuhan sahaja|herbivor|karnivor|omnivor
+Haiwan yang makan haiwan lain sahaja|karnivor|herbivor|omnivor
+Haiwan yang makan tumbuhan dan haiwan|omnivor|karnivor|herbivor
+Air bertukar menjadi ais|pembekuan|pendidihan|peleburan
+Ais bertukar menjadi air|peleburan|pembekuan|penyejatan
+Suhu air mendidih|100 °C|50 °C|10 °C
+Suhu air membeku|0 °C|20 °C|100 °C
+Organ pernafasan manusia|peparu|perut|ginjal
+Ikan bernafas melalui|insang|peparu|sisik
+Planet paling dekat dengan Matahari|Utarid|Marikh|Bumi
+Planet terbesar dalam Sistem Suria|Musytari|Bumi|Zuhrah
+Bilangan planet dalam Sistem Suria|8|7|10
+Gas yang diperlukan untuk fotosintesis|karbon dioksida|nitrogen|helium
+Gas yang dibebaskan semasa fotosintesis|oksigen|nitrogen|helium
+Alat mengukur suhu|termometer|pembaris|penimbang
+Alat mengukur isi padu cecair|silinder penyukat|pembaris|jam randik
+Kutub magnet yang sama akan|menolak|menarik|melekat
+Bahan yang mengalirkan haba dengan baik|logam|kayu|plastik
+Gigi untuk memotong makanan|gigi kacip|gigi taring|gigi geraham
+Gigi untuk mengoyak makanan|gigi taring|gigi geraham|gigi kacip
+Gigi untuk mengunyah makanan|gigi geraham|gigi kacip|gigi taring
+Katak dewasa bernafas melalui peparu dan|kulit|insang|sirip
+Wap air bertukar menjadi titisan air|kondensasi|pembekuan|peleburan
+Satelit semula jadi Bumi|Bulan|Marikh|Matahari`),
+P(`Daya yang menarik objek ke Bumi|graviti|geseran|magnet
+Daya yang memperlahankan objek bergerak|geseran|graviti|magnet
+Unit bagi kelajuan|km/j|kg|liter
+Sumber tenaga boleh baharu|suria|petroleum|arang batu
+Sumber tenaga tidak boleh baharu|petroleum|angin|suria
+Masa Bumi mengelilingi Matahari|365¼ hari|24 jam|30 hari
+Masa Bumi berputar pada paksinya|24 jam|365 hari|12 jam
+Gerhana bulan: yang berada di tengah|Bumi|Bulan|Matahari
+Gerhana matahari: yang berada di tengah|Bulan|Bumi|Matahari
+Influenza disebabkan oleh|virus|yis|alga
+Mikroorganisma yang menaikkan doh roti|yis|virus|alga
+Rantai makanan bermula dengan|pengeluar|karnivor|pengurai
+Padi → tikus → ular. Tikus ialah|pengguna primer|pengeluar|pengurai
+Asid menukar kertas litmus biru kepada|merah|hijau|kuning
+Alkali menukar kertas litmus merah kepada|biru|kuning|putih
+Haiwan yang telah pupus|dodo|penyu|tapir
+Pensel nampak bengkok di dalam air kerana|pembiasan|pantulan|bayang-bayang
+Kita nampak wajah di cermin kerana|pantulan|pembiasan|geseran
+Bunyi tidak boleh merambat melalui|vakum|air|kayu
+Besi berkarat apabila ada air dan|udara|minyak|pasir
+Organ yang menapis darah|ginjal|perut|peparu
+Organ yang mengepam darah|jantung|hati|ginjal
+Gunting ialah contoh mesin ringkas|tuas|takal|skru
+Komponen yang membuka dan menutup litar|suis|mentol|wayar`)]};
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),any=a=>a[R(0,a.length-1)];
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+function maths(lv,r){           // lv 0..2, r 0..4
+  let q,a,step=[1,2,10];
+  if(lv==0){const m=[10,20,30,50,100][r];
+    if(r>2&&Math.random()<.3){const s=any([2,5,10]),f=R(1,20);q=`${f}, ${f+s}, ${f+2*s}, ____`;a=f+3*s;step=[s,1,2]}
+    else if(Math.random()<.5){a=R(4,m);const x=R(1,a-1);q=`${x} + ${a-x}`}
+    else{const x=R(4,m),y=R(1,x-1);q=`${x} − ${y}`;a=x-y}}
+  else if(lv==1){const t=[[2,3,5,10],[3,4,5,6],[4,6,7,8],[6,7,8,9],[7,8,9,12]][r],k=R(0,4),x=any(t),y=R(2,9);
+    if(k<2){q=`${x} × ${y}`;a=x*y;step=[x,y,1]}
+    else if(k==2){q=`${x*y} ÷ ${x}`;a=y;step=[1,2]}
+    else{const u=R(60,200+r*150),v=R(15,55);k==3?(q=`${u} + ${v}`,a=u+v):(q=`${u} − ${v}`,a=u-v);step=[10,1,2]}}
+  else{const k=R(0,5);
+    if(k==0){const x=R(12,19+r*8),y=R(3,9);q=`${x} × ${y}`;a=x*y;step=[y,10]}
+    else if(k==1){const p=any(r<2?[10,25,50]:[5,20,25,75]),b=R(2,9+r*2)*20;q=`${p}% daripada ${b}`;a=p*b/100;step=[5,10,2]}
+    else if(k==2){const [n,d,s]=any([[1,2,'½'],[1,4,'¼'],[3,4,'¾'],[2,3,'⅔'],[2,5,'⅖']]),b=d*R(3,12);q=`${s} daripada ${b}`;a=b/d*n;step=[b/d,2,4]}
+    else if(k==3){const x=R(2,9),y=R(2,9),z=R(2,9);q=`${x} + ${y} × ${z}`;a=x+y*z;step=[x,z,1]}
+    else if(k==4){const x=R(3,9),y=R(2,9),z=R(2,9);q=`${x} × (${y} + ${z})`;a=x*(y+z);step=[x,y,1]}
+    else{const x=R(4,9+r),y=R(11,25);q=`${x*y} ÷ ${x}`;a=y;step=[1,2,10]}}
+  const w=new Set();let n=0;
+  while(w.size<2){const v=a+any(step)*any([-1,1])*(n++>20?R(1,9):1);if(v>=0&&v!=a)w.add(v)}
+  return [q+(q.includes('____')?'':' = ?'),''+a,...[...w].map(String)];
+}
+
+</script><script>/* Bahagian yang dikongsi oleh semua permainan */
+const mem={};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('kancil-'+k))??d}catch{return mem[k]??d}};
+const save=(k,v)=>{mem[k]=v;try{localStorage.setItem('kancil-'+k,JSON.stringify(v))}catch{}};
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
+const SUBS=[['mt','Matematik'],['bm','Bahasa Melayu'],['en','English'],['sn','Sains'],['cg','Soalan cikgu']],LVS=['Tahun 1–2','Tahun 3–4','Tahun 5–6'];
+let sub=load('sub','mt'),lv=load('lv',0),mute=load('mute',false),custom=load('soalan','');
+let ac;
+function tone(fs,d=.12,type='triangle',v=.16){if(mute)return;try{ac??=new AudioContext();if(ac.state=='suspended')ac.resume();
+  fs.forEach((f,i)=>{const t=ac.currentTime+i*d,o=ac.createOscillator(),n=ac.createGain();o.type=type;o.frequency.value=f;n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.001,t+d*1.5);o.connect(n).connect(ac.destination);o.start(t);o.stop(t+d*1.6)})}catch{}}
+const betul=()=>tone([660,880,1100],.08),salah=()=>tone([200,130],.16,'sawtooth',.1),menang=()=>tone([523,659,784,1047],.13);
+
+/* Soalan */
+const parse=t=>t.split('\n').map(l=>l.split('|').map(x=>x.trim()).filter(Boolean)).filter(a=>a.length>=4).map(a=>a.slice(0,4));
+let dk=[],akhir='';
+function soalan(r=0){let q;
+  if(sub=='mt'){do q=maths(lv,Math.min(4,r));while(q[0]==akhir)}
+  else{if(!dk.length){dk=mix(sub=='cg'?parse(custom):BANK[sub][lv]);if(dk.length>1&&dk.at(-1)[0]==akhir)dk.reverse()}q=dk.pop()}
+  akhir=q[0];return{q:q[0],a:q[1],opts:mix(q.slice(1))}}
+
+/* Kotak mesej */
+document.body.insertAdjacentHTML('beforeend','<div id="veil" hidden><div id="box" role="dialog" aria-modal="true" tabindex="-1"></div></div>');
+const tutup=()=>$('veil').hidden=true,jalan=()=>$('veil').hidden;
+function kotak(title,kids,btns){const b=$('box'),r=el('div',null,'btns');
+  btns.forEach(([t,f,c])=>{const x=el('button',t,c||'alt');x.onclick=f;r.append(x)});
+  b.replaceChildren(el('h2',title),...kids,r);b.setAttribute('aria-label',title);$('veil').hidden=false;b.focus()}
+const bintang=n=>{const d=el('div',null,'stars');d.setAttribute('role','img');d.setAttribute('aria-label',n+' bintang');d.innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24"><path fill="${i<n?'#ffb91f':'#e6cf9c'}" stroke="${i<n?'#b56a00':'#cdb37c'}" stroke-linejoin="round" d="M12 2l3 6.500 7 .8-5.200 4.800 1.400 7L12 17.600 5.800 21l1.400-7L2 9.300l7-.8z"/></svg>`).join('');return d};
+function ulangkaji(m){if(!m.length)return[el('p','Tiada jawapan salah. Hebat!')];const u=el('ul');
+  m.forEach(([q,a])=>{const l=el('li',q.replace(' = ?','')+' → ');l.append(el('b',a));u.append(l)});return[el('p','Ulang kaji jawapan ini:'),u]}
+function cikgu(siap){const t=el('textarea');t.id='soalan';t.setAttribute('aria-label','Senarai soalan');
+  t.value=custom||'Ibu negara Malaysia|Kuala Lumpur|Ipoh|Melaka\nTarikh Hari Kebangsaan Malaysia|31 Ogos|16 September|1 Mei\nBunga kebangsaan Malaysia|bunga raya|orkid|melur\nBilangan negeri di Malaysia|13|12|14\nNegeri yang dikenali sebagai Negeri di Bawah Bayu|Sabah|Sarawak|Johor';
+  const m=el('p','Satu soalan satu baris: soalan | jawapan betul | salah | salah. Disimpan dalam pelayar ini sahaja.','left');
+  kotak('Soalan cikgu',[m,t],[['Batal',()=>{tutup();siap(false)}],['Simpan',()=>{
+    const bad=t.value.split('\n').findIndex(l=>l.trim()&&!parse(l).length);
+    if(bad>=0){m.textContent=`Baris ${bad+1} belum lengkap. Perlu soalan dan tiga jawapan, dipisahkan dengan |`;return}
+    if(!parse(t.value).length){m.textContent='Masukkan sekurang-kurangnya satu soalan.';return}
+    custom=t.value;save('soalan',custom);dk=[];tutup();siap(true)},'go']])}
+
+/* Menu: subjek, tahun, pilihan tambahan [{id,nama,opsyen:[..]}], kotak semak */
+const pil={};
+function binaMenu({subjek=1,pilihan=[],semak,mula,best}){
+  $('card').innerHTML=(subjek?'<fieldset><legend>Pilih subjek</legend><div class="pick" id="subs"></div></fieldset>':'')+
+   '<fieldset id="lvbox"><legend>Pilih tahun</legend><div class="pick" id="lvs"></div></fieldset>'+
+   pilihan.map(p=>`<fieldset><legend>${p.nama}</legend><div class="pick${p.opsyen.length==2?' two':''}" id="p-${p.id}"></div></fieldset>`).join('')+
+   `<div class="row">${semak?`<label><input type="checkbox" id="semak"> ${semak}</label>`:'<span></span>'}<button class="go" id="start">Main</button></div><p id="best"></p>`;
+  const lukis=()=>{
+    if(subjek)$('subs').innerHTML=SUBS.map(([k,n])=>`<button id="s-${k}" aria-pressed="${k==sub}">${n}</button>`).join('');
+    $('lvs').innerHTML=LVS.map((n,i)=>`<button id="l-${i}" aria-pressed="${i==lv}">${n}</button>`).join('');
+    $('lvbox').hidden=subjek&&sub=='cg';
+    pilihan.forEach(p=>{pil[p.id]??=load('p-'+p.id,0);$('p-'+p.id).innerHTML=p.opsyen.map((o,i)=>`<button id="o-${p.id}-${i}" aria-pressed="${i==pil[p.id]}">${o}</button>`).join('')});
+    const b=best&&load('best-'+best,{})[kunci(subjek)];$('best').textContent=subjek&&sub=='cg'?parse(custom).length+' soalan disimpan.':b?'Markah terbaik: '+b:''};
+  if(subjek)$('subs').onclick=e=>{const b=e.target.closest('button');if(!b)return;sub=b.id.slice(2);if(sub!='cg')save('sub',sub);dk=[];lukis();$('s-'+sub).focus();
+    if(sub=='cg')cikgu(()=>{if(!parse(custom).length)sub='mt';lukis()})};
+  $('lvs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.id.slice(2);save('lv',lv);dk=[];lukis();$('l-'+lv).focus()};
+  pilihan.forEach(p=>$('p-'+p.id).onclick=e=>{const b=e.target.closest('button');if(!b)return;pil[p.id]=+b.id.split('-').pop();save('p-'+p.id,pil[p.id]);lukis();$(b.id).focus()});
+  if(semak){$('semak').checked=load('semak',false);$('semak').onchange=e=>save('semak',e.target.checked)}
+  $('start').onclick=()=>{tone([523,784],.1);mula()};lukis();return lukis}
+const kunci=s=>s?(sub=='cg'?'cg':sub+lv):'l'+lv;
+function rekod(id,s,subjek=1){const b=load('best-'+id,{}),k=kunci(subjek);if(s>(b[k]||0)){b[k]=s;save('best-'+id,b)}}
+
+/* Bar atas */
+function binaHud({nyawa,papan,menu}){
+  $('stage').insertAdjacentHTML('beforebegin',`<header id="top" hidden><div id="hud"><span id="info"></span><b id="score"></b>${nyawa?'<span id="hearts" role="img"></span>':''}<button id="snd" aria-label="Bunyi"></button><button id="pause" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>${papan?'<div id="sign"><div id="q" aria-live="polite"></div></div>':''}</header>`);
+  const s=()=>{$('snd').innerHTML=`<svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path fill="none" stroke="#fff" stroke-width="2" d="${mute?'M16 9l6 6M22 9l-6 6':'M16 8q3 4 0 8M19 5q5 7 0 14'}"/></svg>`;$('snd').setAttribute('aria-pressed',!mute)};s();
+  $('snd').onclick=()=>{mute=!mute;save('mute',mute);s();tone([660],.1)};
+  const j=()=>{if(!$('top').hidden&&jalan())kotak('Jeda',[],[['Menu',menu],['Sambung',tutup,'go']])};
+  $('pause').onclick=j;addEventListener('keydown',e=>{if(e.key=='Escape')j()});document.addEventListener('visibilitychange',()=>{if(document.hidden)j()})}
+function nyawa(n){$('hearts').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24"><path fill="${i<n?'#ff5a66':'#0005'}" d="M12 21C5 15 2 11.500 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 3.500-3 7-10 13z"/></svg>`).join('');$('hearts').setAttribute('aria-label',n+' nyawa')}
+const tunjuk=main=>{$('menu').hidden=main;$('top').hidden=!main;tutup()};
+
+/* Kanvas */
+let g,W=0,H=0;
+const F=(c,f)=>{g.fillStyle=c;g.beginPath();f();g.fill()},E=(x,y,a,b,r=0)=>{g.moveTo(x+a*Math.cos(r),y+a*Math.sin(r));g.ellipse(x,y,a,b,r,0,7)};
+const L=(c,w,f)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();f();g.stroke()};
+const grad=(a,b,h=H)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,a);q.addColorStop(1,b);return q};
+function kanvas(cv,kotakEl=cv){g=cv.getContext('2d');const fit=()=>{const d=Math.min(devicePixelRatio||1,2),b=cv.getBoundingClientRect();W=b.width;H=b.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
+  const ro=new ResizeObserver(fit);ro.observe(kotakEl);fit();return fit}
+function text(t,x,y,w,h,max=36,col='#2b1a10'){const font=n=>g.font=`800 ${n}px "Baloo 2","Trebuchet MS",sans-serif`;let b=null;const ws=t.split(' ');
+  for(let c=0;c<ws.length;c++){const ls=c?[ws.slice(0,c).join(' '),ws.slice(c).join(' ')]:[t];let n=Math.min(max,c?h*.46:h*.8);font(n);const m=Math.max(...ls.map(l=>g.measureText(l).width));n=Math.min(n,n*w/m);if(!b||n>b.n)b={n,ls}}
+  font(b.n);g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';b.ls.forEach((l,i)=>g.fillText(l,x,y+b.n*.06+(i-(b.ls.length-1)/2)*b.n*.95))}
+function kelapa(x,y,h,c=['#2f9a45','#57b84b','#7a4522'],sw=0){g.save();g.translate(x,y);g.scale(h/200,h/200);L(c[2],11,()=>{g.moveTo(0,0);g.quadraticCurveTo(-4,-80,18,-160)});
+  g.translate(18,-162);for(const [a,s] of [[-2.9,1],[-2.3,.9],[-.8,.9],[-.2,1],[.35,.85],[2.750,.85],[-1.550,.7]]){g.save();g.rotate(a+sw*.05);F(s==1?c[0]:c[1],()=>{g.moveTo(0,-5);g.quadraticCurveTo(50*s,-30,88*s,14);g.quadraticCurveTo(45*s,-2,0,6)});g.restore()}
+  F('#8a5a2b',()=>{E(-6,8,8,9);E(9,10,8,9)});g.restore()}
+let T=0,lalu=0;
+function gelung(f){const k=n=>{const dt=Math.min((n-lalu)/1000,.05);lalu=n;if(jalan())T+=dt;f(jalan()?dt:0);requestAnimationFrame(k)};requestAnimationFrame(k)}
+</script><script>/* Rangka untuk permainan jenis papan (DOM dan SVG) */
+let S=null,ulangMenu,tugas=[];
+const svg=(vb,s,x='')=>`<svg viewBox="${vb}" ${x}>${s}</svg>`,escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const muat=(t,w,max)=>{t=String(t);const p=Math.max(...t.split(' ').map(x=>x.length));return Math.max(11,Math.min(max,w*1.6/p,t.includes(' ')?w*2.700/t.length:999))};
+const nanti=(d,f)=>tugas.push({t:d,f}),info=t=>$('info').textContent=t,papan=(t,c='')=>{$('q').textContent=t;$('sign').className=c};
+const skor=n=>{S.score=Math.max(0,S.score+n);$('score').textContent=S.score};
+const silap=(q,a)=>{S.bad++;S.miss=S.miss.filter(m=>m[0]!=q);S.miss.push([q,a])};
+const hilang=()=>{S.hp--;nyawa(S.hp)};
+const bar=p=>{$('bar').hidden=p==null;if(p!=null){const i=$('bar').firstElementChild;i.style.transform=`scaleX(${Math.max(0,p)})`;i.className=p<.3?'low':''}};
+const naik=()=>{S.run=(S.run||0)+1;S.ok++;const p=10+Math.min(S.run-1,5)*2;skor(p);betul();return p};
+function loncat(x,y,t,c='#fff'){const e=el('b',t,'apung');e.style.cssText=`left:${x}px;top:${y}px;color:${c}`;$('arena').append(e);setTimeout(()=>e.remove(),900)}
+let utama;
+function habis(tajuk,bt,lagi=[]){if(!S||S.tamat)return;S.tamat=1;tugas=[];if(S.id)rekod(S.id,S.score,S.sj);(bt==null||bt>0)?menang():tone([330,262,196],.2);
+  kotak(tajuk,[...(bt==null?[]:[bintang(bt)]),...lagi,...(S.ulang===0?[]:ulangkaji(S.miss))],[['Menu',utama.home],['Main lagi',utama.mula,'go']])}
+const markah=()=>el('p',S.score+' markah','big');
+function rangka(o){
+  $('latar').innerHTML=o.latar||'';$('gap').innerHTML=o.seni||'';
+  const sj=o.subjek??1,home=()=>{S=null;tugas=[];$('arena').hidden=true;$('arena').innerHTML='';bar(null);tunjuk(false);ulangMenu()};
+  binaHud({nyawa:o.nyawa,papan:o.papan,menu:home});$('top').insertAdjacentHTML('afterend','<div id="bar" hidden><i></i></div>');
+  const mula=()=>{tugas=[];S={id:o.id,sj,n:0,score:0,hp:3,ok:0,bad:0,run:0,miss:[],...(o.ulang===0?{ulang:0}:{})};tunjuk(true);$('arena').hidden=false;$('arena').innerHTML='';$('score').textContent=0;bar(null);if(o.nyawa)nyawa(3);if(o.papan)papan('');o.mula()};
+  utama={home,mula};ulangMenu=binaMenu({subjek:sj,pilihan:o.pilihan,semak:o.semak,mula,best:o.id});
+  if(o.tahun===0)$('lvbox').style.display='none';
+  if(o.nota)$('best').insertAdjacentHTML('beforebegin',`<p style="font-size:15px;margin-top:8px">${o.nota}</p>`);
+  gelung(dt=>{if(!S||!dt||S.tamat)return;for(const j of [...tugas]){j.t-=dt;if(j.t<=0){const i=tugas.indexOf(j);if(i>=0){tugas.splice(i,1);j.f()}if(!S||S.tamat)return}}o.detik&&o.detik(dt)})}
+const bt3=n=>n==0?3:n<=2?2:1;
+
+/* Pemandangan 800 x 600 */
+const latar=(s)=>svg('0 0 800 600',s,'preserveAspectRatio="xMidYMax slice" aria-hidden="true"');
+const awan=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="#fff" opacity=".75"><ellipse rx="48" ry="17"/><ellipse cx="-20" cy="-10" rx="24" ry="17"/><ellipse cx="12" cy="-17" rx="28" ry="22"/></g>`;
+const lgr=(id,a,b)=>`<linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const kampung=(a,b,h1,h2,g,x='')=>latar(`<defs>${lgr('ln',a,b)}</defs><path fill="url(#ln)" d="M-400-400H1200V1000H-400z"/>${awan(130,110,1.2)+awan(420,70,.8)+awan(690,150,1.1)}<path fill="${h1}" d="M-400 470Q-150 300 80 410T420 380T800 400T1200 380V700H-400z"/><path fill="${h2}" d="M-400 500Q-60 400 220 470T700 450T1200 480V700H-400z"/><path fill="${g}" d="M-400 540H1200V1000H-400z"/>${x}`);
+
+/* Haiwan: kepala dan badan dalam kotak 120 x 160. mood 0 senyum, 1 gembira, 2 sedih */
+const H_={
+ monyet:{c:'#9a5b2e',m:'#f1c79a',t:'sisi'},orang:{c:'#c8571e',m:'#f0b98a',t:'sisi'},harimau:{c:'#f09a2c',m:'#fff2dc',t:'bulat',x:'<path d="M60 18v16M48 20l3 13M72 20l-3 13M18 58l14 4M18 72l14 1M102 58l-14 4M102 72l-14 1" stroke="#3a2012" stroke-width="5" stroke-linecap="round"/>'},
+ kancil:{c:'#b8662c',m:'#fff4dc',t:'tajam'},arnab:{c:'#f4f1ee',m:'#fff',t:'panjang'},kucing:{c:'#8d97a8',m:'#eef1f5',t:'tajam'},panda:{c:'#fff',m:'#fff',t:'bulat',e:'#2b2b33',x:'<ellipse cx="44" cy="60" rx="13" ry="15" fill="#2b2b33"/><ellipse cx="76" cy="60" rx="13" ry="15" fill="#2b2b33"/>'},beruang:{c:'#3d3230',m:'#f0c067',t:'bulat'}};
+function haiwan(n,mood=0,baju='#d9303e',bdn=1){const h=H_[n],e=h.e||h.c,
+ tl={sisi:`<circle cx="14" cy="62" r="16" fill="${e}"/><circle cx="106" cy="62" r="16" fill="${e}"/><circle cx="14" cy="62" r="9" fill="${h.m}"/><circle cx="106" cy="62" r="9" fill="${h.m}"/>`,bulat:`<circle cx="28" cy="28" r="16" fill="${e}"/><circle cx="92" cy="28" r="16" fill="${e}"/><circle cx="28" cy="28" r="8" fill="#0003"/><circle cx="92" cy="28" r="8" fill="#0003"/>`,tajam:`<path d="M20 46L22 4Q44 14 52 28zM100 46L98 4Q76 14 68 28z" fill="${e}"/><path d="M27 34L29 15Q38 20 43 28zM93 34L91 15Q82 20 77 28z" fill="#f2a98c"/>`,panjang:`<ellipse cx="42" cy="10" rx="11" ry="32" fill="${e}"/><ellipse cx="78" cy="10" rx="11" ry="32" fill="${e}"/><ellipse cx="42" cy="12" rx="5" ry="22" fill="#f7b3bf"/><ellipse cx="78" cy="12" rx="5" ry="22" fill="#f7b3bf"/>`}[h.t];
+ return (bdn?`<path d="M26 160Q24 98 60 98T94 160z" fill="${h.c}"/><path d="M28 160Q26 104 60 104T92 160z" fill="${baju}"/>`:'')+tl+`<ellipse cx="60" cy="62" rx="45" ry="42" fill="${h.c}"/>`+(h.t=='sisi'?`<path d="M60 48Q44 30 30 48T40 84Q60 100 80 84T90 48T60 48" fill="${h.m}"/>`:`<ellipse cx="60" cy="80" rx="27" ry="20" fill="${h.m}"/>`)+(h.x||'')+
+ (mood==1?'<path d="M36 62q8-10 16 0M68 62q8-10 16 0" stroke="#1f1612" stroke-width="5" fill="none" stroke-linecap="round"/>':`<ellipse cx="44" cy="60" rx="8" ry="9.500" fill="#fff"/><ellipse cx="76" cy="60" rx="8" ry="9.500" fill="#fff"/><ellipse cx="45" cy="61" rx="5" ry="6.500" fill="#1f1612"/><ellipse cx="77" cy="61" rx="5" ry="6.500" fill="#1f1612"/><circle cx="47" cy="58" r="2" fill="#fff"/><circle cx="79" cy="58" r="2" fill="#fff"/>`)+
+ `<ellipse cx="60" cy="74" rx="6" ry="4.500" fill="#2b1a14"/>`+(mood==1?'<path d="M48 82q12 18 24 0z" fill="#8c1f2a"/>':mood==2?'<path d="M50 92q10-9 20 0" stroke="#2b1a14" stroke-width="4" fill="none" stroke-linecap="round"/>':'<path d="M48 83q12 10 24 0" stroke="#2b1a14" stroke-width="4" fill="none" stroke-linecap="round"/>')+'<ellipse cx="28" cy="76" rx="6" ry="4" fill="#f0776a" opacity=".55"/><ellipse cx="92" cy="76" rx="6" ry="4" fill="#f0776a" opacity=".55"/>'}
+const letak=(s,x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+/* Pasukan */
+const PAS=[['Merah','#d9303e'],['Biru','#1f6fc4'],['Hijau','#1f8a45'],['Ungu','#8a43b5']];
+const skorpas=()=>`<div class="skorpas">${S.p.map((v,i)=>`<span class="${i==S.k?'kini':''}" style="${i==S.k?'background:'+PAS[i][1]:''}">${PAS[i][0]} ${v}</span>`).join('')}</div>`;
+const juara=()=>{const m=Math.max(...S.p),w=S.p.map((v,i)=>v==m?PAS[i][0]:0).filter(Boolean);return w.length>1?'Seri!':`Pasukan ${w[0]} menang!`};
+function senaraiPas(){const e=el('p',S.p.map((v,i)=>`${PAS[i][0]} ${v}`).join(' · '));e.style.cssText='font-size:26px;font-weight:800';return e}
+</script><script>/* Senarai permainan: [kod, nama, penerangan, pemain, warna, kategori] */
+const KAT=['Semua','Matematik','Bahasa','Sains','Berpasukan'];
+const PERMAINAN=[
+['kancil','Sang Kancil Seberang Sungai','Lompat ke buaya yang membawa jawapan betul.','4 subjek','#0f6a5c','mbs'],
+['tarik','Tarik Tali','Dua pasukan menjawab serentak dan menarik tali.','4 subjek · 2 pasukan','#b5451f','mbsp'],
+['penalti','Sepakan Penalti','Sepak bola ke jawapan betul dan kalahkan penjaga gol.','4 subjek · 1 atau 2 pasukan','#17653a','mbsp'],
+['roda','Roda Ilmu','Pusing roda, jawab soalan dan kumpul markah.','4 subjek · 2 hingga 4 pasukan','#a83a12','mbsp'],
+['wau','Wau Terbang','Terbangkan wau ke awan jawapan dan elak gagak.','4 subjek','#1769a8','mbs'],
+['belon','Letup Belon','Letupkan belon jawapan sebelum ia terlepas.','4 subjek','#1b7fc2','mbs'],
+['ular','Ular dan Tangga','Jawab betul untuk baling dadu dan mendaki papan.','4 subjek · hingga 4 pasukan','#1f5d3a','mbsp'],
+['kilat','Betul atau Salah','Jawab sebanyak mungkin dalam 60 saat.','4 subjek','#5b2a9d','mbs'],
+['padan','Padan Kad','Uji ingatan dan padankan soalan dengan jawapan.','4 subjek · 1 atau 2 pasukan','#7a2f6f','mbsp'],
+['perahu','Lumba Perahu','Taip jawapan sifir dan kira-kira untuk mendayung laju.','Matematik','#0d6c8f','m'],
+['pancing','Pancing Jumlah','Tangkap ikan yang jumlahnya sama dengan sasaran.','Matematik · tambah','#145b8c','m'],
+['kedai','Gerai Pasar Malam','Jual makanan dan pulangkan baki yang betul.','Matematik · wang','#4b2a6b','m'],
+['piza','Piza Pecahan','Letak pepperoni mengikut pecahan yang dipesan.','Matematik · pecahan','#a3361a','m'],
+['jam','Jam Berapa?','Pusing jarum jam untuk menunjukkan masa.','Matematik · masa','#3b3f9c','m'],
+['keretapi','Keretapi Nombor','Susun nombor ke atas gerabak mengikut tertib.','Matematik · susun nombor','#8f2f1c','m'],
+['eja','Eja Kata','Susun huruf menjadi perkataan yang betul.','Bahasa Melayu dan English','#2b5d4a','b'],
+['teka','Selamatkan Monyet','Teka huruf sebelum semua belon meletup.','Bahasa Melayu dan English','#27703d','b'],
+['carikata','Cari Kata','Cari perkataan yang tersembunyi dalam petak huruf.','Bahasa Melayu dan English','#0f6b6f','b'],
+['kilang','Kilang Pengasingan','Asingkan barang kitar semula, haiwan, asid dan alkali.','Sains','#3c5563','s'],
+['congkak','Congkak','Permainan tradisional. Lawan komputer atau rakan.','Strategi · 1 atau 2 pemain','#7a3d16','mp']];
+</script>
 <script>
 {
 const A=window.EG,G=PERMAINAN;
 const percuma=k=>TETAPAN.percuma.includes(k);
-$('grid').innerHTML=G.map(([k,n,d,t,c])=>`<button class="kad" id="g-${k}" style="--c:${c}"><img src="egame/gambar/${k}.jpg" alt="" width="540" height="360" loading="lazy"><div><h2>${n}</h2><p>${d}</p><small>${t}</small></div></button>`).join('');
+$('grid').innerHTML=G.map(([k,n,d,t,c])=>`<button class="kad" id="g-${k}" style="--c:${c}"><img data-k="${k}" alt="" width="540" height="360" loading="lazy"><div><h2>${n}</h2><p>${d}</p><small>${t}</small></div></button>`).join('');
 $('geng').innerHTML=[['monyet','#d9303e'],['harimau','#1f6fc4'],['arnab','#2c9e4c'],['orang','#f7f3e8'],['panda','#8a43b5']].map(([h,w],i)=>letak(haiwan(h,i%2,w),i*90+(i%2?2:-2),i%2?8:26,.92)).join('');
 let kt=0;const KD=['','m','b','s','p'];
 const tapis=()=>{$('tapis').innerHTML=KAT.map((n,i)=>`<button id="t-${i}" aria-pressed="${i==kt}">${n}</button>`).join('');G.forEach(g=>$('g-'+g[0]).hidden=!!kt&&!g[5].includes(KD[kt]))};
@@ -80,7 +578,7 @@ function akaun(){if(!ME)return masuk();
 /* Buka permainan */
 function pentas(k,set){const f=el('iframe');f.title=G.find(g=>g[0]==k)[1];f.allow='autoplay; fullscreen';f.onload=()=>f.focus();set(f);$('pentas').append(f);$('pentas').hidden=false;document.body.style.overflow='hidden'}
 async function main(k){asal=$('g-'+k);
-  if(percuma(k))return pentas(k,f=>f.src=`egame/${k}.html`);
+  if(percuma(k))return pentas(k,f=>f.src=`egame-${k}.html`);
   if(!A.ready)return kotak('Tidak dapat disambung',[el('p','Semak sambungan internet, kemudian muat semula halaman ini.')],[['Tutup',tutup]]);
   asal.disabled=true;try{
     await segar();
@@ -95,4 +593,4 @@ $('balik').onclick=()=>{$('pentas').querySelector('iframe')?.remove();$('pentas'
 $('cg').onclick=()=>cikgu(()=>{});$('beli').onclick=()=>{if(ME)langgan();else{mahu='@';masuk('Log masuk atau daftar akaun dahulu untuk melanggan.')}};$('akaun').onclick=akaun;
 lukis();if(A.ready)segar().then(pulang);
 }
-</script></body></html>
+</script><script src="egame-gambar.js" defer></script></body></html>
