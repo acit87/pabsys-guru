@@ -441,7 +441,9 @@ const kOfL=l=>K(l.classId);
 const ivl=(l,d,s,len)=>{const k=kOfL(l);return [mins(s,d,k),endOf(s+len-1,d,k)]};
 /* Aktiviti khas tahun (cth. PPK Tahun 1) dikendalikan oleh guru yang mengajar kelas itu tepat sebelum aktiviti.
    Selang masa guru itu dipanjangkan hingga tamat aktiviti supaya tiada pertindihan. */
-const fxAfter=(k,d,e)=>FX().find(f=>!fxAll(f)&&fxOn(f,d)&&fxApplies(f,k)&&+f.s===e&&e<daySlots(d));
+/* f.ikut: guru waktu sebelum turut mengendalikan aktiviti ini (cth. PPK). Lalai: ya untuk PPK/Karakter sahaja. */
+const fxIkut=f=>f.ikut!==undefined?!!f.ikut:/\bppk\b|karakter/i.test((f.code||'')+' '+(f.name||''));
+const fxAfter=(k,d,e)=>FX().find(f=>!fxAll(f)&&fxIkut(f)&&fxOn(f,d)&&fxApplies(f,k)&&+f.s===e&&e<daySlots(d));
 const ivlX=(l,d,s,len)=>{const k=kOfL(l),r=ivl(l,d,s,len),f=fxAfter(k,d,s+len);if(f)r[1]=Math.max(r[1],endOf(+f.s+ +f.len-1,d,k));return r};
 const fxPrevL=(f,k,d)=>{const pid=CO[k.id]?.[d+'_'+(+f.s-1)];return pid?L(P(pid)?.lessonId):null};
 const fxSub=(f,k,d)=>{if(fxAll(f)||!k)return '';const l=fxPrevL(f,k,d);return l?mOf(l)?.code||'':''};
@@ -454,7 +456,7 @@ const bgT=(l,c,a,v)=>{const x=c2(l,v);return x?`linear-gradient(135deg,${tint(c,
 const hasT=(l,tid)=>!!l&&tAll(l).includes(tid);
 const tCodes=l=>tAll(l).map(tCode).join(' / '),tNames=l=>tAll(l).map(tName).join(' & ');
 const fxOwner=(f,k,d)=>{const pid=CO[k.id]?.[d+'_'+(+f.s-1)];return pid?L(P(pid)?.lessonId)?.teacherId||null:null};
-const ownedFx=(tid,d,s)=>{for(const f of FX()){if(fxAll(f)||!fxOn(f,d)||+f.s!==s)continue;for(const k of S.classes)if(fxApplies(f,k)&&fxOwner(f,k,d)===tid)return {f,k}}return null};
+const ownedFx=(tid,d,s)=>{for(const f of FX()){if(fxAll(f)||!fxIkut(f)||!fxOn(f,d)||+f.s!==s)continue;for(const k of S.classes)if(fxApplies(f,k)&&fxOwner(f,k,d)===tid)return {f,k}}return null};
 const hm2=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
 const toMin=v=>{const m=String(v).match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:NaN};
 const dEnd=d=>{const n=daySlots(d),e=S.cfg.dayEnd?.[d];return e&&e>mins(n-1)&&e<endOf(n-1)?+e:endOf(n-1)};
@@ -586,14 +588,16 @@ ${R2()?`<div class="card" style="border-left:4px solid #e0a100"><div class="row"
 
 <div class="tmw"><table class="t tmt"><thead><tr><th>Waktu</th><th>Keterangan</th><th>Mula</th><th>Tamat</th><th class="num">Tempoh</th>${R2()?'<th>Tahap 2</th>':''}</tr></thead><tbody>${Array.from({length:mx},(_,s)=>(R2()&&s===+R2().after?`<tr class="rh2"><td><b>R2</b></td><td>Rehat Tahap 2</td><td colspan="2">${rehatLabel(0,KB2)}</td><td class="num">${R2().min} min</td><td></td></tr>`:'')+(s===r?`<tr class="rh2"><td><b>R</b></td><td>Rehat${R2()?' Tahap 1':''}</td><td><input type="time" data-tm="R.s" value="${hm2(endOf(r-1))}" aria-label="Rehat mula"></td><td><input type="time" data-tm="R.e" value="${hm2(endOf(r-1)+ +c.rehatMin)}" aria-label="Rehat tamat"></td><td class="num">${c.rehatMin} min</td>${R2()?'<td></td>':''}</tr>`:'')+(()=>{const f=FX().find(f=>+f.d===-1&&+f.s<=s&&s<+f.s+ +f.len);return `<tr ${f?`style="background:${tint(fxCol(f),.18)}"`:''}><td><b>${s+1}</b></td><td>${f?esc(f.name)+' ('+esc(fxCode(f))+')'+(fxAll(f)?'':` <small style="color:#8a2f7c">· ${grpLbl()[0]} sahaja; ${grpLbl()[1]} waktu biasa</small>`):'Waktu '+(s+1)}</td><td><input type="time" data-tm="${s}.s" value="${hm2(mins(s))}" aria-label="Waktu ${s+1} mula"></td><td><input type="time" data-tm="${s}.e" value="${hm2(endOf(s))}" aria-label="Waktu ${s+1} tamat"></td><td class="num">${dur(s)} min</td>${R2()?`<td style="white-space:nowrap">${slotLabel(s,0,KB2)}</td>`:''}</tr>`})()).join('')}</tbody></table></div></div>
 
-<div class="card"><b>Aktiviti tetap</b><p class="lead" style="margin:2px 0 10px;font-size:13px">cth. Perhimpunan (PH) pada Isnin waktu pertama untuk semua kelas, Program Pembentukan Karakter (PPK) setiap hari untuk <b>Tahun 1 sahaja</b>. Pilih <b>Untuk</b>: jika aktiviti hanya untuk Tahun 1, waktu itu menjadi <b>waktu biasa</b> bagi Tahun 2–6 (boleh diisi mata pelajaran) dengan <b>masa yang sama</b>.</p>
+<div class="card"><b>Aktiviti tetap</b><p class="lead" style="margin:2px 0 10px;font-size:13px">cth. Perhimpunan (PH) pada Isnin waktu pertama untuk semua kelas, Program Pembentukan Karakter (PPK) setiap hari untuk <b>Tahun 1 sahaja</b>. Pilih <b>Untuk</b>: Semua kelas, Tahap 1 (Tahun 1–3), Tahap 2 (Tahun 4–6), Tahun 1 sahaja, atau <b>Pilih tahun…</b> untuk gabungan lain (cth. 1M1S / Kokurikulum untuk Tahun 4–6). Bagi tahun lain, waktu itu menjadi <b>waktu biasa</b> (boleh diisi mata pelajaran) dengan <b>masa yang sama</b>.</p>
 ${FX().length?`<table class="t stack"><thead><tr><th>Warna</th><th>Nama aktiviti</th><th>Singkatan</th><th>Hari</th><th>Waktu ke-</th><th>Bil. petak</th><th>Untuk</th><th></th></tr></thead><tbody>${FX().map(f=>`<tr>
 <td>${sw('fx.'+f.id,fxCol(f))}</td><td><input data-fx="${f.id}.name" value="${esc(f.name)}" style="width:100%"></td>
 <td><input data-fx="${f.id}.code" value="${esc(fxCode(f))}" maxlength="6" style="width:80px"></td>
 <td><select data-fx="${f.id}.d"><option value="-1" ${+f.d===-1?'selected':''}>Setiap hari</option>${c.days.map((x,i)=>`<option value="${i}" ${i===+f.d?'selected':''}>${x}</option>`).join('')}</select></td>
 <td><input type="number" min="1" max="20" data-fx="${f.id}.s" value="${+f.s+1}" style="width:80px"></td>
 <td><select data-fx="${f.id}.len">${[1,2,3].map(n=>`<option value="${n}" ${n===+f.len?'selected':''}>${n} petak</option>`).join('')}</select></td>
-<td><select data-fx="${f.id}.tahun">${[['','Semua kelas'],['1','Tahun 1 sahaja'],['2,3,4,5,6','Tahun 2–6 sahaja']].map(([v,t])=>`<option value="${v}" ${(f.tahun||[]).join(',')===v?'selected':''}>${t}</option>`).join('')}</select></td>
+<td>${(()=>{const cur=(f.tahun||[]).map(Number).sort((a,b)=>a-b).join(','),pre=[['','Semua kelas'],['1,2,3','Tahap 1 (Tahun 1–3)'],['4,5,6','Tahap 2 (Tahun 4–6)'],['1','Tahun 1 sahaja'],['2,3,4,5,6','Tahun 2–6'],['6','Tahun 6 sahaja']];
+  return `<select data-fx="${f.id}.tahun" aria-label="Untuk kelas">${pre.map(([v,t])=>`<option value="${v}" ${cur===v?'selected':''}>${t}</option>`).join('')}${pre.some(([v])=>v===cur)?'':`<option value="${cur}" selected>Tahun ${rng(f.tahun)}</option>`}<option value="pilih">Pilih tahun…</option></select>`})()}
+${(f.tahun||[]).length?`<label style="display:flex;gap:6px;align-items:center;font-size:12px;margin-top:4px;color:var(--mut)"><input type="checkbox" data-fxikut="${f.id}" ${fxIkut(f)?'checked':''} style="width:16px;height:16px;min-height:0">Dikendalikan guru waktu sebelumnya</label>`:''}</td>
 <td class="num"><button class="btn d" data-a="fxDel" data-id="${f.id}">Buang</button></td></tr>`).join('')}</tbody></table>`:'<p class="lead" style="margin:0">Tiada aktiviti tetap.</p>'}
 <p style="margin:10px 0 0"><button class="btn" data-a="fxAdd">+ Tambah aktiviti tetap</button></p></div>`}
 
@@ -763,7 +767,7 @@ function gridHTML(view,id,inter){
     while(s<mx){
       if(s>=n){R.add(s,1,'<td class="off"></td>');s++;continue}
       let fx=fxStart(d,s,kk),fk=null;if(fx&&view==='guru'&&!fxAll(fx)){const o=ownedFx(id,d,s);fx=o?o.f:null;fk=o?o.k:null}
-      if(fx){const L2=Math.min(+fx.len,n-s);R.add(s,L2,`<td colspan="${L2}" class="fxc" style="--fc:${fxCol(fx)};color:${inkOn(fxCol(fx))}" title="${fxTitle(fx)}${fk?' · '+esc(fk.name):''}"><div><b>${esc(fxCode(fx))}</b><small>${fk?esc(fk.name):kk&&!fxAll(fx)?(fxOwner(fx,kk,d)?esc(tCode(fxOwner(fx,kk,d))):'<i>tiada guru</i>'):esc(fx.name)}</small></div></td>`);s+=L2;continue}
+      if(fx){const L2=Math.min(+fx.len,n-s);R.add(s,L2,`<td colspan="${L2}" class="fxc" style="--fc:${fxCol(fx)};color:${inkOn(fxCol(fx))}" title="${fxTitle(fx)}${fk?' · '+esc(fk.name):''}"><div><b>${esc(fxCode(fx))}</b><small>${fk?esc(fk.name):kk&&!fxAll(fx)&&fxIkut(fx)?(fxOwner(fx,kk,d)?esc(tCode(fxOwner(fx,kk,d))):'<i>tiada guru</i>'):esc(fx.name)}</small></div></td>`);s+=L2;continue}
       const pid=occ[d+'_'+s];
       if(pid){const p=P(pid);R.add(s,p.len,cellTD(p,view,inter,''));s+=p.len}else{R.add(s,1,`<td class="e" data-d="${d}" data-s="${s}"></td>`);s++}}
     h+=`<tr><th class="dh">${dn}</th>${R.end(mx)}</tr>`});
@@ -816,7 +820,7 @@ function vPapan(){buildOcc();const days=S.cfg.days,cols=rCols(null);
   h+='</tr></thead><tbody>';
   S.classes.forEach(k=>{const occ=CO[k.id]||{},lf=left(k);h+=`<tr class="${PK===k.id?'on':''}"><th class="kh" data-a="pkPick" data-id="${k.id}" title="Tunjuk kad ${esc(k.name)} sahaja">${esc(k.name)}<small>${lf?lf+' masa belum':'✓ lengkap'}</small></th>`;
     days.forEach((dn,d)=>{const n=daySlots(d),R=RB(cols.filter(c=>c<n),c=>`<td class="${c===rAt(k)?'pkr':'pkn'}"></td>`);let s=0;while(s<n){const c0=s===0?' d0':'';
-      const fx=fxStart(d,s,k);if(fx){const L2=Math.min(+fx.len,n-s);R.add(s,L2,`<td colspan="${L2}" class="fxc${c0}" style="--fc:${fxCol(fx)};color:${inkOn(fxCol(fx))}" title="${fxTitle(fx)}"><b>${esc(fxCode(fx))}</b>${fxAll(fx)||!fxOwner(fx,k,d)?'':`<small>${esc(tCode(fxOwner(fx,k,d)))}</small>`}</td>`);s+=L2;continue}
+      const fx=fxStart(d,s,k);if(fx){const L2=Math.min(+fx.len,n-s);R.add(s,L2,`<td colspan="${L2}" class="fxc${c0}" style="--fc:${fxCol(fx)};color:${inkOn(fxCol(fx))}" title="${fxTitle(fx)}"><b>${esc(fxCode(fx))}</b>${fxAll(fx)||!fxIkut(fx)||!fxOwner(fx,k,d)?'':`<small>${esc(tCode(fxOwner(fx,k,d)))}</small>`}</td>`);s+=L2;continue}
       const pid=occ[d+'_'+s];if(pid){const p=P(pid);R.add(s,p.len,cellTD(p,'induk',true,'').replace('class="fl"',`class="fl${c0}"`).replace(/ · [^<]*?jam[^<]*/,''));s+=p.len}
       else{R.add(s,1,`<td class="e${c0}" data-k="${k.id}" data-d="${d}" data-s="${s}"></td>`);s++}}h+=R.end(n)});
     h+='</tr>'});
@@ -942,7 +946,7 @@ function ppTable(rows,view){
     while(s<mx){
       if(skip(s)){s++;continue}
       if(s>=n){R.add(s,1,'<td class="off"></td>');s++;continue}
-      let fx=fxStart(row.d,s);if(fx&&!fxAll(fx)){const o=row.tid?ownedFx(row.tid,row.d,s):null,fk=row.tid?(o&&o.f):row.k?fxStart(row.d,s,row.k):fx;if(fk){const L2=Math.min(+fk.len,n-s),sub=o?o.k.name:row.k&&fxOwner(fk,row.k,row.d)?tCode(fxOwner(fk,row.k,row.d)):'';R.add(s,L2,`<td colspan="${L2}" class="fx" style="background:${fxCol(fk)};color:${inkOn(fxCol(fk))}"><b>${esc(fxCode(fk))}</b>${sub?`<small>${esc(sub)}</small>`:''}</td>`);s+=L2;continue}fx=null}
+      let fx=fxStart(row.d,s);if(fx&&!fxAll(fx)){const o=row.tid?ownedFx(row.tid,row.d,s):null,fk=row.tid?(o&&o.f):row.k?fxStart(row.d,s,row.k):fx;if(fk){const L2=Math.min(+fk.len,n-s),sub=o?o.k.name:row.k&&fxIkut(fk)&&fxOwner(fk,row.k,row.d)?tCode(fxOwner(fk,row.k,row.d)):'';R.add(s,L2,`<td colspan="${L2}" class="fx" style="background:${fxCol(fk)};color:${inkOn(fxCol(fk))}"><b>${esc(fxCode(fk))}</b>${sub?`<small>${esc(sub)}</small>`:''}</td>`);s+=L2;continue}fx=null}
       if(fx){const L2=Math.min(+fx.len,n-s),st=`background:${fxCol(fx)};color:${inkOn(fxCol(fx))}`;R.add(s,L2,!shared?`<td colspan="${L2}" class="fx" style="${st}"><b>${esc(fxCode(fx))}</b></td>`:ri===0?`<td colspan="${L2}" rowspan="${rows.length}" class="fx" style="${st}">${esc(fxCode(fx)).split('').join('<br>')}</td>`:'');s+=L2;continue}
       const pid=row.occ[row.d+'_'+s];
       if(pid){const p=P(pid),l=L(p.lessonId),m=mOf(l),c=colOf(l,cv),sub=view==='guru'?kName(l.classId):tCodes(l);
@@ -1330,12 +1334,14 @@ document.addEventListener('change',e=>{
     save();render();toast(`${tName(v)} mengajar serentak ${mOf(l).code} ${kName(l.classId)}`+(rm?` · ${rm} petak dikeluarkan kerana guru ini sibuk — tekan Jana untuk susun semula`:''),rm>0);return}
   if(t.dataset.kali){const l=L(t.dataset.kali);if(!l)return;const v=Math.max(1,Math.round(+t.value)||1);l.perWeek=Math.min(40,v*(+l.block||1));while(placedOf(l.id)>l.perWeek){const ps=S.place.filter(p=>p.lessonId===l.id);S.place.splice(S.place.indexOf(ps[ps.length-1]),1)}save();render();return}
   if(t.dataset.per){const l=L(t.dataset.per);if(!l)return;let v=Math.round(+t.value);if(!(v>=1)){v=1;toast('Jumlah masa minimum ialah 1',1)}if(v>40){v=40;toast('Jumlah masa maksimum ialah 40',1)}l.perWeek=v;while(placedOf(l.id)>v){const ps=S.place.filter(p=>p.lessonId===l.id);S.place.splice(S.place.indexOf(ps[ps.length-1]),1)}save();render();return}
+  if(t.dataset.fxikut){const f=FX().find(x=>x.id===t.dataset.fxikut);if(f){f.ikut=t.checked;save();render();toast(t.checked?`✓ Guru waktu sebelum ${f.name} turut dikira mengendalikannya`:`✓ ${f.name} tidak diikat kepada guru waktu sebelumnya`)}return}
   if(t.dataset.fx){const [id,k]=t.dataset.fx.split('.'),f=FX().find(x=>x.id===id);if(!f)return;let v=t.value;
+    if(k==='tahun'&&v==='pilih'){const cur=(f.tahun||[]).map(Number);$('dlg').innerHTML=`<div class="box" style="max-width:420px"><h3>${esc(f.name)} — untuk tahun</h3><p class="lead" style="margin:0 0 10px;font-size:13px">Tandakan tahun yang terlibat. Bagi tahun lain, waktu itu ialah waktu biasa.</p><div class="tg">${[1,2,3,4,5,6].map(y=>`<label style="display:flex;gap:8px;align-items:center;min-height:40px"><input type="checkbox" data-fxy="${y}" ${cur.includes(y)?'checked':''} style="width:20px;height:20px">Tahun ${y}</label>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-a="dlgClose">Batal</button><button class="btn p" data-a="fxYSet" data-id="${f.id}">Simpan</button></div></div>`;$('dlg').classList.add('show');render();return}
     if(k==='tahun'){f.tahun=v?v.split(',').map(Number):[];trimPlace();save();render();toast(f.tahun.length?`✓ ${f.name} untuk Tahun ${rng(f.tahun)} sahaja — bagi kelas lain waktu itu ialah waktu biasa`:`✓ ${f.name} untuk semua kelas`);return}
     if(k==='name')f.name=v.trim()||'Aktiviti';else if(k==='code')f.code=v.trim().toUpperCase()||fxCode(f);else{v=+v;if(k==='s')v=v-1;const nf={...f,[k]:v};const n=+nf.d===-1?Math.min(...S.cfg.daySlots.map(Number)):daySlots(+nf.d),r=+S.cfg.rehatAfter;
       if(nf.s<0||nf.s+ +nf.len>(+nf.d===-1?maxSlots():n)){toast(`${+nf.d===-1?'Hari':S.cfg.days[nf.d]} hanya ada ${+nf.d===-1?maxSlots():n} waktu`,1);render();return}
       if(+nf.len>1&&nf.s<r&&nf.s+ +nf.len>r){toast('Aktiviti tidak boleh merentas waktu rehat',1);render();return}
-      if(FX().some(x=>x.id!==id&&(+x.d===-1||+nf.d===-1||+x.d===+nf.d)&&nf.s<+x.s+ +x.len&&+x.s<nf.s+ +nf.len)){toast('Bertindih dengan aktiviti tetap lain',1);render();return}
+      if(FX().some(x=>x.id!==id&&(+x.d===-1||+nf.d===-1||+x.d===+nf.d)&&nf.s<+x.s+ +x.len&&+x.s<nf.s+ +nf.len&&(fxAll(x)||fxAll(nf)||x.tahun.map(Number).some(t=>nf.tahun.map(Number).includes(t))))){toast('Bertindih dengan aktiviti tetap lain bagi tahun yang sama',1);render();return}
       f[k]=v}
     trimPlace();save();render();return}
   if(t.dataset.tm||t.dataset.tm2){const B=!!t.dataset.tm2,[k,w]=(B?t.dataset.tm2:t.dataset.tm).split('.'),v=toMin(t.value),c=B?T2():S.cfg,r=rAt(),kx=B?KB:null;if(B&&(k==='R'||(+k===r&&w==='s'))){toast('Rehat sama untuk semua tahun — ubah dalam jadual masa Tahun 1',1);render();return}if(isNaN(v)){render();return}
@@ -1422,6 +1428,7 @@ document.addEventListener('click',e=>{
   else if(a==='kqGo'){KQNM=$('kqNm')?.value??KQNM;const nm=KQNM.split(',').map(x=>x.trim()).filter(Boolean);let n=0,sk=0;
     [1,2,3,4,5,6].forEach(y=>{for(let i=0;i<(KQ[y]||0);i++){const name=y+' '+(nm[i]||String.fromCharCode(65+i));if(S.classes.some(k=>String(k.name).trim().toLowerCase()===name.toLowerCase())){sk++;continue}S.classes.push({id:uid(),name,gk:'',tahun:[y],gab:false});n++}});
     if(!n&&!sk){toast('Pilih bilangan kelas bagi sekurang-kurangnya satu tahun',1);return}KQ={};KQOPEN=false;sortK();save();render();toast(`✓ ${n} kelas dicipta`+(sk?` · ${sk} sudah wujud`:''))}
+  else if(a==='fxYSet'){const f=FX().find(x=>x.id===id);if(!f)return;const ys=[...document.querySelectorAll('#dlg [data-fxy]:checked')].map(x=>+x.dataset.fxy);$('dlg').classList.remove('show');f.tahun=ys.length===6?[]:ys;trimPlace();save();render();toast(f.tahun.length?`✓ ${f.name} untuk Tahun ${rng(f.tahun)} sahaja — bagi kelas lain waktu itu ialah waktu biasa`:`✓ ${f.name} untuk semua kelas`)}
   else if(a==='kodSahaja'){S.kodSahaja=!S.kodSahaja;save();render()}
   else if(a==='gbDel'){const l=L(id);if(l&&l.gab){l.gab.splice(+b.dataset.i,1);if(!l.gab.length)delete l.gab;save();render()}}
   else if(a==='coDel'){const l=L(id);if(l){l.co=(l.co||[]).filter(x=>x!==b.dataset.t);if(!l.co.length)delete l.co;save();render()}}
