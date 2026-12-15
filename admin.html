@@ -20,6 +20,10 @@ main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 60px}
 .tngAct{display:flex;gap:6px;margin-top:6px}.tngAct button{min-height:36px;border:0;border-radius:10px;padding:0 12px;font-weight:700;cursor:pointer;background:#0f7a5f;color:#fff}.tngAct button.no{background:#fff;color:#c2412d;border:1px solid #f0c9c0}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
 .kpi div,.kpi .kp{background:#fff;border-radius:16px;padding:14px 16px}.kpi .kp{display:block;text-align:left;font:500 15px Inter,sans-serif;color:var(--ink);border:1px solid transparent;min-height:0;white-space:normal}.kpi .kp:hover{border-color:var(--b)}.kpi b{display:block;font:900 28px Nunito,sans-serif}
+.trial{background:#fff;border-radius:16px;padding:12px 16px;margin:0 0 18px;border:1px solid var(--line)}.trial summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;min-height:32px}.trial summary span{color:#5b6478;font-size:14px}
+.tg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px;margin-top:12px}.tg2 label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}.tg2 input,.tg2 select{min-height:44px}.pwrow{display:flex;gap:6px}.pwrow input,.pwrow select{flex:1;min-width:0}
+.tg2 fieldset{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0}.tg2 legend{font-size:13px;font-weight:700;padding:0 4px}.tg2 .ck{flex-direction:row;align-items:center;gap:8px;font-weight:500;min-height:36px}.tg2 .ck input{min-height:0;width:18px;height:18px}
+.trialOut{margin-top:12px;background:#ecfdf3;border:1px solid #b7e4c7;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}.trialOut .pw{font-family:ui-monospace,monospace;font-weight:700}
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
 input,select{font:15px Inter,sans-serif;padding:9px 12px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
 .tools input{flex:1 1 260px}
@@ -66,6 +70,23 @@ dialog#pilDlg{border:0;border-radius:20px;padding:18px 20px;width:min(860px,calc
   <div class="kpi" id="kpi"></div>
   <h2 style="font:900 22px Nunito,sans-serif;margin:8px 0 10px">Permohonan baru</h2>
   <div class="inbox" id="inbox"><p class="empty">Memuatkan…</p></div>
+  <details class="trial" id="trialBox"><summary><b>＋ Daftar akaun percubaan</b><span>Cipta akaun terus dengan email & kata laluan, dan buka akses untuk tempoh tertentu</span></summary>
+  <form id="trialF" autocomplete="off">
+    <div class="tg2">
+      <label>Nama<input name="nama" placeholder="cth. Cikgu Aminah"></label>
+      <label>Email *<input name="email" type="email" required placeholder="cikgu@contoh.com"></label>
+      <label>Kata laluan *<span class="pwrow"><input name="kata" required minlength="6" placeholder="min. 6 aksara"><button type="button" class="o" id="trialGen">Jana</button></span></label>
+      <label>Sekolah<input name="sekolah" placeholder="cth. SK Kukuro"></label>
+      <label>Telefon (WhatsApp)<input name="telefon" inputmode="tel" placeholder="01x-xxxxxxx"></label>
+      <label>Tempoh percubaan<span class="pwrow"><select name="hariP" id="trialHP"><option value="7">7 hari</option><option value="14" selected>14 hari</option><option value="30">30 hari</option><option value="60">60 hari</option><option value="90">90 hari</option><option value="x">Lain…</option></select><input name="hari" id="trialH" type="number" min="1" max="366" value="14" hidden aria-label="Bilangan hari"></span></label>
+    </div>
+    <div class="tg2" style="margin-top:10px">
+      <fieldset><legend>Produk</legend><label class="ck"><input type="checkbox" name="erph" checked> eRPH Guru (semua subjek)</label><label class="ck"><input type="checkbox" name="ejadual"> eJadual Waktu Sekolah</label></fieldset>
+      <fieldset id="trialAl"><legend>Aliran eRPH</legend><label class="ck"><input type="radio" name="aliran" value="biasa" checked> Kelas biasa</label><label class="ck"><input type="radio" name="aliran" value="cantum"> Kelas cantum</label></fieldset>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><button type="submit" id="trialGo">Daftar akaun</button><small id="trialTamat" style="color:#5b6478"></small></div>
+    <div id="trialOut" class="trialOut" hidden></div>
+  </form></details>
   <h2 style="font:900 22px Nunito,sans-serif;margin:8px 0 10px">Cari pengguna</h2>
   <div class="tools"><input id="q" type="search" placeholder="Cari nama, email, sekolah atau telefon…" aria-label="Cari pengguna"><select id="f" aria-label="Tapis status"><option value="">Pilih paparan…</option><option value="all">Semua pengguna</option><option value="off">Belum bayar / tamat</option><option value="on">Aktif</option><option value="minta">Minta subjek tambahan</option></select><button class="o" type="button" id="re">Muat semula</button></div>
   <div class="bulk" id="bulk" hidden><b id="nSel">0 dipilih</b><button type="button" class="pdAll" id="padamPilih">Padam pengguna dipilih</button><button type="button" class="o" id="batalPilih">Batal pilihan</button></div>
@@ -441,7 +462,40 @@ $('#out').addEventListener('click', e => { e.preventDefault(); P.logout(); });
   ME = p.id;
   load();
 })();
+/* ---------- Daftar akaun percubaan ---------- */
+{
+  const F = $('#trialF'), hp = $('#trialHP'), h = $('#trialH');
+  const hari = () => hp.value === 'x' ? +h.value : +hp.value;
+  const tamatTxt = () => { const n = hari(); if (!(n >= 1)) { $('#trialTamat').textContent = ''; return; } const d = new Date(Date.now() + n * 864e5); $('#trialTamat').textContent = 'Akses tamat pada ' + d.toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  hp.addEventListener('change', () => { h.hidden = hp.value !== 'x'; if (hp.value !== 'x') h.value = hp.value; tamatTxt(); });
+  h.addEventListener('input', tamatTxt); tamatTxt();
+  F.erph.addEventListener('change', () => { $('#trialAl').hidden = !F.erph.checked; });
+  $('#trialGen').addEventListener('click', () => { F.kata.value = genPw(); });
+  F.addEventListener('submit', async e => {
+    e.preventDefault(); const btn = $('#trialGo'), out = $('#trialOut');
+    const produk = [F.erph.checked && 'erph', F.ejadual.checked && 'ejadual'].filter(Boolean);
+    if (!produk.length) { msg('Pilih sekurang-kurangnya satu produk.', 1); return; }
+    const n = hari(); if (!(n >= 1 && n <= 366)) { msg('Tempoh percubaan mesti 1–366 hari.', 1); return; }
+    const body = { action: 'cipta_akaun', email: F.email.value.trim(), kata: F.kata.value, nama: F.nama.value.trim(), sekolah: F.sekolah.value.trim(), telefon: F.telefon.value.trim(), produk, aliran: F.aliran.value, hari: n };
+    btn.disabled = true; btn.textContent = 'Mendaftar…';
+    const { data, error } = await P.sb.functions.invoke('bayar', { body });
+    btn.disabled = false; btn.textContent = 'Daftar akaun';
+    let err = data && data.error; if (error) { try { err = (await error.context.json()).error; } catch (_) { err = err || error.message; } }
+    if (err || !data || data.status !== 'berjaya') { msg('Gagal: ' + (err || 'ralat tidak diketahui') + (/Tindakan tidak dikenali/.test(err || '') ? ' — kemas kini Edge Function "bayar" dahulu.' : ''), 1); return; }
+    const nm = { erph: 'eRPH Guru', ejadual: 'eJadual Waktu Sekolah' }, pr = produk.map(x => nm[x]).join(' & ');
+    const tm = new Date(data.tamat + 'T00:00:00').toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' });
+    const link = location.origin + location.pathname.replace(/admin\.html$/, produk.includes('erph') ? 'index.html' : 'ejadual.html');
+    const wa = `Salam sejahtera Cikgu ${body.nama || ''},\n\nAkaun percubaan ${pr} anda telah disediakan.\n\nLog masuk: ${link}\nEmail: ${body.email}\nKata laluan: ${body.kata}\n\nAkses percubaan sah sehingga ${tm}. Sila tukar kata laluan selepas log masuk.\n\nTerima kasih.`;
+    out.hidden = false;
+    out.innerHTML = `<b>✓ Akaun percubaan didaftar</b><span>Email: <span class="pw">${esc(body.email)}</span></span><span>Kata laluan: <span class="pw">${esc(body.kata)}</span></span><span>Produk: ${esc(pr)} · sah hingga <b>${esc(tm)}</b></span><div style="display:flex;gap:8px;flex-wrap:wrap">${waBtn(body.telefon, wa, 'Hantar ke WhatsApp')}<button type="button" class="o" id="trialCopy">Salin mesej</button></div>`;
+    $('#trialCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(wa); msg('✓ Mesej disalin.'); } catch (_) { msg('Tidak dapat menyalin — salin secara manual.', 1); } });
+    msg('✓ Akaun percubaan ' + body.email + ' didaftar.');
+    F.email.value = ''; F.kata.value = ''; F.nama.value = ''; F.sekolah.value = ''; F.telefon.value = '';
+    load();
+  });
 }
+}
+
 </script>
 </body>
 </html>
