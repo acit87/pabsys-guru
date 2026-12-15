@@ -452,6 +452,10 @@ const tAll=l=>l?[l.teacherId,...(l.co||[]),...(l.gab||[]).map(g=>g.t)].filter((x
 /* gabungan subjek: l.gab=[{s:subjectId,t:teacherId}] — subjek lain diajar serentak dalam kelas yang sama (cth. PAI & Moral) */
 const mOf=l=>{const m=M(l?.subjectId);if(!m||!l.gab?.length)return m;const g=l.gab.map(x=>M(x.s)).filter(Boolean);return {...m,code:[m.code,...g.map(x=>x.code)].join('/'),name:[m.name,...g.map(x=>x.name)].join(' / '),gc:g[0]?.color}};
 /* subjek ikut guru: dalam jadual individu, guru subjek gabungan hanya nampak subjeknya sendiri (cth. Asnah → PAI, Chel → PM) */
+/* kelas gabungan: l.kls=[id kelas lain] — satu guru mengajar beberapa kelas serentak (cth. PJ 4A + 4B) */
+const cAll=l=>l?[l.classId,...(l.kls||[])].filter((x,i,a)=>x&&a.indexOf(x)===i&&K(x)):[];
+const inK=(l,kid)=>cAll(l).includes(kid);
+const kNames=l=>cAll(l).map(kName).join(' + ');
 const mT=(l,tid)=>{if(!tid||!l?.gab?.length)return mOf(l);const g=l.gab.find(x=>x.t===tid);if(g&&tid!==l.teacherId&&!(l.co||[]).includes(tid))return M(g.s)||mOf(l);return M(l.subjectId)};
 const c2=(l,v)=>{if(!l?.gab?.length)return '';const g=l.gab[0],c=v!=='guru'&&S.colorBy!=='subjek'&&T(g.t)?.color||M(g.s)?.color;return c?';--c2:'+c:''};
 const bgT=(l,c,a,v)=>{const x=c2(l,v);return x?`linear-gradient(135deg,${tint(c,a)} 50%,${tint(x.slice(6),a)} 50%)`:tint(c,a)};
@@ -506,22 +510,23 @@ function fixPJ(){const v=pjViol().filter(p=>!p.lock);if(!v.length)return;snap();
   toast(r.fail?`${r.ok} sesi PJ dialih sebelum rehat · ${r.fail} kekal kerana slot sebelum rehat penuh — tekan Jana → Jana semula untuk susun semula semua`:`✓ ${r.ok} sesi PJ dialih ke sebelum rehat`,r.fail>0)}
 const isFiz=m=>!!m&&(m.kat==='fizikal'||/jasmani|\bpjk?\b|kesihatan|sukan/i.test((m.code||'')+' '+(m.name||'')))
 let CO={},TO={},TI={};
-function buildOcc(){CO={};TO={};TI={};for(const p of S.place){const l=L(p.lessonId);if(!l)continue;for(let k=0;k<p.len;k++){const key=p.d+'_'+(p.s+k);(CO[l.classId]??={})[key]=p.id;tAll(l).forEach(t=>(TO[t]??={})[key]=p.id)}
+function buildOcc(){CO={};TO={};TI={};for(const p of S.place){const l=L(p.lessonId);if(!l)continue;for(let k=0;k<p.len;k++){const key=p.d+'_'+(p.s+k);cAll(l).forEach(c=>(CO[c]??={})[key]=p.id);tAll(l).forEach(t=>(TO[t]??={})[key]=p.id)}
   if(l.teacherId){const [a,b]=ivlX(l,p.d,p.s,p.len);tAll(l).forEach(t=>((TI[t]??={})[p.d]??=[]).push([a,b,p.id]))}}}
 const tBusy=(tid,d,a,b,ign)=>(TI[tid]?.[d]||[]).find(x=>x[2]!==ign&&x[0]<b&&a<x[1]);
 let WHYP=null;
 function why(l,d,s,len,ign){WHYP=null;
   const D=S.cfg.days[d];
-  const kk=K(l.classId);for(let k=0;k<len;k++){const f=fxAt(d,s+k,kk);if(f)return `${D} waktu ${s+k+1} ialah ${f.name}${fxAll(f)?'':' (Tahun '+f.tahun.join(', ')+')'}`}
+  for(const kid of cAll(l)){const kk=K(kid);for(let k=0;k<len;k++){const f=fxAt(d,s+k,kk);if(f)return `${D} waktu ${s+k+1} ialah ${f.name}${fxAll(f)?'':' (Tahun '+f.tahun.join(', ')+')'}`+(l.kls?.length?' bagi '+kName(kid):'')}
+    const rk=rAt(kk);if(len>1&&s<rk&&s+len>rk)return `Sesi ${len} masa tidak boleh merentas waktu rehat`+(l.kls?.length?' '+kName(kid):'')}
   if(s+len>daySlots(d))return `${D} hanya ada ${daySlots(d)} waktu`;
   const r=rAt(K(l.classId));if(len>1&&s<r&&s+len>r)return `Sesi ${len} masa tidak boleh merentas waktu rehat`;
   if(S.rules?.rehatSama!==false){const nb=s+len===r?r:s===r?r-1:-1;if(nb>-1){const o=CO[l.classId]?.[d+'_'+nb];if(o&&o!==ign){const ol=L(P(o)?.lessonId);if(ol&&ol.subjectId===l.subjectId)return `${mOf(l)?.code} sudah ada ${nb<r?'sebelum':'selepas'} rehat — mata pelajaran sama tidak boleh sebelum & selepas rehat`}}}
   for(let k=0;k<len;k++){const key=d+'_'+(s+k);
-    const c=CO[l.classId]?.[key];if(c&&c!==ign){WHYP=c;const o=L(P(c).lessonId);return `Kelas ${kName(l.classId)} sudah ada ${M(o.subjectId)?.code} pada ${D} waktu ${s+k+1}`}
+    for(const kid of cAll(l)){const c=CO[kid]?.[key];if(c&&c!==ign){WHYP=c;const o=L(P(c).lessonId);return `Kelas ${kName(kid)} sudah ada ${M(o.subjectId)?.code} pada ${D} waktu ${s+k+1}`}}
     }
   for(const tid of tAll(l)){const [a,b]=ivlX(l,d,s,len),x=tBusy(tid,d,a,b,ign);if(x){WHYP=x[2];const o=L(P(x[2]).lessonId),po=P(x[2]);return `Bertindih: ${tName(tid)} juga mengajar ${M(o.subjectId)?.code} di ${kName(o.classId)} pada ${D} waktu ${po.s+1} (${hm(x[0])}–${hm(x[1])}); petak ini ${hm(a)}–${hm(b)}`}}
   return null}
-function cleanup(){S.lessons=S.lessons.filter(l=>mOf(l)&&K(l.classId)&&T(l.teacherId));S.lessons.forEach(l=>{if(l.gab){l.gab=l.gab.filter(g=>M(g.s)&&T(g.t)&&g.s!==l.subjectId);if(!l.gab.length)delete l.gab}if(l.co){l.co=l.co.filter(x=>T(x)&&x!==l.teacherId).filter((x,i,a)=>a.indexOf(x)===i);if(!l.co.length)delete l.co}});S.teachers.forEach(t=>t.subjects=(t.subjects||[]).filter(M));S.place=S.place.filter(p=>L(p.lessonId))}
+function cleanup(){S.lessons=S.lessons.filter(l=>mOf(l)&&K(l.classId)&&T(l.teacherId));S.lessons.forEach(l=>{if(l.kls){l.kls=l.kls.filter(x=>K(x)&&x!==l.classId);if(!l.kls.length)delete l.kls}if(l.gab){l.gab=l.gab.filter(g=>M(g.s)&&T(g.t)&&g.s!==l.subjectId);if(!l.gab.length)delete l.gab}if(l.co){l.co=l.co.filter(x=>T(x)&&x!==l.teacherId).filter((x,i,a)=>a.indexOf(x)===i);if(!l.co.length)delete l.co}});S.teachers.forEach(t=>t.subjects=(t.subjects||[]).filter(M));S.place=S.place.filter(p=>L(p.lessonId))}
 const colOf=(l,view)=>(view!=='guru'&&S.colorBy!=='subjek'&&T(l.teacherId)?.color)||mOf(l)?.color||'#888';
 const loadOf=tid=>S.lessons.filter(l=>hasT(l,tid)).reduce((a,l)=>a+(+l.perWeek||0),0);
 const placedOf=lid=>S.place.filter(p=>p.lessonId===lid).reduce((a,p)=>a+p.len,0);
@@ -659,7 +664,7 @@ function w3(){const cap=S.cfg.daySlots.reduce((a,x)=>a+ +x,0)-fxMasa(),gb=S.scho
 <label class="f" style="margin-top:10px">Nama kelas <small>(ikut turutan, pisahkan dengan koma)</small><input id="kqNm" value="${esc(KQNM)}" placeholder="cth. Bestari, Cerdik, Cemerlang, Gemilang"></label>
 <div class="row" style="margin-top:10px;align-items:center"><button type="button" class="btn p" data-a="kqGo">Cipta kelas</button><small style="color:var(--mut)">${(()=>{const nm=KQNM.split(',').map(x=>x.trim()).filter(Boolean),ex=[];[1,2,3,4,5,6].forEach(y=>{for(let i=0;i<(KQ[y]||0);i++)ex.push(y+' '+(nm[i]||String.fromCharCode(65+i)))});return ex.length?'Akan dicipta: '+esc(ex.join(', ')):''})()}</small></div></details>
 <div class="card">${S.classes.length?`<table class="t stack"><thead><tr><th>Kelas</th>${gb||S.classes.some(k=>k.gab)?'<th>Jenis</th>':''}<th>Guru kelas</th><th class="num">Masa diperuntuk</th><th></th></tr></thead><tbody>
-${S.classes.map(k=>{const n=S.lessons.filter(l=>l.classId===k.id).reduce((a,l)=>a+(+l.perWeek||0),0);return `<tr><td><input data-e="classes.${k.id}.name" value="${esc(k.name)}"></td>${gb||S.classes.some(k=>k.gab)?`<td>${k.gab?`<span class="pill" style="background:#e3f2ec;color:#0d4a3a">🔗 Cantum T${k.tahun.join('+T')}</span>`:'<span class="pill" style="background:var(--bg)">Biasa</span>'}</td>`:''}
+${S.classes.map(k=>{const n=S.lessons.filter(l=>inK(l,k.id)).reduce((a,l)=>a+(+l.perWeek||0),0);return `<tr><td><input data-e="classes.${k.id}.name" value="${esc(k.name)}"></td>${gb||S.classes.some(k=>k.gab)?`<td>${k.gab?`<span class="pill" style="background:#e3f2ec;color:#0d4a3a">🔗 Cantum T${k.tahun.join('+T')}</span>`:'<span class="pill" style="background:var(--bg)">Biasa</span>'}</td>`:''}
 <td><select data-e="classes.${k.id}.gk"><option value="">—</option>${S.teachers.map(t=>`<option value="${t.id}" ${t.id===k.gk?'selected':''}>${esc(t.name)}</option>`).join('')}</select></td>
 <td class="num" style="color:${n>capOf(k)?'var(--bad)':'inherit'}">${n} / ${capOf(k)}</td>
 <td class="num"><button class="btn d" data-a="del" data-c="classes" data-id="${k.id}">Padam</button></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Belum ada kelas.</div>'}</div>`}
@@ -691,17 +696,18 @@ function w5(){
 ${S.teachers.map(x=>{const n=loadOf(x.id),o=n>+x.max;return `<button class="agi ${x.id===AGT?'on':''}" data-a="agPick" data-id="${x.id}" style="--c:${x.color}"><span class="dot"></span><span>${esc(x.name)}</span><small style="${o?'color:var(--bad);font-weight:600':''}">${x.done?'<span class="ck">✓</span> ':''}${n} masa</small><span class="mb"><i style="width:${Math.min(100,n/(+x.max||1)*100)}%;${o?'background:var(--bad)':''}"></i></span></button>`}).join('')}</aside>
 <section>
 <div class="card agh" style="--c:${t.color}"><span class="big" style="background:${t.color};color:${inkOn(t.color)}">${esc(t.code)}</span><div style="flex:1"><small style="color:var(--mut)">Guru ${idx} daripada ${S.teachers.length}${t.done?' · <b style="color:var(--ok)">✓ telah disimpan</b>':''}</small><br><b style="font-size:20px">${esc(t.name)}</b><br><span style="color:${over?'var(--bad)':'var(--mut)'}">Jumlah ${tl} masa seminggu${tl?' ('+jam(tl)+')':''} · had ${t.max} masa${over?' — melebihi had!':''}</span></div></div>
-${(()=>{const cl=S.lessons.filter(l=>(l.co||[]).includes(t.id)&&mOf(l)&&K(l.classId)),gl=S.lessons.filter(l=>(l.gab||[]).some(g=>g.t===t.id)&&M(l.subjectId)&&K(l.classId));return (gl.length?`<div class="card" style="border-left:4px solid #e0a100"><b>Subjek digabung (diajar serentak)</b><p class="lead" style="margin:4px 0 8px;font-size:13px">Ditetapkan di halaman guru subjek utama. Masa ini dikira dalam beban guru ini dan jadual individunya.</p>${gl.map(l=>l.gab.filter(g=>g.t===t.id).map(g=>`<div style="padding:4px 0">• <b>${esc(M(g.s)?.code||'')}</b> ${esc(M(g.s)?.name||'')} · ${esc(kName(l.classId))} · ${jam(+l.perWeek)} seminggu — digabung dengan <b>${esc(M(l.subjectId).code)}</b> (${esc(tName(l.teacherId))})</div>`).join('')).join('')}</div>`:'')+(cl.length?`<div class="card" style="border-left:4px solid var(--acc,#0d4a3a)"><b>Mengajar serentak bersama guru lain</b><p class="lead" style="margin:4px 0 8px;font-size:13px">Ditetapkan di halaman guru utama. Masa ini dikira dalam beban guru ini dan jadual individunya.</p>${cl.map(l=>`<div style="padding:4px 0">• <b>${esc(mOf(l).code)}</b> ${esc(mOf(l).name)} · ${esc(kName(l.classId))} · ${jam(+l.perWeek)} seminggu — bersama <b>${esc(tName(l.teacherId))}</b></div>`).join('')}</div>`:'')})()}
+${(()=>{const cl=S.lessons.filter(l=>(l.co||[]).includes(t.id)&&mOf(l)&&K(l.classId)),gl=S.lessons.filter(l=>(l.gab||[]).some(g=>g.t===t.id)&&M(l.subjectId)&&K(l.classId));return (gl.length?`<div class="card" style="border-left:4px solid #e0a100"><b>Subjek digabung (diajar serentak)</b><p class="lead" style="margin:4px 0 8px;font-size:13px">Ditetapkan di halaman guru subjek utama. Masa ini dikira dalam beban guru ini dan jadual individunya.</p>${gl.map(l=>l.gab.filter(g=>g.t===t.id).map(g=>`<div style="padding:4px 0">• <b>${esc(M(g.s)?.code||'')}</b> ${esc(M(g.s)?.name||'')} · ${esc(kNames(l))} · ${jam(+l.perWeek)} seminggu — digabung dengan <b>${esc(M(l.subjectId).code)}</b> (${esc(tName(l.teacherId))})</div>`).join('')).join('')}</div>`:'')+(cl.length?`<div class="card" style="border-left:4px solid var(--acc,#0d4a3a)"><b>Mengajar serentak bersama guru lain</b><p class="lead" style="margin:4px 0 8px;font-size:13px">Ditetapkan di halaman guru utama. Masa ini dikira dalam beban guru ini dan jadual individunya.</p>${cl.map(l=>`<div style="padding:4px 0">• <b>${esc(mOf(l).code)}</b> ${esc(mOf(l).name)} · ${esc(kNames(l))} · ${jam(+l.perWeek)} seminggu — bersama <b>${esc(tName(l.teacherId))}</b></div>`).join('')}</div>`:'')})()}
 ${subs.map((sid,i)=>{const m=M(sid),ls=S.lessons.filter(l=>l.teacherId===t.id&&l.subjectId===sid),sum=ls.reduce((a,l)=>a+ +l.perWeek,0);return `<div class="card subj" style="--c:${m.color}">
 <h3><span class="pill" style="background:${m.color};color:${inkOn(m.color)}">${i+1}</span> ${esc(m.name)} <small style="color:var(--mut);font-weight:400">${esc(m.code)} · ${jam(sum)} seminggu</small><span style="flex:1"></span><button class="btn d" data-a="agSub" data-id="${sid}" style="min-height:36px">✕ Buang</button></h3>
 <p class="lead" style="margin:12px 0 8px;font-size:13px">Kelas yang diajar <small>(tekan untuk pilih — boleh pilih kelas Tahap 1 dan Tahap 2 sekali gus)</small></p>
 <div class="tg">${S.classes.map(k=>{const on=ls.some(l=>l.classId===k.id),oth=S.lessons.filter(l=>l.subjectId===sid&&l.classId===k.id&&l.teacherId!==t.id).map(l=>tCodes(l));return `<button class="${on?'on':''}" data-a="agKls" data-s="${sid}" data-id="${k.id}" style="--c:${t.color};${on?'color:'+inkOn(t.color):''}" ${oth.length?`title="Juga diajar oleh ${esc(oth.join(', '))}"`:''}>${on?'✓ ':''}${esc(k.name)}${oth.length?` <small>· ${esc(oth.join(', '))}</small>`:''}</button>`}).join('')}</div>
-${ls.length?`<p class="lead" style="margin:14px 0 0;font-size:13px">Pilih <b>berapa kali seminggu</b> kelas ini diajar dan <b>berapa lama setiap kali</b></p>`+ls.map(l=>`<div class="lrow"><b>${esc(kName(l.classId))}</b>
-<div class="lq"><span class="lqh">Berapa kali seminggu</span><select data-kali="${l.id}" aria-label="Berapa kali seminggu ${esc(kName(l.classId))}">${Array.from({length:Math.floor(40/(+l.block||1))},(_,q)=>q+1).map(n=>`<option value="${n}" ${n===Math.ceil(+l.perWeek/(+l.block||1))?'selected':''}>${n} kali</option>`).join('')}</select></div>
+${ls.length?`<p class="lead" style="margin:14px 0 0;font-size:13px">Pilih <b>berapa kali seminggu</b> kelas ini diajar dan <b>berapa lama setiap kali</b></p>`+ls.map(l=>`<div class="lrow"><b>${esc(kNames(l))}</b>
+<div class="lq"><span class="lqh">Berapa kali seminggu</span><select data-kali="${l.id}" aria-label="Berapa kali seminggu ${esc(kNames(l))}">${Array.from({length:Math.floor(40/(+l.block||1))},(_,q)=>q+1).map(n=>`<option value="${n}" ${n===Math.ceil(+l.perWeek/(+l.block||1))?'selected':''}>${n} kali</option>`).join('')}</select></div>
 <div class="lq"><span class="lqh">Waktu setiap kali</span><span class="bseg wseg">${[1,2,3].map(n=>`<button class="${(+l.block||1)===n?'on':''}" data-a="agBlk" data-id="${l.id}" data-b="${n}" title="${n} waktu berturut (${n===1?'30 minit':jam(n)})" aria-label="${n} waktu setiap kali">${n}</button>`).join('')}</span></div>
-${(()=>{const pm=M(M(l.subjectId)?.pair);if(!pm)return '';const cur=(l.gab||[]).find(g=>g.s===pm.id);return `<div class="lq"><span class="lqh">Guru ${esc(pm.code)} <small>(gabung)</small></span><select data-gbt="${l.id}" aria-label="Guru ${esc(pm.name)} ${esc(kName(l.classId))}" style="min-height:44px;border-color:${pm.color}"><option value="">— Tiada ${esc(pm.code)} di kelas ini</option>${S.teachers.filter(t=>t.id!==l.teacherId).map(t=>`<option value="${t.id}" ${cur?.t===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>`})()}
+${(()=>{const pm=M(M(l.subjectId)?.pair);if(!pm)return '';const cur=(l.gab||[]).find(g=>g.s===pm.id);return `<div class="lq"><span class="lqh">Guru ${esc(pm.code)} <small>(gabung)</small></span><select data-gbt="${l.id}" aria-label="Guru ${esc(pm.name)} ${esc(kNames(l))}" style="min-height:44px;border-color:${pm.color}"><option value="">— Tiada ${esc(pm.code)} di kelas ini</option>${S.teachers.filter(t=>t.id!==l.teacherId).map(t=>`<option value="${t.id}" ${cur?.t===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>`})()}
 <div class="lq"><span class="lqh">Gabung subjek <small>(pilihan)</small></span><span class="coc">${(l.gab||[]).filter(g=>M(g.s)&&T(g.t)&&g.s!==M(l.subjectId)?.pair).map((g,gi)=>`<span class="cochip" style="--c:${M(g.s).color}"><b>${esc(M(g.s).code)}</b>&nbsp;· ${esc(tCode(g.t))}<button data-a="gbDel" data-id="${l.id}" data-i="${gi}" aria-label="Buang gabungan ${esc(M(g.s).name)}">×</button></span>`).join('')}<button class="btn o" data-a="gbOpen" data-id="${l.id}" style="min-height:44px;padding:0 12px">＋ Gabung</button></span></div>
-<div class="lq"><span class="lqh">Guru serentak <small>(masa sama)</small></span><span class="coc">${(l.co||[]).filter(T).map(x=>`<span class="cochip" style="--c:${T(x).color}">${esc(tCode(x))}<button data-a="coDel" data-id="${l.id}" data-t="${x}" aria-label="Buang ${esc(tName(x))}">×</button></span>`).join('')}<select data-coadd="${l.id}" aria-label="Tambah guru serentak ${esc(kName(l.classId))}"><option value="">+ Tambah guru</option>${S.teachers.filter(x=>!hasT(l,x.id)).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></span></div>
+<div class="lq"><span class="lqh">Gabung kelas <small>(pilihan)</small></span><span class="coc">${(l.kls||[]).filter(K).map(x=>`<span class="cochip" style="--c:#0d4a3a">${esc(kName(x))}<button data-a="kDel" data-id="${l.id}" data-k="${x}" aria-label="Buang ${esc(kName(x))}">×</button></span>`).join('')}<select data-kadd="${l.id}" aria-label="Gabung kelas lain dengan ${esc(kName(l.classId))}"><option value="">+ Kelas</option>${S.classes.filter(k=>!inK(l,k.id)).map(k=>`<option value="${k.id}">${esc(k.name)}</option>`).join('')}</select></span></div>
+<div class="lq"><span class="lqh">Guru serentak <small>(masa sama)</small></span><span class="coc">${(l.co||[]).filter(T).map(x=>`<span class="cochip" style="--c:${T(x).color}">${esc(tCode(x))}<button data-a="coDel" data-id="${l.id}" data-t="${x}" aria-label="Buang ${esc(tName(x))}">×</button></span>`).join('')}<select data-coadd="${l.id}" aria-label="Tambah guru serentak ${esc(kNames(l))}"><option value="">+ Tambah guru</option>${S.teachers.filter(x=>!hasT(l,x.id)).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></span></div>
 <div class="lqs">= <b>${jam(+l.perWeek)}</b> seminggu${+l.perWeek%(+l.block||1)?`<br><small>(${sesiTxt(l)})</small>`:''}</div></div>`).join(''):'<p class="lead" style="margin:10px 0 0;font-size:13px;color:var(--bad)">Pilih sekurang-kurangnya satu kelas.</p>'}</div>`}).join('')}
 ${pick?`<div class="card"><b>${subs.length?'Tambah mata pelajaran lain':'Pilih mata pelajaran yang diajar'}</b><p class="lead" style="margin:2px 0 12px;font-size:13px">Tekan satu mata pelajaran.</p>
 <div class="tg">${free.map(m=>`<button data-a="agSub" data-id="${m.id}" style="--c:${m.color}">${esc(m.name)} <small>${esc(m.code)}</small></button>`).join('')||'<span class="lead">Semua mata pelajaran sudah dipilih.</span>'}</div>
@@ -715,9 +721,9 @@ function vWS(){
   const ents=VIEW==='kelas'?S.classes:S.teachers,GANTI=VIEW==='ganti';if(!ents.find(e=>e.id===VID))VID=ents[0]?.id||'';
   const need=S.lessons.reduce((a,l)=>a+(+l.perWeek||0),0),done=S.lessons.reduce((a,l)=>a+Math.min(placedOf(l.id),+l.perWeek||0),0),pct=need?Math.round(done/need*100):0;
   const ent=VIEW==='kelas'?K(VID):T(VID),locks=S.place.filter(p=>p.lock).length;
-  const mine=S.lessons.filter(l=>VIEW==='kelas'?l.classId===VID:hasT(l,VID));
+  const mine=S.lessons.filter(l=>VIEW==='kelas'?inK(l,VID):hasT(l,VID));
   const chips=[];mine.forEach(l=>{const u=unplaced(l);[3,2,1].forEach(len=>{const n=u.filter(x=>x===len).length;if(n)chips.push({l,len,n})})});
-  const prog=e=>{const ls=S.lessons.filter(l=>VIEW==='kelas'?l.classId===e.id:hasT(l,e.id)),n=ls.reduce((a,l)=>a+(+l.perWeek||0),0),p=ls.reduce((a,l)=>a+Math.min(placedOf(l.id),+l.perWeek||0),0);return [p,n]};
+  const prog=e=>{const ls=S.lessons.filter(l=>VIEW==='kelas'?inK(l,e.id):hasT(l,e.id)),n=ls.reduce((a,l)=>a+(+l.perWeek||0),0),p=ls.reduce((a,l)=>a+Math.min(placedOf(l.id),+l.perWeek||0),0);return [p,n]};
   const vname=VIEW==='kelas'?'kelas':'guru',cv=VIEW==='guru'?'guru':'kelas';
   return `<div class="ws">
 <header class="wh"><div class="brand">${logoBox()}<div><b>${esc(S.school.name||'Sekolah')}</b><small>Jadual Waktu ${esc(S.school.tahun)}</small></div></div>
@@ -754,14 +760,14 @@ ${ents.map(e=>{const [p,n]=prog(e);return `<button class="it ${e.id===VID?'on':'
 :ent?`<div class="wct"><h2>${esc(ent.name)} ${VIEW==='kelas'?gabTag(ent):''}</h2><span>${VIEW==='kelas'?(ent.gk&&T(ent.gk)?'Guru kelas: '+esc(T(ent.gk).name):''):loadOf(ent.id)+' masa seminggu · '+esc(ent.code)}</span><span class="hint">💡 Tekan kanan pada petak untuk 🔒 kunci</span></div>
 <div class="gw fit">${gridHTML(VIEW,VID,true)}</div>`:'<div class="empty">Tiada data.</div>'}</section>
 <aside class="wr"><h4>Kad belum disusun${ent?' · '+esc(ent.name):''} ${chips.length?`(${chips.reduce((a,c)=>a+c.n,0)})`:''}</h4>
-<div class="tray" id="tray">${chips.length?chips.map(c=>{const m=VIEW==='guru'?mT(c.l,VID):mOf(c.l);return `<div class="chip ${DRAG&&!DRAG.pid&&DRAG.lessonId===c.l.id&&DRAG.len===c.len?'sel':''}" draggable="true" data-l="${c.l.id}" data-len="${c.len}" style="--c:${VIEW==='guru'?m.color:colOf(c.l,cv)+c2(c.l,cv)}"><b>${esc(m.code)}</b><span>${VIEW==='kelas'?esc(m.name):esc(kName(c.l.classId))+' · '+esc(m.name)}<small>${VIEW==='kelas'?esc(tNames(c.l)):(c.l.co?.length?'serentak '+esc(tCodes(c.l))+' · ':'')}${(VIEW==='kelas'?' · ':'')+jam(c.len)+(c.len>1?' ('+c.len+' petak)':'')}</small></span><em>×${c.n}</em></div>`}).join(''):`<div class="done">${mine.length?'✓ Lengkap — semua masa telah disusun':'Tiada tugasan diperuntukkan'}</div>`}</div>
-<h4>Ringkasan</h4><div class="sum">${mine.map(l=>{const m=VIEW==='guru'?mT(l,VID):mOf(l),p=placedOf(l.id);return `<div style="--c:${VIEW==='guru'?m.color:colOf(l,cv)+c2(l,cv)}"><span><b>${esc(m.code)}</b> · ${VIEW==='kelas'?esc(tCodes(l)):esc(kName(l.classId))}</span><span>${p}/${l.perWeek}</span><div class="mb"><i style="width:${Math.min(100,p/(l.perWeek||1)*100)}%"></i></div></div>`}).join('')}</div>
+<div class="tray" id="tray">${chips.length?chips.map(c=>{const m=VIEW==='guru'?mT(c.l,VID):mOf(c.l);return `<div class="chip ${DRAG&&!DRAG.pid&&DRAG.lessonId===c.l.id&&DRAG.len===c.len?'sel':''}" draggable="true" data-l="${c.l.id}" data-len="${c.len}" style="--c:${VIEW==='guru'?m.color:colOf(c.l,cv)+c2(c.l,cv)}"><b>${esc(m.code)}</b><span>${VIEW==='kelas'?esc(m.name):esc(kNames(c.l))+' · '+esc(m.name)}<small>${VIEW==='kelas'?esc(tNames(c.l)):(c.l.co?.length?'serentak '+esc(tCodes(c.l))+' · ':'')}${(VIEW==='kelas'?' · ':'')+jam(c.len)+(c.len>1?' ('+c.len+' petak)':'')}</small></span><em>×${c.n}</em></div>`}).join(''):`<div class="done">${mine.length?'✓ Lengkap — semua masa telah disusun':'Tiada tugasan diperuntukkan'}</div>`}</div>
+<h4>Ringkasan</h4><div class="sum">${mine.map(l=>{const m=VIEW==='guru'?mT(l,VID):mOf(l),p=placedOf(l.id);return `<div style="--c:${VIEW==='guru'?m.color:colOf(l,cv)+c2(l,cv)}"><span><b>${esc(m.code)}</b> · ${VIEW==='kelas'?esc(tCodes(l)):esc(kNames(l))}</span><span>${p}/${l.perWeek}</span><div class="mb"><i style="width:${Math.min(100,p/(l.perWeek||1)*100)}%"></i></div></div>`}).join('')}</div>
 <div class="tip"><p><b>Cara guna</b></p><p>Seret kad ke petak, atau klik kad kemudian klik petak. Hijau = boleh, merah = bertindih (disekat).</p><p>Seret petak dalam jadual untuk alih, atau seret kembali ke sini untuk keluarkan.</p><p><b>Tekan kanan</b> pada petak untuk 🔒 kunci supaya tidak berubah — jana automatik dan "Kosongkan" tidak menyentuh petak berkunci.</p></div></aside>
 </div>`}</div>`}
 
 function cellTD(p,view,inter,focus){
-  const gv=view==='guru'&&VIEW==='guru'?VID:null,l=L(p.lessonId),m=gv?mT(l,gv):mOf(l),sub=view==='guru'?kName(l.classId):tCodes(l);
-  return `<td colspan="${p.len}" ${view==='induk'?`data-k="${l.classId}"`:''} data-d="${p.d}" data-s="${p.s}" class="fl"><div class="cell${p.lock?' lk':''}${focus&&hasT(l,focus)?' ft':''}" ${inter&&!p.lock?'draggable="true"':''} data-p="${p.id}" style="--c:${gv?(S.colorBy==="subjek"||!T(gv)?m.color:T(gv).color)||colOf(l,view):colOf(l,view)+c2(l,view)}" title="${esc(m.name)} · ${esc(gv?tName(gv):tNames(l))}${l.co?.length?' (serentak)':''} · ${esc(kName(l.classId))}${p.lock?' · dikunci':''}"><b>${esc(m.code)}</b><small>${esc(sub)}${p.len>1?' · '+jam(p.len):''}</small>${inter&&!p.lock?`<button class="x" data-a="unplace" data-id="${p.id}" title="Keluarkan">✕</button>`:''}</div></td>`}
+  const gv=view==='guru'&&VIEW==='guru'?VID:null,l=L(p.lessonId),m=gv?mT(l,gv):mOf(l),sub=view==='guru'?kNames(l):tCodes(l);
+  return `<td colspan="${p.len}" ${view==='induk'?`data-k="${l.classId}"`:''} data-d="${p.d}" data-s="${p.s}" class="fl"><div class="cell${p.lock?' lk':''}${focus&&hasT(l,focus)?' ft':''}" ${inter&&!p.lock?'draggable="true"':''} data-p="${p.id}" style="--c:${gv?(S.colorBy==="subjek"||!T(gv)?m.color:T(gv).color)||colOf(l,view):colOf(l,view)+c2(l,view)}" title="${esc(m.name)} · ${esc(gv?tName(gv):tNames(l))}${l.co?.length?' (serentak)':''} · ${esc(kNames(l))}${p.lock?' · dikunci':''}"><b>${esc(m.code)}</b><small>${esc(sub)}${p.len>1?' · '+jam(p.len):''}</small>${inter&&!p.lock?`<button class="x" data-a="unplace" data-id="${p.id}" title="Keluarkan">✕</button>`:''}</div></td>`}
 function gridHTML(view,id,inter){
   buildOcc();const occ=(view==='kelas'?CO:TO)[id]||{},mx=maxSlots(),days=S.cfg.days,kk=view==='kelas'?K(id):null,cols=kk?[rAt(kk)]:rCols(null),multi=cols.length>1;
   let h='<table class="g"><thead><tr><th class="dh">Hari</th>';
@@ -796,7 +802,7 @@ function markCells(){
   document.querySelectorAll('.g td[data-d]').forEach(td=>{td.classList.remove('ok','no','dim');if(td.classList.contains('e'))td.removeAttribute('title')});
   if(!DRAG)return;const l=L(DRAG.lessonId);if(!l)return;buildOcc();
   /* gaya aSc: hijau = guru & kelas kosong pada waktu itu; merah = guru mengajar kelas lain / bertembung. Halakan tetikus untuk pratonton blok penuh. */
-  document.querySelectorAll('.g td.e').forEach(td=>{if(td.dataset.k&&td.dataset.k!==l.classId){td.classList.add('dim');return}const d=+td.dataset.d,s0=+td.dataset.s;
+  document.querySelectorAll('.g td.e').forEach(td=>{if(td.dataset.k&&!inK(l,td.dataset.k)){td.classList.add('dim');return}const d=+td.dataset.d,s0=+td.dataset.s;
     const w1=why(l,d,s0,1,DRAG.pid),wN=DRAG.len>1?why(l,d,s0,DRAG.len,DRAG.pid):w1;td.classList.add(w1?'no':'ok');td.title=w1?w1:(wN?'Guru kosong pada waktu ini · blok '+jam(DRAG.len)+' tidak muat bermula di sini: '+wN:'Boleh letak di sini ('+jam(DRAG.len)+')')})}
 function pvClear(){document.querySelectorAll('.g td.pvok,.g td.pvno').forEach(x=>x.classList.remove('pvok','pvno'))}
 function pvAt(td){pvClear();if(!DRAG||!td||!td.classList.contains('e')||td.classList.contains('dim'))return;const l=L(DRAG.lessonId);if(!l)return;
@@ -804,7 +810,7 @@ function pvAt(td){pvClear();if(!DRAG||!td||!td.classList.contains('e')||td.class
   for(let k=0;k<DRAG.len;k++){const c=tr.querySelector(`td[data-d="${d}"][data-s="${s0+k}"]`)||(k===0?td:null);if(c)c.classList.add(cls)}}
 function dropAt(d,s,k){
   if(!DRAG)return;const l=L(DRAG.lessonId);
-  if(k&&k!==l.classId){toast(`Kad ini untuk kelas ${kName(l.classId)} — letakkan pada baris ${kName(l.classId)}`,1);return}
+  if(k&&!inK(l,k)){toast(`Kad ini untuk kelas ${kNames(l)} — letakkan pada baris ${kNames(l)}`,1);return}
   buildOcc();const w=why(l,d,s,DRAG.len,DRAG.pid);
   if(w){toast('⛔ '+w,1);const cp=WHYP;if(cp)setTimeout(()=>{const el=document.querySelector(`.cell[data-p="${cp}"]`);if(el){el.classList.add('flash');el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});setTimeout(()=>el.classList.remove('flash'),2600)}},50);return}
   snap();if(DRAG.pid){const p=P(DRAG.pid);p.d=d;p.s=s}else S.place.push({id:uid(),lessonId:l.id,d,s,len:DRAG.len,lock:false});
@@ -836,13 +842,13 @@ function vPapan(){buildOcc();const days=S.cfg.days,cols=rCols(null);
 <div class="gw pkg">${h}</div>
 <div class="pkt"><div class="pkinfo" id="pkInfo">${pkInfo(DRAG&&L(DRAG.lessonId),DRAG?.len)}</div><div class="pkr2"><div class="pktb"><b>Kad belum disusun</b><span class="pill" style="background:var(--bg)">${tot} masa</span>
 <button class="btn ${PK?'':'p'}" data-a="pkPick" data-id="">Semua kelas</button>${S.classes.map(k=>`<button class="btn ${PK===k.id?'p':''}" data-a="pkPick" data-id="${k.id}">${esc(k.name)}</button>`).join('')}</div>
-<div class="pktray" id="tray">${chips.length?chips.map(c=>{const m=mOf(c.l);return `<div class="chip pc ${DRAG&&!DRAG.pid&&DRAG.lessonId===c.l.id&&DRAG.len===c.len?'sel':''}" draggable="true" data-l="${c.l.id}" data-len="${c.len}" style="--c:${colOf(c.l,'kelas')}${c2(c.l,'kelas')}" title="${esc(m.name)} · ${esc(kName(c.l.classId))} · ${esc(tNames(c.l))}"><b>${esc(m.code)}</b><span>${PK?'':esc(c.k.name)+' · '}${esc(tCodes(c.l))}<small>${jam(c.len)}</small></span>${c.n>1?`<em>×${c.n}</em>`:''}</div>`}).join(''):`<p class="pkok">✓ ${PK?'Semua masa '+esc(K(PK)?.name||'')+' telah disusun':'Semua masa telah disusun'}</p>`}</div></div></div></div>`}
+<div class="pktray" id="tray">${chips.length?chips.map(c=>{const m=mOf(c.l);return `<div class="chip pc ${DRAG&&!DRAG.pid&&DRAG.lessonId===c.l.id&&DRAG.len===c.len?'sel':''}" draggable="true" data-l="${c.l.id}" data-len="${c.len}" style="--c:${colOf(c.l,'kelas')}${c2(c.l,'kelas')}" title="${esc(m.name)} · ${esc(kNames(c.l))} · ${esc(tNames(c.l))}"><b>${esc(m.code)}</b><span>${PK?'':esc(c.k.name)+' · '}${esc(tCodes(c.l))}<small>${jam(c.len)}</small></span>${c.n>1?`<em>×${c.n}</em>`:''}</div>`}).join(''):`<p class="pkok">✓ ${PK?'Semua masa '+esc(K(PK)?.name||'')+' telah disusun':'Semua masa telah disusun'}</p>`}</div></div></div></div>`}
 /* panel maklumat kad (seperti aSc) */
 function pkInfo(l,len,p){if(!l||!M(l.subjectId))return `<div class="pki0">Halakan tetikus ke petak atau kad untuk melihat maklumatnya.</div>`;
   const m=M(l.subjectId),c=colOf(l,'kelas'),g=(l.gab||[]).filter(x=>M(x.s)&&T(x.t)),pl=placedOf(l.id);
   const sw=`<div class="pkisw" style="--c:${c}${c2(l,'kelas')}"><b>${esc(mOf(l).code)}</b></div>`;
   return `${sw}<div class="pkitx"><b>${esc(m.code)} – ${esc(m.name)}</b>${g.map(x=>`<b>${esc(M(x.s).code)} – ${esc(M(x.s).name)}</b>`).join('')}
-<span>${esc(kName(l.classId))}</span>
+<span>${esc(kNames(l))}</span>
 <span>${esc(tCode(l.teacherId))} – ${esc(tName(l.teacherId))}</span>${(l.co||[]).filter(T).map(x=>`<span>${esc(tCode(x))} – ${esc(tName(x))} <em>(serentak)</em></span>`).join('')}${g.map(x=>`<span>${esc(tCode(x.t))} – ${esc(tName(x.t))} <em>(${esc(M(x.s).code)})</em></span>`).join('')}
 <small>${p?esc(S.cfg.days[p.d]||'')+' · waktu '+(p.s+1)+(p.len>1?'–'+(p.s+p.len):'')+' · '+slotLabel(p.s,p.d,K(l.classId)).split(/\s*[-–]\s*/)[0]+'–'+hm(endOf(p.s+p.len-1,p.d,K(l.classId)))+' · ':''}${len?jam(len)+' setiap kali · ':''}${pl}/${l.perWeek} waktu disusun</small></div>`}
 
@@ -854,7 +860,7 @@ function solve(mode,R){
   for(let it=0;it<80;it++){tries=it+1;
     if(it>=4&&performance.now()-t0>2500)break;
     const C={},CS={},CL={},TT={},TV={},same={},cday={},tday={},out=keep.map(p=>({...p}));
-    const mark=(l,d,s,len)=>{const c=C[l.classId]??={},cs=CS[l.classId]??={},t=null;tAll(l).forEach(x=>{const tt=TT[x]??={};for(let k=0;k<len;k++)tt[d+'_'+(s+k)]=1});const cl=CL[l.classId]??={};for(let k=0;k<len;k++){c[d+'_'+(s+k)]=1;cs[d+'_'+(s+k)]=l.subjectId;cl[d+'_'+(s+k)]=len;if(t)t[d+'_'+(s+k)]=1}
+    const mark=(l,d,s,len)=>{const c=C[l.classId]??={},cs=CS[l.classId]??={},t=null;tAll(l).forEach(x=>{const tt=TT[x]??={};for(let k=0;k<len;k++)tt[d+'_'+(s+k)]=1});(l.kls||[]).forEach(x=>{const cx=C[x]??={},csx=CS[x]??={};for(let k=0;k<len;k++){cx[d+'_'+(s+k)]=1;csx[d+'_'+(s+k)]=l.subjectId}});const cl=CL[l.classId]??={};for(let k=0;k<len;k++){c[d+'_'+(s+k)]=1;cs[d+'_'+(s+k)]=l.subjectId;cl[d+'_'+(s+k)]=len;if(t)t[d+'_'+(s+k)]=1}
       if(l.teacherId){const [a,b]=ivlX(l,d,s,len);tAll(l).forEach(x=>((TV[x]??={})[d]??=[]).push([a,b]))}
       same[l.id+'_'+d]=(same[l.id+'_'+d]||0)+1;cday[l.classId+'_'+d]=(cday[l.classId+'_'+d]||0)+len;tAll(l).forEach(x=>tday[x+'_'+d]=(tday[x+'_'+d]||0)+len)};
     out.forEach(p=>{const l=L(p.lessonId);if(l)mark(l,p.d,p.s,p.len)});
@@ -870,6 +876,7 @@ function solve(mode,R){
           if(u.len>1&&s<rr&&s+u.len>rr)continue;
           if(R.rehatSama!==false){const nb=s+u.len===rr?rr:s===rr?rr-1:-1;if(nb>-1&&CS[l.classId]?.[d+'_'+nb]===l.subjectId)continue}
           {let bad=false;for(let k=0;k<u.len;k++)if(fxAt(d,s+k,KL)){bad=true;break}if(bad)continue}
+          if(l.kls?.length){let bad=false;for(const x of l.kls){const KX=K(x);if(!KX)continue;const rx=rAt(KX);if(u.len>1&&s<rx&&s+u.len>rx){bad=true;break}for(let k=0;k<u.len;k++)if(C[x]?.[d+'_'+(s+k)]||fxAt(d,s+k,KX)){bad=true;break}if(bad)break}if(bad)continue}
           let ok=true;for(let k=0;k<u.len;k++){const key=d+'_'+(s+k);if(CC[key]){ok=false;break}}if(!ok)continue;
           if(TM){const [a,b]=ivlX(l,d,s,u.len);if(tAll(l).some(t=>(TV[t]?.[d]||[]).some(x=>x[0]<b&&a<x[1])))continue}
           if(TM&&R.maxRun>0){let a=s,run=u.len;while(a>0&&a!==rr&&TM[d+'_'+(a-1)]){run++;a--}let z=s+u.len;while(z<n&&z!==rr&&TM[d+'_'+z]){run++;z++}if(run>R.maxRun)continue}
@@ -953,7 +960,7 @@ function ppTable(rows,view){
       let fx=fxStart(row.d,s);if(fx&&!fxAll(fx)){const o=row.tid?ownedFx(row.tid,row.d,s):null,fk=row.tid?(o&&o.f):row.k?fxStart(row.d,s,row.k):fx;if(fk){const L2=Math.min(+fk.len,n-s),sub=o?o.k.name:row.k&&fxIkut(fk)&&fxOwner(fk,row.k,row.d)?tCode(fxOwner(fk,row.k,row.d)):'';R.add(s,L2,`<td colspan="${L2}" class="fx" style="background:${fxCol(fk)};color:${inkOn(fxCol(fk))}"><b>${esc(fxCode(fk))}</b>${sub?`<small>${esc(sub)}</small>`:''}</td>`);s+=L2;continue}fx=null}
       if(fx){const L2=Math.min(+fx.len,n-s),st=`background:${fxCol(fx)};color:${inkOn(fxCol(fx))}`;R.add(s,L2,!shared?`<td colspan="${L2}" class="fx" style="${st}"><b>${esc(fxCode(fx))}</b></td>`:ri===0?`<td colspan="${L2}" rowspan="${rows.length}" class="fx" style="${st}">${esc(fxCode(fx)).split('').join('<br>')}</td>`:'');s+=L2;continue}
       const pid=row.occ[row.d+'_'+s];
-      if(pid){const p=P(pid),l=L(p.lessonId),gt=view==='guru'?row.tid:null,m=gt?mT(l,gt):mOf(l),c=gt?m.color:colOf(l,cv),sub=view==='guru'?kName(l.classId):tCodes(l);
+      if(pid){const p=P(pid),l=L(p.lessonId),gt=view==='guru'?row.tid:null,m=gt?mT(l,gt):mOf(l),c=gt?m.color:colOf(l,cv),sub=view==='guru'?kNames(l):tCodes(l);
         R.add(s,p.len,`<td colspan="${p.len}" class="on" style="background:${gt?tint(c,.2):bgT(l,c,.2,cv)};border-top:4px solid ${c}"><b>${esc(m.code)}</b><small>${esc(sub)}${p.len>1?' · '+jam(p.len):''}</small></td>`);s+=p.len}
       else{R.add(s,1,'<td class="e"></td>');s++}}
     h+=`<tr><th class="c0">${esc(row.label)}</th>${R.end(mx)}</tr>`});
@@ -1014,7 +1021,7 @@ function pgCute(id){
       else{t+='<td class="e"></td>';s++}}
     t+='</tr>'});
   t+='</tbody></table>';
-  const leg=S.lessons.filter(l=>l.classId===id).map(l=>{const m=mOf(l),c=colOf(l,'kelas');return `<div style="background:${tint(c,.22)};border-color:${c}"><b>${esc(m.code)}</b> ${esc(m.name)} <em>· ${esc(tNames(l))}</em></div>`}).join('');
+  const leg=S.lessons.filter(l=>inK(l,id)).map(l=>{const m=mOf(l),c=colOf(l,'kelas');return `<div style="background:${tint(c,.22)};border-color:${c}"><b>${esc(m.code)}</b> ${esc(m.name)} <em>· ${esc(tNames(l))}</em></div>`}).join('');
   return `<div class="pp ck" style="background:${th.bg}"><svg class="ckbg" viewBox="0 0 1120 790" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
 ${Array.from({length:46},(_,i)=>`<circle cx="${(i*197)%1120}" cy="${(i*131)%790}" r="${4+(i%4)*3}" fill="${th.dot}"/>`).join('')}
 <path d="M0 760 Q140 730 280 758 T560 756 T840 754 T1120 750 L1120 790 L0 790Z" fill="${th.soft}"/></svg>
@@ -1029,10 +1036,10 @@ ${Array.from({length:46},(_,i)=>`<circle cx="${(i*197)%1120}" cy="${(i*131)%790}
 function pgEntity(view,id){
   if(view==='kelas'&&S.printStyle!=='rasmi')return pgCute(id);
   buildOcc();const e=view==='kelas'?K(id):T(id);if(!e)return'';const occ=(view==='kelas'?CO:TO)[id]||{},cv=view==='guru'?'guru':'kelas';
-  const ls=S.lessons.filter(l=>view==='kelas'?l.classId===id:hasT(l,id)),tot=ls.reduce((a,l)=>a+(+l.perWeek||0),0);
+  const ls=S.lessons.filter(l=>view==='kelas'?inK(l,id):hasT(l,id)),tot=ls.reduce((a,l)=>a+(+l.perWeek||0),0);
   const title=view==='kelas'?esc(kTitle(e)):esc(e.name);
   const meta=view==='kelas'&&e.gk&&T(e.gk)?'Guru kelas: <b>'+esc(T(e.gk).name)+'</b>':'';
-  const leg=ls.map(l=>{const m=view==='guru'?mT(l,id):mOf(l);return legItem(view==='guru'?m.color:colOf(l,cv),`<b>${esc(m.code)}</b> ${esc(m.name)} — ${view==='kelas'?esc(tNames(l)):esc(kName(l.classId))+(l.co?.length?' (serentak: '+esc(tNames(l))+')':'')} <em>(${l.perWeek} masa)</em>`)}).join('');
+  const leg=ls.map(l=>{const m=view==='guru'?mT(l,id):mOf(l);return legItem(view==='guru'?m.color:colOf(l,cv),`<b>${esc(m.code)}</b> ${esc(m.name)} — ${view==='kelas'?esc(tNames(l)):esc(kNames(l))+(l.co?.length?' (serentak: '+esc(tNames(l))+')':'')} <em>(${l.perWeek} masa)</em>`)}).join('');
   return ppPage(title,meta,ppTable(S.cfg.days.map((dn,d)=>({label:dn,d,occ,k:view==='kelas'?K(id):null,tid:view==='guru'?id:null})),view),leg,5)}
 function pgInduk(d){
   buildOcc();const byT=S.colorBy!=='subjek';
@@ -1072,7 +1079,7 @@ async function pvJpg(){
     const nm=PV.pages.length>1?PV.file+'-'+PV.pages[PV.i].name.replace(/[^\w]+/g,'-'):PV.file;saveFile(nm+'.jpg',blob)}catch(e){toast('JPEG gagal disediakan — modul perlukan sambungan internet',1)}}
 function pvPrint(){if(inFrame){toast('Pratonton Claude menyekat cetak terus. Tekan ⬇ PDF, kemudian cetak fail PDF itu — atau buka sistem melalui fail HTML / GitHub Pages.',1)}try{window.print()}catch(e){}}
 function loadXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-const cellText=(pid,view,tid)=>{const l=L(P(pid).lessonId);return (tid?mT(l,tid):mOf(l)).code+' ('+(view==='guru'?kName(l.classId):tCodes(l))+')'};
+const cellText=(pid,view,tid)=>{const l=L(P(pid).lessonId);return (tid?mT(l,tid):mOf(l)).code+' ('+(view==='guru'?kNames(l):tCodes(l))+')'};
 function hdrRow(first,k){const mx=maxSlots(),cs=k?[rAt(k)]:rCols(),h=[first];for(let s=0;s<mx;s++){cs.forEach(c=>{if(s===c)h.push(cs.length>1?'REHAT '+rWho(c):'REHAT '+(k?rehatLabel(0,k):rehatAll()))});h.push(`${s+1} (${slotLabel(s,0,k||null)})`)}return h}
 function lineFor(occ,d,view,k){const mx=maxSlots(),cs=k?[rAt(k)]:rCols(),row=[];for(let s=0;s<mx;s++){cs.forEach(c=>{if(s===c)row.push('')});if(s>=daySlots(d)){row.push('');continue}const f=fxAt(d,s);if(f){row.push(fxCode(f));continue}const pid=occ[d+'_'+s];row.push(pid?cellText(pid,view,view==='guru'?lineFor.tid:null):'')}return row}
 function rowsFor(view,e){
@@ -1080,7 +1087,7 @@ function rowsFor(view,e){
   const rows=[[S.school.name+(S.school.kod?' ('+S.school.kod+')':'')],[`JADUAL WAKTU ${S.school.tahun} — ${view==='kelas'?'Kelas':'Guru'}: ${e.name}`],[],hdrRow('Hari',view==='kelas'?e:null)];
   lineFor.tid=view==='guru'?e.id:null;S.cfg.days.forEach((dn,d)=>rows.push([dn,...lineFor(occ,d,view,view==='kelas'?e:null)]));lineFor.tid=null;
   rows.push([],['Kod','Mata pelajaran',view==='kelas'?'Guru':'Kelas','Masa/minggu']);
-  S.lessons.filter(l=>view==='kelas'?l.classId===e.id:hasT(l,e.id)).forEach(l=>{const m=view==='guru'?mT(l,e.id):mOf(l);rows.push([m.code,m.name,view==='kelas'?tNames(l):kName(l.classId),+l.perWeek])});
+  S.lessons.filter(l=>view==='kelas'?inK(l,e.id):hasT(l,e.id)).forEach(l=>{const m=view==='guru'?mT(l,e.id):mOf(l);rows.push([m.code,m.name,view==='kelas'?tNames(l):kNames(l),+l.perWeek])});
   return rows}
 function rowsInduk(){buildOcc();const rows=[[S.school.name],[`JADUAL INDUK ${S.school.tahun}`],[]];
   S.cfg.days.forEach((dn,d)=>{rows.push(hdrRow(dn.toUpperCase()));S.classes.forEach(k=>rows.push([k.name,...lineFor(CO[k.id]||{},d,'kelas')]));rows.push([])});return rows}
@@ -1100,9 +1107,9 @@ function openPal(btn){PALT=btn;const p=$('pal');
   p.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';p.style.top=(r.bottom+ht+8>innerHeight?Math.max(8,r.top-ht-6):r.bottom+6)+'px'}
 function closePal(){$('pal')?.classList.remove('show');PALT=null}
 function openCtx(x,y,pid){const p=P(pid),l=L(p.lessonId),m=mOf(l),c=$('ctx');
-  c.innerHTML=`<b>${esc(m.code)} · ${esc(kName(l.classId))} · ${esc(tCodes(l))}</b>
+  c.innerHTML=`<b>${esc(m.code)} · ${esc(kNames(l))} · ${esc(tCodes(l))}</b>
 <button data-a="lock" data-id="${pid}">${p.lock?'🔓 Buka kunci':'🔒 Kunci petak ini'}</button>
-<button data-a="lockCls" data-id="${l.classId}">🔒 Kunci semua petak ${esc(kName(l.classId))}</button>
+<button data-a="lockCls" data-id="${l.classId}">🔒 Kunci semua petak ${esc(kNames(l))}</button>
 <button data-a="unplace" data-id="${pid}" ${p.lock?'disabled':''}>✕ Keluarkan dari jadual</button>`;
   c.classList.add('show');const w=c.offsetWidth,h=c.offsetHeight;c.style.left=Math.min(x,innerWidth-w-8)+'px';c.style.top=Math.min(y,innerHeight-h-8)+'px'}
 const closeCtx=()=>$('ctx').classList.remove('show');
@@ -1119,7 +1126,7 @@ function toMasa(v){const x=String(v??'').toLowerCase().replace(',','.').trim();i
 async function dlTemplate(){
   toast('Menyediakan templat Excel…');try{await loadXLSX()}catch(e){toast('Modul Excel perlukan sambungan internet',1);return}
   const ord=x=>S.teachers.findIndex(t=>t.id===x.teacherId)*1000+S.classes.findIndex(k=>k.id===x.classId);
-  let rows=S.lessons.filter(l=>T(l.teacherId)&&K(l.classId)&&mOf(l)).sort((a,b)=>ord(a)-ord(b)).map(l=>[tName(l.teacherId),kName(l.classId),mOf(l).name,jam(+l.perWeek),sesiLbl(+l.block||1),(l.co||[]).filter(T).map(tName).join(' / ')]);
+  let rows=S.lessons.filter(l=>T(l.teacherId)&&K(l.classId)&&mOf(l)).sort((a,b)=>ord(a)-ord(b)).map(l=>[tName(l.teacherId),kNames(l),mOf(l).name,jam(+l.perWeek),sesiLbl(+l.block||1),(l.co||[]).filter(T).map(tName).join(' / ')]);
   const GB=S.school.jenis==='gabung';
   if(!rows.length)rows=GB?[['Pn. Aminah binti Yusof','Tahun 1','Bahasa Melayu','5 jam','1 jam'],['Pn. Aminah binti Yusof','Tahun 2 & 3','Bahasa Melayu','5 jam','1 jam'],['En. Rahman bin Ali','Tahun 4 & 5','Matematik','3 jam 30 min','30 minit'],['En. Rahman bin Ali','Tahun 6','Matematik','3 jam 30 min','30 minit'],['Cik Siti Nur binti Hassan','Tahun 2 & 3','Bahasa Inggeris','4 jam','1 jam']]
     :[['Pn. Aminah binti Yusof','1 Bestari','Bahasa Melayu','5 jam','1 jam'],['Pn. Aminah binti Yusof','2 Bestari','Bahasa Melayu','5 jam','1 jam'],['En. Rahman bin Ali','1 Bestari','Matematik','3 jam 30 min','30 minit'],['En. Rahman bin Ali','1 Bestari','Pendidikan Jasmani','1 jam','30 minit'],['Cik Siti Nur binti Hassan','1 Bestari','Bahasa Inggeris','4 jam','1 jam']];
@@ -1218,7 +1225,7 @@ function gBest(iso,row){const g=GS(),d=dayIdx(iso),ym=iso.slice(0,7);buildOcc();
     const kenal=S.lessons.some(l=>l.teacherId===t.id&&l.classId===row.l.classId),sama=S.lessons.some(l=>l.teacherId===t.id&&l.subjectId===row.l.subjectId);
     const sc=rt*100+monthCount(t.id,ym,iso)*6+teach*2-(kenal?30:0)-(sama?12:0)+Math.random();
     if(sc<bs){bs=sc;best=t}}return best}
-function snapRow(row,x){const {p,l,a}=row,m=mOf(l),[ia,ib]=ivlX(l,p.d,p.s,p.len);return Object.assign(x,{s:p.s,len:p.len,a:ia,b:ib,k:kName(l.classId),sub:m?.code||'',subN:m?.name||'',g:row.tid||l.teacherId,gN:tName(row.tid||l.teacherId),sb:a.sebab})}
+function snapRow(row,x){const {p,l,a}=row,m=mOf(l),[ia,ib]=ivlX(l,p.d,p.s,p.len);return Object.assign(x,{s:p.s,len:p.len,a:ia,b:ib,k:kNames(l),sub:m?.code||'',subN:m?.name||'',g:row.tid||l.teacherId,gN:tName(row.tid||l.teacherId),sb:a.sebab})}
 function gAuto(iso,all){const asg=gAsg(iso),rows=gRows(iso),ids=new Set(rows.map(r=>r.p.id));
   Object.keys(asg).forEach(pid=>{if(!ids.has(pid)||(all&&!asg[pid].m))delete asg[pid]});
   rows.forEach(r=>{const x=asg[r.p.id];if(x&&(x.m||(x.t&&T(x.t))))return snapRow(r,x);const b=gBest(iso,r);asg[r.p.id]=snapRow(r,{t:b?b.id:'',m:false})});
@@ -1232,7 +1239,7 @@ function vGanti(){const g=GS(),iso=GD,d=dayIdx(iso),A=absOn(iso),rows=gRows(iso)
   const mtx=`<table class="gm"><thead><tr><th>Guru</th>${Array.from({length:daySlots(Math.max(d,0))},(_,s)=>(s===rA?'<th class="r">R</th>':'')+`<th>${s+1}<small>${hm(mins(s))}</small></th>`).join('')}<th>Ganti</th></tr></thead><tbody>${S.teachers.map(t=>{const rel=Object.entries(asg).filter(([,x])=>x.t===t.id);
     return `<tr><th><i style="background:${t.color}"></i>${esc(t.name)}</th>${Array.from({length:daySlots(Math.max(d,0))},(_,s)=>{const pre=s===rA?'<td class="r"></td>':'';const f0=fxAt(d,s),f=f0&&(fxAll(f0)?f0:ownedFx(t.id,d,s)?.f);if(f)return pre+`<td class="fx">${esc(fxCode(f))}</td>`;
       if(absAt(iso,t.id,s))return pre+'<td class="th" title="Tidak hadir">TH</td>';const rx=rel.find(([,x])=>s>=x.s&&s<x.s+(x.len||1));if(rx)return pre+`<td class="gt" title="Ganti ${esc(rx[1].k)}">${esc(rx[1].k)}</td>`;
-      const pid=TO[t.id]?.[d+'_'+s];if(pid){const l=L(P(pid).lessonId);return pre+`<td class="aj" title="${esc(mOf(l)?.name)} · ${esc(kName(l.classId))}">${esc(mOf(l)?.code)}</td>`}return pre+'<td class="ks"></td>'}).join('')}<td class="n">${rel.reduce((a,[,x])=>a+(x.len||1),0)||''}</td></tr>`}).join('')}</tbody></table>`;
+      const pid=TO[t.id]?.[d+'_'+s];if(pid){const l=L(P(pid).lessonId);return pre+`<td class="aj" title="${esc(mOf(l)?.name)} · ${esc(kNames(l))}">${esc(mOf(l)?.code)}</td>`}return pre+'<td class="ks"></td>'}).join('')}<td class="n">${rel.reduce((a,[,x])=>a+(x.len||1),0)||''}</td></tr>`}).join('')}</tbody></table>`;
   return `<div class="gb"><aside class="gl">
 <div class="card"><label class="f">Tarikh<input type="date" data-g="date" value="${iso}"></label><b style="display:block;margin-top:8px">${esc(fmtD(iso))}</b>${d<0?'<small style="color:var(--bad)">Bukan hari persekolahan dalam jadual.</small>':`<small style="color:var(--mut)">${daySlots(d)} waktu · ${A.length} guru tidak hadir</small>`}</div>
 <div class="card"><b>Guru tidak hadir</b>
@@ -1251,7 +1258,7 @@ function vGanti(){const g=GS(),iso=GD,d=dayIdx(iso),A=absOn(iso),rows=gRows(iso)
 <div class="wct"><h2>Jadual Guru Ganti</h2><span>${esc(fmtD(iso))}</span><span class="sp" style="flex:1"></span>
 <button class="btn a" data-a="gAuto" ${rows.length?'':'disabled'}>⚡ Agih semula automatik</button><button class="btn p" data-a="gPv" data-k="harian" ${rows.length?'':'disabled'}>🖨 Cetak / PDF</button></div>
 ${rows.length?`<div class="gsum"><span class="pill" style="background:#e3f2ec;color:#0d4a3a">${ok} diganti</span>${kos?`<span class="pill" style="background:#fde2e2;color:#a32020">${kos} belum ada guru ganti</span>`:''}<span class="pill" style="background:var(--bg)">${rows.reduce((a,r)=>a+r.p.len,0)} masa terlibat</span><small>Agihan automatik memilih guru yang <b>kosong</b> pada waktu itu, paling sedikit ganti hari ini & bulan ini, dan mengutamakan guru yang mengenali kelas. Ubah sendiri melalui senarai pilihan.</small></div>
-<div class="card" style="padding:0;overflow:auto"><table class="t gtab"><thead><tr><th>Waktu</th><th>Kelas</th><th>Mata pelajaran</th><th>Guru tidak hadir</th><th style="min-width:280px">Guru ganti</th></tr></thead><tbody>${rows.map(r=>{const x=asg[r.p.id]||{},m=M(r.l.subjectId);return `<tr class="${!x.t?'need':''}"><td><b>${r.p.s+1}${r.p.len>1?'–'+(r.p.s+r.p.len):''}</b><small>${(([a,b])=>hm(a)+'–'+hm(b))(ivl(r.l,r.p.d,r.p.s,r.p.len))}</small></td><td><b>${esc(kName(r.l.classId))}</b></td><td><span class="pill" style="background:${m.color};color:${inkOn(m.color)}">${esc(m.code)}</span> <small>${esc(m.name)}</small></td><td>${esc(tName(r.tid||r.l.teacherId))}<small>${esc(r.a.sebab)}</small></td>
+<div class="card" style="padding:0;overflow:auto"><table class="t gtab"><thead><tr><th>Waktu</th><th>Kelas</th><th>Mata pelajaran</th><th>Guru tidak hadir</th><th style="min-width:280px">Guru ganti</th></tr></thead><tbody>${rows.map(r=>{const x=asg[r.p.id]||{},m=M(r.l.subjectId);return `<tr class="${!x.t?'need':''}"><td><b>${r.p.s+1}${r.p.len>1?'–'+(r.p.s+r.p.len):''}</b><small>${(([a,b])=>hm(a)+'–'+hm(b))(ivl(r.l,r.p.d,r.p.s,r.p.len))}</small></td><td><b>${esc(kNames(r.l))}</b></td><td><span class="pill" style="background:${m.color};color:${inkOn(m.color)}">${esc(m.code)}</span> <small>${esc(m.name)}</small></td><td>${esc(tName(r.tid||r.l.teacherId))}<small>${esc(r.a.sebab)}</small></td>
 <td><select data-gs="${r.p.id}" class="${x.m?'man':''}">${opt(r)}</select>${x.m?'<small class="mn">✎ dipilih sendiri</small>':x.t?'<small class="au">⚡ automatik</small>':''}</td></tr>`}).join('')}</tbody></table></div>`
 :`<div class="card empty">${d<0?'Pilih tarikh hari persekolahan.':A.length?'Guru yang tidak hadir tiada kelas pada waktu tersebut.':'Tambah guru yang tidak hadir di panel kiri. Sistem akan mengagihkan guru ganti secara automatik berdasarkan kekosongan jadual setiap guru.'}</div>`}
 ${d>=0?`<h3 class="gh">Kekosongan guru · ${esc(S.cfg.days[d])}</h3><div class="gml"><span><i class="ks"></i>Kosong</span><span><i class="aj"></i>Mengajar</span><span><i class="gt"></i>Ganti</span><span><i class="th"></i>Tidak hadir</span></div><div class="card" style="padding:0;overflow:auto">${mtx}</div>`:''}
@@ -1335,10 +1342,14 @@ document.addEventListener('change',e=>{
   if(t.id==='fImport'){const f=t.files[0];t.value='';if(!f)return;f.text().then(x=>{try{const d=JSON.parse(x);if(!d.cfg||!d.lessons)throw 0;S=Object.assign(blank(),d);migrate();S.reached=Math.max(S.reached||0,6);HIST=[];save();render();toast('✓ Sandaran diimport')}catch(_){toast('Fail sandaran tidak sah',1)}});return}
   if(t.dataset.coadd!==undefined){const l=L(t.dataset.coadd),v=t.value;if(!l||!v||!T(v))return;(l.co??=[]).push(v);
     buildOcc();let rm=0;S.place.filter(p=>p.lessonId===l.id&&!p.lock).forEach(p=>{const [a,b]=ivlX(l,p.d,p.s,p.len);if(tBusy(v,p.d,a,b,p.id)){S.place=S.place.filter(q=>q!==p);rm++;buildOcc()}});
-    save();render();toast(`${tName(v)} mengajar serentak ${mOf(l).code} ${kName(l.classId)}`+(rm?` · ${rm} petak dikeluarkan kerana guru ini sibuk — tekan Jana untuk susun semula`:''),rm>0);return}
+    save();render();toast(`${tName(v)} mengajar serentak ${mOf(l).code} ${kNames(l)}`+(rm?` · ${rm} petak dikeluarkan kerana guru ini sibuk — tekan Jana untuk susun semula`:''),rm>0);return}
   if(t.dataset.gbt){const l=L(t.dataset.gbt),pm=l&&M(l.subjectId)?.pair,v=t.value;if(!l||!pm)return;l.gab=(l.gab||[]).filter(g=>g.s!==pm);if(v)l.gab.push({s:pm,t:v});if(!l.gab.length)delete l.gab;
     let rm=0;if(v)for(let g=0;g<200;g++){buildOcc();const q=S.place.find(p=>{if(p.lessonId!==l.id||p.lock)return false;const [a,b]=ivlX(l,p.d,p.s,p.len);return tBusy(v,p.d,a,b,p.id)});if(!q)break;S.place=S.place.filter(x=>x!==q);rm++}
-    save();render();toast(v?`${M(l.subjectId).code}/${M(pm).code} ${kName(l.classId)}: ${tName(l.teacherId)} & ${tName(v)}`+(rm?` · ${rm} petak dikeluarkan kerana ${tName(v)} sibuk — tekan Jana`:''):`${kName(l.classId)}: tiada ${M(pm).code}`,rm>0);return}
+    save();render();toast(v?`${M(l.subjectId).code}/${M(pm).code} ${kNames(l)}: ${tName(l.teacherId)} & ${tName(v)}`+(rm?` · ${rm} petak dikeluarkan kerana ${tName(v)} sibuk — tekan Jana`:''):`${kNames(l)}: tiada ${M(pm).code}`,rm>0);return}
+  if(t.dataset.kadd!==undefined){const l=L(t.dataset.kadd),v=t.value;if(!l||!v||!K(v))return;(l.kls??=[]).push(v);
+    const dup=S.lessons.find(x=>x!==l&&x.classId===v&&x.subjectId===l.subjectId);
+    let rm=0;for(let g=0;g<200;g++){buildOcc();const q=S.place.find(p=>p.lessonId===l.id&&!p.lock&&why(l,p.d,p.s,p.len,p.id));if(!q)break;S.place=S.place.filter(x=>x!==q);rm++}
+    save();render();toast(`${M(l.subjectId).code} ${kNames(l)} diajar serentak oleh ${tName(l.teacherId)}`+(rm?` · ${rm} petak dikeluarkan kerana ${kName(v)} sudah berisi — tekan Jana`:'')+(dup?` · ⚠ ${kName(v)} masih ada agihan ${M(l.subjectId).code} sendiri (${tName(dup.teacherId)}) — buang jika ia diganti oleh gabungan ini`:''),rm>0||!!dup);return}
   if(t.dataset.kali){const l=L(t.dataset.kali);if(!l)return;const v=Math.max(1,Math.round(+t.value)||1);l.perWeek=Math.min(40,v*(+l.block||1));while(placedOf(l.id)>l.perWeek){const ps=S.place.filter(p=>p.lessonId===l.id);S.place.splice(S.place.indexOf(ps[ps.length-1]),1)}save();render();return}
   if(t.dataset.per){const l=L(t.dataset.per);if(!l)return;let v=Math.round(+t.value);if(!(v>=1)){v=1;toast('Jumlah masa minimum ialah 1',1)}if(v>40){v=40;toast('Jumlah masa maksimum ialah 40',1)}l.perWeek=v;while(placedOf(l.id)>v){const ps=S.place.filter(p=>p.lessonId===l.id);S.place.splice(S.place.indexOf(ps[ps.length-1]),1)}save();render();return}
   if(t.dataset.fxikut){const f=FX().find(x=>x.id===t.dataset.fxikut);if(f){f.ikut=t.checked;save();render();toast(t.checked?`✓ Guru waktu sebelum ${f.name} turut dikira mengendalikannya`:`✓ ${f.name} tidak diikat kepada guru waktu sebelumnya`)}return}
@@ -1424,19 +1435,20 @@ document.addEventListener('click',e=>{
     if(t.subjects.includes(id)){const ls=S.lessons.filter(l=>l.teacherId===t.id&&l.subjectId===id);if(ls.length&&!sure('agSub'+id,`Buang ${M(id).name} daripada ${t.name}? ${ls.length} kelas akan dibuang`))return;
       const ids=ls.map(l=>l.id);S.lessons=S.lessons.filter(l=>!ids.includes(l.id));S.place=S.place.filter(p=>!ids.includes(p.lessonId));t.subjects=t.subjects.filter(x=>x!==id)}
     else{t.subjects.push(id);ADDSUB=false}save();render()}
-  else if(a==='gbOpen'){const l=L(id);if(!l)return;const ss=S.subjects.filter(m=>m.id!==l.subjectId&&!(l.gab||[]).some(g=>g.s===m.id));$('dlg').innerHTML=`<div class="box" style="max-width:480px"><h3>Gabung subjek</h3><p class="lead" style="margin:0 0 12px;font-size:13px"><b>${esc(M(l.subjectId).name)}</b> · ${esc(kName(l.classId))} akan diajar <b>serentak</b> dengan subjek di bawah (cth. Pendidikan Islam & Pendidikan Moral). Murid dipecah kepada kumpulan masing-masing pada waktu yang sama.</p>
+  else if(a==='gbOpen'){const l=L(id);if(!l)return;const ss=S.subjects.filter(m=>m.id!==l.subjectId&&!(l.gab||[]).some(g=>g.s===m.id));$('dlg').innerHTML=`<div class="box" style="max-width:480px"><h3>Gabung subjek</h3><p class="lead" style="margin:0 0 12px;font-size:13px"><b>${esc(M(l.subjectId).name)}</b> · ${esc(kNames(l))} akan diajar <b>serentak</b> dengan subjek di bawah (cth. Pendidikan Islam & Pendidikan Moral). Murid dipecah kepada kumpulan masing-masing pada waktu yang sama.</p>
 <label class="f">Subjek digabung<select id="gbS">${ss.map(m=>`<option value="${m.id}" ${/moral/i.test(m.name)&&/islam/i.test(M(l.subjectId).name)?'selected':''}>${esc(m.code)} — ${esc(m.name)}</option>`).join('')}</select></label>
 <label class="f" style="margin-top:10px">Guru subjek ini<select id="gbT">${S.teachers.filter(t=>t.id!==l.teacherId).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label>
 <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-a="dlgClose">Batal</button><button class="btn p" data-a="gbAdd" data-id="${l.id}">Gabung</button></div></div>`;$('dlg').classList.add('show')}
   else if(a==='gbAdd'){const l=L(id),sv=$('gbS')?.value,tv=$('gbT')?.value;if(!l||!sv||!tv){toast('Pilih subjek dan guru',1);return}(l.gab??=[]).push({s:sv,t:tv});$('dlg').classList.remove('show');
     let rm=0;for(let g=0;g<200;g++){buildOcc();const q=S.place.find(p=>{if(p.lessonId!==l.id||p.lock)return false;const [a,b]=ivlX(l,p.d,p.s,p.len);return tBusy(tv,p.d,a,b,p.id)});if(!q)break;S.place=S.place.filter(x=>x!==q);rm++}
-    save();render();toast(`${M(l.subjectId).code} + ${M(sv).code} digabung untuk ${kName(l.classId)}`+(rm?` · ${rm} petak dikeluarkan kerana ${tName(tv)} sibuk — tekan Jana untuk susun semula`:''),rm>0)}
+    save();render();toast(`${M(l.subjectId).code} + ${M(sv).code} digabung untuk ${kNames(l)}`+(rm?` · ${rm} petak dikeluarkan kerana ${tName(tv)} sibuk — tekan Jana untuk susun semula`:''),rm>0)}
   else if(a==='kqN'){KQOPEN=true;KQNM=$('kqNm')?.value??KQNM;KQ[+b.dataset.y]=+b.dataset.n;render()}
   else if(a==='kqGo'){KQNM=$('kqNm')?.value??KQNM;const nm=KQNM.split(',').map(x=>x.trim()).filter(Boolean);let n=0,sk=0;
     [1,2,3,4,5,6].forEach(y=>{for(let i=0;i<(KQ[y]||0);i++){const name=y+' '+(nm[i]||String.fromCharCode(65+i));if(S.classes.some(k=>String(k.name).trim().toLowerCase()===name.toLowerCase())){sk++;continue}S.classes.push({id:uid(),name,gk:'',tahun:[y],gab:false});n++}});
     if(!n&&!sk){toast('Pilih bilangan kelas bagi sekurang-kurangnya satu tahun',1);return}KQ={};KQOPEN=false;sortK();save();render();toast(`✓ ${n} kelas dicipta`+(sk?` · ${sk} sudah wujud`:''))}
   else if(a==='fxYSet'){const f=FX().find(x=>x.id===id);if(!f)return;const ys=[...document.querySelectorAll('#dlg [data-fxy]:checked')].map(x=>+x.dataset.fxy);$('dlg').classList.remove('show');f.tahun=ys.length===6?[]:ys;trimPlace();save();render();toast(f.tahun.length?`✓ ${f.name} untuk Tahun ${rng(f.tahun)} sahaja — bagi kelas lain waktu itu ialah waktu biasa`:`✓ ${f.name} untuk semua kelas`)}
   else if(a==='kodSahaja'){S.kodSahaja=!S.kodSahaja;save();render()}
+  else if(a==='kDel'){const l=L(id);if(l&&l.kls){l.kls=l.kls.filter(x=>x!==b.dataset.k);if(!l.kls.length)delete l.kls;save();render()}}
   else if(a==='gbDel'){const l=L(id);if(l&&l.gab){l.gab.splice(+b.dataset.i,1);if(!l.gab.length)delete l.gab;save();render()}}
   else if(a==='coDel'){const l=L(id);if(l){l.co=(l.co||[]).filter(x=>x!==b.dataset.t);if(!l.co.length)delete l.co;save();render()}}
   else if(a==='agKls'){const sid=b.dataset.s,ex=S.lessons.find(l=>l.teacherId===AGT&&l.subjectId===sid&&l.classId===id);
@@ -1476,7 +1488,7 @@ document.addEventListener('click',e=>{
   else if(a==='lockAll'){snap();let n=0;S.place.forEach(p=>{if(!p.lock){p.lock=true;n++}});save();render();toast(`🔒 ${n} petak dikunci`)}
   else if(a==='unlockAll'){snap();S.place.forEach(p=>p.lock=false);save();render();toast('🔓 Semua kunci dibuka')}
   else if(a==='unplace'){e.stopPropagation();closeCtx();const p=P(id);if(p?.lock){toast('Petak ini dikunci — tekan kanan untuk buka kunci',1);return}snap();S.place=S.place.filter(p=>p.id!==id);save();render()}
-  else if(a==='clearOne'){snap();const f=l=>VIEW==='kelas'?l.classId===VID:hasT(l,VID);S.place=S.place.filter(p=>p.lock||!f(L(p.lessonId)));save();render();toast('Dikosongkan (petak dikunci dikekalkan) — tekan ↶ jika tersilap')}
+  else if(a==='clearOne'){snap();const f=l=>VIEW==='kelas'?inK(l,VID):hasT(l,VID);S.place=S.place.filter(p=>p.lock||!f(L(p.lessonId)));save();render();toast('Dikosongkan (petak dikunci dikekalkan) — tekan ↶ jika tersilap')}
   else if(a==='clearAll'){if(!sure('clearAll','Kosongkan SEMUA jadual (kecuali yang dikunci)'))return;snap();S.place=S.place.filter(p=>p.lock);save();render();toast('Dikosongkan — tekan ↶ jika tersilap')}
   else if(a==='pv')openPV(b.dataset.k);
   else if(a==='pvPrev'){PV.i--;pvShow()}
