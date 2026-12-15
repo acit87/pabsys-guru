@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Urus eGame</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:#2b1a10;font:600 16px/1.45 "Baloo 2","Trebuchet MS",sans-serif}
+header{background:#ffc93c;padding:22px max(16px,5vw)}h1{margin:0;font-size:36px;line-height:1.1}header a{color:inherit}
+main{max-width:980px;margin:auto;padding:20px 16px 50px}h2{font-size:24px;margin:26px 0 8px}
+button,input{font:inherit;min-height:44px;border-radius:12px}button{border:0;padding:6px 16px;background:#f3e0b3;cursor:pointer}button.go{background:#0f6a5c;color:#fff}button.x{background:#ffd5cf}button:disabled{opacity:.5}
+input{border:2px solid #d8b974;padding:4px 12px;font-size:16px;background:#fff;color:inherit}:focus-visible{outline:3px solid #1769a8}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.bar label{display:grid;font-size:14px}.bar #cari{width:min(320px,80vw)}
+.r{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0;border-bottom:2px solid #f3e0b3}.r div{flex:1 1 240px;overflow-wrap:anywhere}.r small{display:block;font-size:14px;color:#6b4a2c}
+#msg{position:sticky;top:0;background:#d3f2b4;padding:10px 16px;border-radius:0 0 12px 12px;z-index:2}#msg:empty{display:none}#msg.no{background:#ffd5cf}
+</style></head><body>
+<header><h1>Urus eGame</h1><a href="egame.html">Buka eGame</a> · <a href="admin.html">Admin eRPH dan eJadual</a></header>
+<main hidden><p id="msg" aria-live="polite"></p>
+<h2>Aktifkan pelanggan</h2><div class="bar"><label>Cari nama, email atau telefon<input id="cari" type="search"></label><label>Langganan sehingga<input id="tamat" type="date"></label></div><div id="senarai"></div>
+<h2>Pelanggan aktif (<span id="bil">0</span>)</h2><div id="aktif"></div>
+<h2>Jualan eGame</h2><p id="jum"></p><div id="jual"></div>
+<h2>Bayaran dalam talian</h2><p id="fpx">Sedang disemak…</p>
+<h2>Fail permainan berbayar</h2><p>Pilih semua fail dalam folder <b>muat-naik-supabase</b>. Fail lama dengan nama yang sama akan diganti.</p><div class="bar"><input id="fail" type="file" accept=".html" multiple aria-label="Fail permainan"><button class="go" id="naik">Muat naik</button></div><div id="fails"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="auth.js"></script><script src="egame/akaun.js"></script><script src="egame/tetapan.js"></script><script src="egame/senarai.js"></script>
+<script>
+{
+const A=window.EG,$=i=>document.getElementById(i),e=A.esc,PERLU=PERMAINAN.map(g=>g[0]).filter(k=>!TETAPAN.percuma.includes(k));let rows=[],PR={};
+const msg=(t,no)=>{$('msg').textContent=t;$('msg').className=no?'no':''},on=r=>r.egame_tamat&&r.egame_tamat>=A.today(),tk=s=>s.split('-').reverse().join('/');
+{const d=new Date();$('tamat').value=(d.getMonth()>=10?d.getFullYear()+1:d.getFullYear())+'-12-31'}
+async function muat(){const{data,error}=await A.sb.from('profiles').select('*').order('dicipta',{ascending:false});if(error)return msg(error.message,1);rows=data;PR={};{const r=await A.sb.from('egame_peranti').select('pengguna,peranti').limit(5000);(r.data||[]).forEach(x=>(PR[x.pengguna]??=[]).push(x.peranti||'Peranti lain'))}
+  if(rows.length&&!('egame_tamat'in rows[0]))msg('Jalankan 1-setup-egame.sql di Supabase dahulu.',1);lukis()}
+const baris=(r,b)=>`<div class="r"><div>${e(r.nama||'Tiada nama')}<small>${e(r.email)} · ${e(r.telefon||'tiada telefon')}${r.egame_tamat?' · '+(on(r)?'sehingga ':'tamat ')+tk(e(r.egame_tamat)):''}</small></div>${b}</div>`;
+function lukis(){const q=$('cari').value.trim().toLowerCase(),ak=rows.filter(r=>!r.is_admin&&on(r));
+  const l=rows.filter(r=>!r.is_admin&&!on(r)&&(q?[r.nama,r.email,r.telefon,r.sekolah].join(' ').toLowerCase().includes(q):(r.minta||[]).includes('egame')||r.egame_tamat)).slice(0,30);
+  $('senarai').innerHTML=l.map(r=>baris(r,`<button class="go" data-on="${e(r.id)}" data-j="individu">Aktifkan Individu</button><button class="go" data-on="${e(r.id)}" data-j="sekolah">Aktifkan Sekolah</button>`)).join('')||`<p>${q?'Tiada akaun sepadan. Pembeli perlu daftar akaun dahulu di egame.html.':'Tiada permohonan baharu. Cari nama atau email untuk mengaktifkan akaun sedia ada.'}</p>`;
+  $('aktif').innerHTML=ak.map(r=>baris(r,`<span>${r.egame_jenis=='sekolah'?'Sekolah':'Individu'}<small title="${e((PR[r.id]||[]).join(', '))}">${(PR[r.id]||[]).length} daripada ${TETAPAN.had[r.egame_jenis]||5} peranti</small></span><button data-on="${e(r.id)}" data-t="${e(r.egame_tamat)}" data-j="${r.egame_jenis=='sekolah'?'individu':'sekolah'}">Tukar ke ${r.egame_jenis=='sekolah'?'Individu':'Sekolah'}</button><button data-rst="${e(r.id)}">Reset peranti</button><button class="x" data-off="${e(r.id)}" data-j="${e(r.egame_jenis)}">Nyahaktif</button>`)).join('')||'<p>Belum ada pelanggan aktif.</p>';$('bil').textContent=ak.length}
+$('cari').oninput=lukis;
+document.addEventListener('click',async v=>{const b=v.target.closest('[data-on],[data-off],[data-rst]');if(!b)return;const off=b.dataset.off,t=off?null:b.dataset.t||$('tamat').value,rst=b.dataset.rst;
+  if(!off&&!rst&&(!t||t<A.today()))return msg('Pilih tarikh tamat yang akan datang.',1);
+  if(!b.dataset.pasti){b.dataset.pasti=1;const a=b.textContent;b.textContent='Pasti?';setTimeout(()=>{delete b.dataset.pasti;b.textContent=a},4000);return}
+  b.disabled=true;const{data,error}=await(rst?A.sb.rpc('egame_reset_peranti',{p_uid:rst}):A.sb.rpc('egame_aktif',{p_uid:off||b.dataset.on,p_tamat:t,p_jenis:b.dataset.j||'individu'}));if(error||data!='ok'){b.disabled=false;return msg('Gagal: '+(error?error.message:data),1)}
+  msg(rst?'Semua peranti akaun ini sudah dikeluarkan.':off?'Langganan dinyahaktifkan.':`Langganan ${b.dataset.j=='sekolah'?'Sekolah':'Individu'} aktif sehingga ${tk(t)}.`);muat()});
+async function fail(){const{data,error}=await A.sb.storage.from('egame').list('',{limit:100});const ada=error?[]:data.map(x=>x.name);
+  {const x=PERLU.filter(k=>!ada.includes(k+'.html'));$('fails').innerHTML=`<p>${PERLU.length-x.length} daripada ${PERLU.length} fail ada dalam storan.</p>`+x.map(k=>`<div class="r"><div>${k}.html</div><span style="color:#a3182a">Belum dimuat naik</span></div>`).join('')}}
+const RM=s=>'RM'+(s/100).toFixed(2);
+async function jual(){const{data,error}=await A.sb.from('egame_bayaran').select('*').order('dicipta',{ascending:false}).limit(500);if(error){$('jum').textContent='Jalankan 1-setup-egame.sql di Supabase dahulu.';return}
+  const ok=data.filter(b=>b.status=='berjaya');$('jum').textContent=`${ok.length} bayaran berjaya, jumlah ${RM(ok.reduce((a,b)=>a+b.amaun,0))}.`;
+  $('jual').innerHTML=data.slice(0,40).map(b=>`<div class="r"><div>${e(b.sekolah||b.nama||b.email)} (${b.jenis=='sekolah'?'Sekolah':'Individu'})<small>${e(b.email)} · bil ${e(b.billcode)}${b.refno?' · '+e(b.refno):''}${b.promo?' · kod '+e(b.promo):''}</small></div><span>${RM(b.amaun)}<small>${b.status=='berjaya'?'Berjaya '+new Date(b.dibayar).toLocaleDateString('ms-MY'):'Belum dibayar'}</small></span></div>`).join('')}
+async function fpx(){const{data,error}=await A.sb.functions.invoke('bayar-egame',{body:{action:'tetapan'}});const f=$('fpx');if(error||!data)f.textContent='Fungsi bayar-egame belum dipasang atau tidak dapat dihubungi.';else if(data.sedia)f.textContent=`Sedia. Menggunakan ${data.kunci[0]} dan ${data.kategori[0]}.`;
+  else f.textContent=`Belum sedia. Secret kunci yang dijumpai: ${data.kunci.join(', ')||'tiada'}. Secret kategori: ${data.kategori.join(', ')||'tiada'}. Isi NAMA_KUNCI dan NAMA_KATEGORI dalam fungsi bayar-egame.`}
+$('naik').onclick=async()=>{const fs=[...$('fail').files];if(!fs.length)return msg('Pilih fail dahulu.',1);
+  const lain=fs.find(f=>!PERLU.includes(f.name.replace(/\.html$/,'')));if(lain)return msg(`"${lain.name}" bukan fail permainan berbayar.`,1);
+  $('naik').disabled=true;let bad='';for(const f of fs){const{error}=await A.sb.storage.from('egame').upload(f.name,f,{upsert:true,contentType:'text/html',cacheControl:'0'});if(error)bad+=f.name+': '+error.message+'. '}
+  $('naik').disabled=false;bad?msg(bad,1):msg(fs.length+' fail dimuat naik.');fail()};
+(async()=>{const p=A.ready&&await A.profile();if(!p||!p.is_admin){const s=document.createElement('p');s.style.padding='24px max(16px,5vw)';s.textContent='Halaman ini untuk admin. Log masuk dengan akaun admin di egame.html dahulu.';document.body.append(s);return}
+  document.querySelector('main').hidden=false;muat();fail();jual();fpx()})();
+}
+</script></body></html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eGame · permainan sekolah rendah · pabsys.my</title>
+<meta name="description" content="20 permainan pembelajaran untuk sekolah rendah: Matematik, Bahasa Melayu, English dan Sains. Main di telefon, komputer atau papan pintar.">
+<meta name="claude:search" content="Himpunan 20 permainan pembelajaran sekolah rendah dalam Bahasa Melayu. Pilih kad untuk bermain: Sang Kancil, Tarik Tali, Sepakan Penalti, Roda Ilmu, Congkak, Cari Kata dan lain-lain. Tapis ikut subjek. Educational game arcade for Malaysian primary schools, quiz, maths, spelling and class team games on a yellow page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="egame/teras.css">
+<link rel="stylesheet" href="egame/hub.css"></head><body>
+<div id="laman"><header><div><h1>eGame</h1><p>20 permainan untuk kelas sekolah rendah. Main di telefon, komputer atau papan pintar.</p><nav><button id="akaun">Log masuk</button><button id="beli" hidden></button><button id="cg">Tulis soalan cikgu</button></nav></div><svg id="geng" viewBox="-10 0 480 150" aria-hidden="true"></svg></header>
+<div id="tapis" role="group" aria-label="Tapis permainan"></div>
+<main id="grid"></main><footer><a href="index.html">Kembali ke pabsys.my</a></footer></div>
+<div id="pentas" hidden><button id="balik">← Semua permainan</button></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="auth.js"></script><script src="egame/akaun.js"></script>
+<script src="egame/tetapan.js"></script><script src="egame/soalan.js"></script><script src="egame/teras.js"></script><script src="egame/rangka.js"></script><script src="egame/senarai.js"></script>
+<script>
+{
+const A=window.EG,G=PERMAINAN;
+const percuma=k=>TETAPAN.percuma.includes(k);
+$('grid').innerHTML=G.map(([k,n,d,t,c])=>`<button class="kad" id="g-${k}" style="--c:${c}"><img src="egame/gambar/${k}.jpg" alt="" width="540" height="360" loading="lazy"><div><h2>${n}</h2><p>${d}</p><small>${t}</small></div></button>`).join('');
+$('geng').innerHTML=[['monyet','#d9303e'],['harimau','#1f6fc4'],['arnab','#2c9e4c'],['orang','#f7f3e8'],['panda','#8a43b5']].map(([h,w],i)=>letak(haiwan(h,i%2,w),i*90+(i%2?2:-2),i%2?8:26,.92)).join('');
+let kt=0;const KD=['','m','b','s','p'];
+const tapis=()=>{$('tapis').innerHTML=KAT.map((n,i)=>`<button id="t-${i}" aria-pressed="${i==kt}">${n}</button>`).join('');G.forEach(g=>$('g-'+g[0]).hidden=!!kt&&!g[5].includes(KD[kt]))};
+$('tapis').onclick=e=>{const b=e.target.closest('button');if(b){kt=+b.id.slice(2);tapis();$('t-'+kt).focus()}};tapis();
+let ME=null,asal,mahu=null,lain=false;
+const boleh=p=>!!p&&(p.is_admin||!!p.egame_tamat&&p.egame_tamat>=A.today());
+const tarikh=s=>s?s.split('-').reverse().join('/'):'';
+// Had peranti disemak di pelayan: lihat egame_masuk dan egame_boleh dalam 1-setup-egame.sql
+async function segar(){ME=await A.profile();if(ME&&!ME.is_admin&&!await A.masihSah()){await A.sb.auth.signOut({scope:'local'});ME=null;lain=true}lukis();return ME}
+const jenis=p=>p.egame_jenis=='sekolah'?'sekolah':'individu',NJ={individu:'Individu',sekolah:'Sekolah'};
+function lukis(){$('akaun').textContent=ME?'Akaun saya':'Log masuk';$('beli').hidden=boleh(ME);$('beli').textContent='Langgan RM'+TETAPAN.harga;
+  G.forEach(([k])=>{const b=$('g-'+k);b.querySelector('i')?.remove();if(percuma(k)&&!boleh(ME))b.append(el('i','Percuma','free'));else if(!percuma(k)&&!boleh(ME))b.append(el('i','Langgan'))})}
+
+/* Log masuk dan daftar */
+const medan=(id,n,t,ac)=>`<label>${n}<input id="${id}" type="${t}" autocomplete="${ac}" required></label>`;
+function borang(html,hantar){const f=el('form');f.innerHTML=html;const m=el('p','','ralat');m.setAttribute('aria-live','polite');f.append(m);
+  f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('.go');b.disabled=true;m.textContent='';try{await hantar()}catch(x){m.textContent=x.message||'Ralat. Cuba lagi.'}b.disabled=false};return f}
+function masuk(nota){
+  const f=borang(medan('em','Email','email','username')+medan('pw','Kata laluan','password','current-password')+'<button class="go">Log masuk</button>',async()=>{
+    const{error}=await A.sb.auth.signInWithPassword({email:$('em').value.trim().toLowerCase(),password:$('pw').value});
+    if(error)throw Error(/invalid/i.test(error.message)?'Email atau kata laluan salah.':/confirm/i.test(error.message)?'Sila sahkan email anda dahulu.':error.message);
+    await A.claim();await selesai()});
+  kotak('Log masuk',[el('p',nota||'Guna email dan kata laluan akaun eRPH atau eJadual yang sedia ada.'),f],[['Tutup',batal],['Daftar akaun baharu',daftar]])}
+function daftar(){
+  const f=borang(medan('nm','Nama guru atau sekolah','text','name')+medan('tl','No. telefon','tel','tel')+medan('em','Email','email','email')+medan('pw','Kata laluan (sekurang-kurangnya 8 aksara)','password','new-password')+'<button class="go">Daftar</button>',async()=>{
+    const nama=$('nm').value.trim(),telefon=$('tl').value.trim(),email=$('em').value.trim().toLowerCase(),password=$('pw').value;
+    if(!nama)throw Error('Sila isi nama.');if(telefon.replace(/\D/g,'').length<9)throw Error('Sila isi nombor telefon yang sah.');if(password.length<8)throw Error('Kata laluan mesti sekurang-kurangnya 8 aksara.');
+    const{data,error}=await A.sb.auth.signUp({email,password,options:{data:{nama,telefon,sekolah:nama,minta:['egame']},emailRedirectTo:location.origin+location.pathname}});
+    if(error)throw Error(/registered|already/i.test(error.message)?'Email ini sudah berdaftar. Sila log masuk.':error.message);
+    if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)throw Error('Email ini sudah berdaftar. Sila log masuk.');
+    if(!data.session){const r=await A.sb.auth.signInWithPassword({email,password});if(r.error)return masuk('Akaun berjaya didaftar. Sila sahkan melalui email anda, kemudian log masuk di sini.')}
+    await A.claim();await A.sb.rpc('egame_daftar');await selesai()});
+  kotak('Daftar akaun',[f],[['Tutup',batal],['Sudah ada akaun',()=>masuk()]])}
+const batal=()=>{mahu=null;tutup()};
+async function selesai(){lain=false;await segar();tutup();const k=mahu;mahu=null;if(k=='#'){await fungsi({action:'semak'}).catch(()=>{});await segar();boleh(ME)?terima():akaun()}else if(k=='@')boleh(ME)?akaun():langgan();else if(k)main(k);else akaun()}
+/* Langgan: ToyyibPay (FPX atau DuitNow QR) melalui Edge Function "bayar-egame" */
+const tamatBaru=()=>{const d=new Date();return(d.getMonth()>=10?d.getFullYear()+1:d.getFullYear())+'-12-31'},bolehBeli=()=>!ME.is_admin&&!(ME.egame_tamat>=tamatBaru()),rm=x=>'RM'+(Number.isInteger(x)?x:x.toFixed(2));
+async function fungsi(body){const{data,error}=await A.sb.functions.invoke('bayar-egame',{body});let e=data&&data.error;if(error){try{e=(await error.context.json()).error}catch{e=e||error.message}}if(e)throw Error(e);return data}
+let PROMO='';
+function langgan(){PROMO='';const f=el('form');f.innerHTML=`<div class="pick two" role="group" aria-label="Jenis langganan">${Object.keys(NJ).map(k=>`<button type="button" data-j="${k}">${NJ[k]}<br><small>${TETAPAN.had[k]} peranti</small></button>`).join('')}</div><label id="lsk">Nama sekolah<input id="nsk" maxlength="120" autocomplete="organization"></label>`+'<label>Kod promo (jika ada)<input id="kp" maxlength="30" autocomplete="off" style="text-transform:uppercase"></label><button class="alt" type="submit" style="justify-self:start">Guna kod</button>';
+  const h=el('p',rm(TETAPAN.harga),'big'),m=el('p'),b=el('button','','go'),w=el('a','Tanya kami di WhatsApp');b.type='button';m.setAttribute('aria-live','polite');w.target='_blank';w.rel='noopener';w.style.color='inherit';w.href=A.waLink(`Salam, saya ada pertanyaan tentang langganan eGame. Email akaun: ${ME.email}`);
+  const kira=d=>{const j=Math.round(TETAPAN.harga*(100-d))/100;h.textContent=rm(j);b.textContent=`Bayar ${rm(j)}`},kata=(t,no)=>{m.textContent=t;m.className=no?'ralat':''};kira(0);
+  const guna=async()=>{const k=$('kp').value.trim().toUpperCase();PROMO='';kira(0);if(!k){kata('');return true}const{data,error}=await A.sb.rpc('semak_promo',{k});if(error||data==null){kata('Kod promo tidak sah atau sudah tamat.',1);return false}PROMO=k;kira(data);kata(`Kod ${k} diterima: potongan ${data}%.`);return true};
+  f.onsubmit=e=>{e.preventDefault();guna()};let J=jenis(ME);const pj=k=>{J=k;f.querySelectorAll('[data-j]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.j==k));f.querySelector('#lsk').hidden=k!='sekolah'};f.querySelectorAll('[data-j]').forEach(x=>x.onclick=()=>pj(x.dataset.j));f.querySelector('#nsk').value=/^(SK|SJK|SMK|SEKOLAH|SRA|KAFA)/i.test(ME.sekolah||'')?ME.sekolah:'';pj(J);
+  b.onclick=async()=>{const sekolah=$('nsk').value.trim();if(J=='sekolah'&&sekolah.length<4){kata('Sila isi nama sekolah.',1);$('nsk').focus();return}b.disabled=true;try{if($('kp').value.trim().toUpperCase()!=PROMO&&!await guna()){b.disabled=false;return}kata('Menyediakan bil pembayaran…');const d=await fungsi({action:'cipta',promo:PROMO,jenis:J,sekolah:J=='sekolah'?sekolah:''});if(!d||!d.url)throw Error('Tidak dapat menyediakan bil.');kata('Membawa anda ke halaman ToyyibPay…');location.href=d.url}catch(e){kata(e.message,1);b.disabled=false}};
+  kotak(ME.egame_tamat?'Sambung langganan':'Langgan eGame',[h,el('p',`Semua ${G.length} permainan sehingga ${tarikh(tamatBaru())}. Harga sama untuk individu dan sekolah.`),f,b,m,el('p','Bayar dengan FPX atau DuitNow QR melalui ToyyibPay. Permainan dibuka serta-merta selepas bayaran berjaya.'),w],[['Tutup',tutup],['Akaun saya',akaun]])}
+/* Pulang dari ToyyibPay: ?status_id=1&billcode=XXXX */
+async function pulang(){const q=new URLSearchParams(location.search),bc=q.get('billcode'),st=q.get('status_id');if(bc)history.replaceState(null,'',location.pathname);
+  if(!bc){if(ME&&!boleh(ME)){const{data}=await A.sb.from('egame_bayaran').select('id').eq('pengguna',ME.id).eq('status','menunggu').limit(1);if(data&&data.length)try{if((await fungsi({action:'semak'})).status=='berjaya'){await segar();terima()}}catch{}}return}
+  if(!ME){mahu='#';return masuk('Log masuk untuk mengesahkan pembayaran anda.')}
+  if(st=='3')return kotak('Pembayaran tidak berjaya',[el('p','Pembayaran dibatalkan atau ditolak oleh bank. Anda boleh cuba lagi.')],[['Tutup',tutup],['Cuba lagi',langgan,'go']]);
+  kotak('Mengesahkan pembayaran',[el('p','Sila tunggu sebentar. Jangan tutup halaman ini.')],[]);
+  for(let i=0;i<8;i++){try{if((await fungsi({action:'semak',billcode:bc})).status=='berjaya'){await segar();return terima()}}catch{}await new Promise(r=>setTimeout(r,3000))}
+  kotak('Pembayaran masih diproses',[el('p','Bank belum mengesahkan pembayaran ini. Buka semula halaman ini dalam beberapa minit. Tidak perlu bayar sekali lagi.')],[['Tutup',tutup]])}
+const terima=()=>{menang();kotak('Terima kasih!',[el('p',`Semua ${G.length} permainan sudah dibuka sehingga ${tarikh(ME.egame_tamat)}.`)],[['Mula bermain',tutup,'go']])};
+function akaun(){if(!ME)return masuk();
+  kotak('Akaun saya',[el('p',`${ME.nama||''} (${ME.email})`),el('p',ME.is_admin?'Akaun admin. Semua permainan terbuka.':boleh(ME)?`Langganan ${NJ[jenis(ME)]} aktif sehingga ${tarikh(ME.egame_tamat)}. Boleh log masuk di ${TETAPAN.had[jenis(ME)]} peranti.`:'Belum ada langganan eGame.')],
+   [['Log keluar',async()=>{await A.keluar();ME=null;lukis();tutup()}],...(ME.is_admin?[['Urus pelanggan',()=>location.href='egame-admin.html']]:bolehBeli()?[[ME.egame_tamat?'Sambung langganan':'Langgan',langgan]]:[]),['Main',tutup,'go']])}
+
+/* Buka permainan */
+function pentas(k,set){const f=el('iframe');f.title=G.find(g=>g[0]==k)[1];f.allow='autoplay; fullscreen';f.onload=()=>f.focus();set(f);$('pentas').append(f);$('pentas').hidden=false;document.body.style.overflow='hidden'}
+async function main(k){asal=$('g-'+k);
+  if(percuma(k))return pentas(k,f=>f.src=`egame/${k}.html`);
+  if(!A.ready)return kotak('Tidak dapat disambung',[el('p','Semak sambungan internet, kemudian muat semula halaman ini.')],[['Tutup',tutup]]);
+  asal.disabled=true;try{
+    await segar();
+    if(!ME){mahu=k;return masuk(lain?'Peranti ini telah dikeluarkan kerana had peranti akaun sudah penuh. Log masuk semula untuk menggunakannya di sini.':'Log masuk untuk membuka permainan ini. Akaun eRPH atau eJadual boleh digunakan.')}
+    if(!boleh(ME))return langgan();
+    const{data,error}=await A.sb.storage.from('egame').download(k+'.html');
+    if(error||!data)return kotak('Permainan tidak dapat dibuka',[el('p',ME.is_admin?'Fail belum ada dalam storan. Muat naik di halaman Urus pelanggan.':'Sila cuba lagi sebentar lagi, atau hubungi kami di WhatsApp.')],[['Tutup',tutup]]);
+    const t=await data.text();pentas(k,f=>f.srcdoc=t)
+  }finally{asal.disabled=false}}
+$('grid').onclick=e=>{const b=e.target.closest('.kad');if(b)main(b.id.slice(2))};
+$('balik').onclick=()=>{$('pentas').querySelector('iframe')?.remove();$('pentas').hidden=true;document.body.style.overflow='';asal?.focus()};
+$('cg').onclick=()=>cikgu(()=>{});$('beli').onclick=()=>{if(ME)langgan();else{mahu='@';masuk('Log masuk atau daftar akaun dahulu untuk melanggan.')}};$('akaun').onclick=akaun;
+lukis();if(A.ready)segar().then(pulang);
+}
+</script></body></html>
