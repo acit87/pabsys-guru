@@ -163,7 +163,7 @@ table.g{border-collapse:collapse;width:100%;height:100%;table-layout:fixed}
 .g .off{background:color-mix(in srgb,var(--mut) 12%,var(--card))}
 .g td.e{cursor:pointer}.g td.e:hover{background:color-mix(in srgb,var(--pri2) 6%,var(--card))}
 .g td.ok{background:color-mix(in srgb,var(--ok) 24%,var(--card))!important}
-.g td.fxc[data-a=fxPick]{cursor:pointer}.g .cell.fxok{outline:3px dashed var(--ok);outline-offset:-3px;cursor:pointer}.g td.fxc.fxsel{outline:3px solid var(--pri2);outline-offset:-3px;filter:saturate(1.3)}
+.g td.fxc[data-a=fxPick]{cursor:pointer}.g td.fxc.pul{background:color-mix(in srgb,var(--mut) 12%,var(--card))!important;color:transparent!important;cursor:default;pointer-events:none;box-shadow:none}.g td.fxc.pul>*{visibility:hidden}.g .cell.fxok{outline:3px dashed var(--ok);outline-offset:-3px;cursor:pointer}.g td.fxc.fxsel{outline:3px solid var(--pri2);outline-offset:-3px;filter:saturate(1.3)}
 .g td.pvok{background:color-mix(in srgb,var(--ok) 55%,var(--card))!important;box-shadow:inset 0 0 0 2px var(--ok)}.g td.pvno{background:color-mix(in srgb,var(--bad) 40%,var(--card))!important;box-shadow:inset 0 0 0 2px var(--bad)}
 .g td.no{background:color-mix(in srgb,var(--bad) 22%,var(--card))!important;cursor:not-allowed}
 .g td.dim{opacity:.35}
@@ -485,6 +485,8 @@ const fxStart=(d,s,k)=>s<daySlots(d)?FXA().find(f=>fxOn(f,d)&&+f.s===s&&fxApplie
 /* tajuk masa untuk paparan berbilang kelas: dua baris jika masa T1 & T2–6 berbeza */
 const hdrT=(s,d=0)=>{const a=slotLabel(s,d);if(R2()){const b=slotLabel(s,d,KB2);return b===a?`<span>${a}</span>`:`<span>${rGrp()[0].replace('Tahap ','T')} ${a}</span><span class="t2">${rGrp()[1].replace('Tahap ','T')} ${b}</span>`}if(!splitFx().length)return `<span>${a}</span>`;const [la,lb]=grpLbl(),b=slotLabel(s,d,KB);return b===a?`<span>${a}</span>`:`<span>${la} ${a}</span><span class="t2">${lb} ${b}</span>`};
 const fxTitle=f=>esc(f.name)+(fxAll(f)?' — semua kelas & guru':' — Tahun '+f.tahun.join(', ')+' sahaja');
+const isPul=f=>!!f&&(!!f.virt||/^pulang$/i.test((f.code||'').trim())||/^pulang$/i.test((f.name||'').trim()));
+const fxGuruOk=(f,tid)=>!f||!f.guru||!tid||f.guru===tid;
 const fxCode=f=>f.code||f.name.slice(0,3).toUpperCase();const fxCol=f=>f.color||'#90a4ae';
 const fxMasa=()=>{let n=0;S.cfg.days.forEach((_,d)=>{for(let s=0;s<daySlots(d);s++)if(fxAt(d,s))n++});return n};
 const rehatLabel=(d,k)=>{const st=mins(rAt(k),d,k)-rMinOf(k);return hm(st)+'–'+hm(st+rMinOf(k))};
@@ -806,7 +808,7 @@ function gridHTML(view,id,inter){
     while(s<mx){
       if(s>=n){R.add(s,1,'<td class="off"></td>');s++;continue}
       let fx=fxStart(d,s,kk),fk=null;if(fx&&view==='guru'&&fx.guru)fx=fx.guru===id?fx:null;else if(fx&&view==='guru'&&!fxAll(fx)){const o=ownedFx(id,d,s);fx=o?o.f:null;fk=o?o.k:null}
-      if(fx){const L2=Math.min(+fx.len,n-s);R.add(s,L2,`<td colspan="${L2}" class="fxc${FXMV&&FXMV.id===fx.id&&FXMV.d===d?' fxsel':''}" data-a="fxPick" data-f="${fx.id}" data-d="${d}" style="--fc:${fxCol(fx)};color:${inkOn(fxCol(fx))}" title="Klik untuk alih · ${fxTitle(fx)}${fk?' · '+esc(fk.name):''}"><div><b>${esc(fxCode(fx))}</b><small>${fk?esc(fk.name):kk&&!fxAll(fx)&&fxIkut(fx)?(fxOwner(fx,kk,d)?esc(tCode(fxOwner(fx,kk,d))):'<i>tiada guru</i>'):esc(fx.name)}</small></div></td>`);s+=L2;continue}
+      if(fx){const L2=Math.min(+fx.len,n-s);R.add(s,L2,`<td colspan="${L2}" class="fxc${isPul(fx)?' pul':''}${FXMV&&FXMV.id===fx.id&&FXMV.d===d?' fxsel':''}" data-a="fxPick" data-f="${fx.id}" data-d="${d}" style="--fc:${fxCol(fx)};color:${inkOn(fxCol(fx))}" title="Klik untuk alih · ${fxTitle(fx)}${fk?' · '+esc(fk.name):''}"><div><b>${esc(fxCode(fx))}</b><small>${fk?esc(fk.name):kk&&!fxAll(fx)&&fxIkut(fx)?(fxOwner(fx,kk,d)?esc(tCode(fxOwner(fx,kk,d))):'<i>tiada guru</i>'):esc(fx.name)}</small></div></td>`);s+=L2;continue}
       const pid=occ[d+'_'+s];
       if(pid){const p=P(pid);R.add(s,p.len,cellTD(p,view,inter,''));s+=p.len}else{R.add(s,1,`<td class="e" data-d="${d}" data-s="${s}"></td>`);s++}}
     h+=`<tr><th class="dh">${dn}</th>${R.end(mx)}</tr>`});
@@ -820,8 +822,8 @@ function indukHTML(inter,dayList,focus){
     S.classes.forEach((k,ki)=>{const occ=CO[k.id]||{},R=RB(cols,c=>`<td class="${c===rAt(k)?'rh':'rhn'}" title="${c===rAt(k)?'Rehat '+esc(k.name)+' '+rehatLabel(d,k):''}"></td>`);let s=0;
       while(s<mx){
         if(s>=n){R.add(s,1,'<td class="off"></td>');s++;continue}
-        const fa=fxStart(d,s);if(fa&&fxAll(fa)){const L2=Math.min(+fa.len,n-s);R.add(s,L2,ki===0?`<td colspan="${L2}" rowspan="${nk}" class="fxc${FXMV&&FXMV.id===fa.id&&FXMV.d===d?' fxsel':''}" data-a="fxPick" data-f="${fa.id}" data-d="${d}" style="--fc:${fxCol(fa)};color:${inkOn(fxCol(fa))}" title="${fxTitle(fa)}"><div class="v">${esc(fxCode(fa)).split('').join('<br>')}</div></td>`:'');s+=L2;continue}
-        const fk=fxStart(d,s,k);if(fk){const L2=Math.min(+fk.len,n-s),ow=fxOwner(fk,k,d);R.add(s,L2,`<td colspan="${L2}" class="fxc${FXMV&&FXMV.id===fk.id&&FXMV.d===d?' fxsel':''}" data-a="fxPick" data-f="${fk.id}" data-d="${d}" style="--fc:${fxCol(fk)};color:${inkOn(fxCol(fk))}" title="Klik untuk alih · ${fxTitle(fk)} · dikendalikan ${ow?esc(tName(ow)):'(tiada guru sebelum)'}"><div><b>${esc(fxCode(fk))}</b><small>${ow?esc(tCode(ow)):''}</small></div></td>`);s+=L2;continue}
+        const fa=fxStart(d,s);if(fa&&fxAll(fa)){const L2=Math.min(+fa.len,n-s);R.add(s,L2,ki===0?`<td colspan="${L2}" rowspan="${nk}" class="fxc${isPul(fa)?' pul':''}${FXMV&&FXMV.id===fa.id&&FXMV.d===d?' fxsel':''}" data-a="fxPick" data-f="${fa.id}" data-d="${d}" style="--fc:${fxCol(fa)};color:${inkOn(fxCol(fa))}" title="${fxTitle(fa)}"><div class="v">${esc(fxCode(fa)).split('').join('<br>')}</div></td>`:'');s+=L2;continue}
+        const fk=fxStart(d,s,k);if(fk){const L2=Math.min(+fk.len,n-s),ow=fxOwner(fk,k,d);R.add(s,L2,`<td colspan="${L2}" class="fxc${isPul(fk)?' pul':''}${FXMV&&FXMV.id===fk.id&&FXMV.d===d?' fxsel':''}" data-a="fxPick" data-f="${fk.id}" data-d="${d}" style="--fc:${fxCol(fk)};color:${inkOn(fxCol(fk))}" title="Klik untuk alih · ${fxTitle(fk)} · dikendalikan ${ow?esc(tName(ow)):'(tiada guru sebelum)'}"><div><b>${esc(fxCode(fk))}</b><small>${ow?esc(tCode(ow)):''}</small></div></td>`);s+=L2;continue}
         const pid=occ[d+'_'+s];
         if(pid){const p=P(pid);R.add(s,p.len,cellTD(p,'induk',inter,focus));s+=p.len}else{R.add(s,1,`<td class="e" data-k="${k.id}" data-d="${d}" data-s="${s}"></td>`);s++}}
       h+=`<tr><th class="kh">${esc(k.name)}</th>${R.end(mx)}</tr>`})});
@@ -876,7 +878,7 @@ function vPapan(){buildOcc();const days=S.cfg.days,cols=rCols(null);
   h+='</tr></thead><tbody>';
   S.classes.forEach(k=>{const occ=CO[k.id]||{},lf=left(k);h+=`<tr class="${PK===k.id?'on':''}"><th class="kh" data-a="pkPick" data-id="${k.id}" title="Tunjuk kad ${esc(k.name)} sahaja">${esc(k.name)}<small>${lf?lf+' masa belum':'✓ lengkap'}</small></th>`;
     days.forEach((dn,d)=>{const n=daySlots(d),R=RB(cols.filter(c=>c<n),c=>`<td class="${c===rAt(k)?'pkr':'pkn'}"></td>`);let s=0;while(s<n){const c0=s===0?' d0':'';
-      const fx=fxStart(d,s,k);if(fx){const L2=Math.min(+fx.len,n-s);R.add(s,L2,`<td colspan="${L2}" class="fxc${c0}${FXMV&&FXMV.id===fx.id&&FXMV.d===d?' fxsel':''}" data-a="fxPick" data-f="${fx.id}" data-d="${d}" style="--fc:${fxCol(fx)};color:${inkOn(fxCol(fx))}" title="${fxTitle(fx)}"><b>${esc(fxCode(fx))}</b>${fxAll(fx)||!fxIkut(fx)||!fxOwner(fx,k,d)?'':`<small>${esc(tCode(fxOwner(fx,k,d)))}</small>`}</td>`);s+=L2;continue}
+      const fx=fxStart(d,s,k);if(fx){const L2=Math.min(+fx.len,n-s);R.add(s,L2,`<td colspan="${L2}" class="fxc${c0}${isPul(fx)?' pul':''}${FXMV&&FXMV.id===fx.id&&FXMV.d===d?' fxsel':''}" data-a="fxPick" data-f="${fx.id}" data-d="${d}" style="--fc:${fxCol(fx)};color:${inkOn(fxCol(fx))}" title="${fxTitle(fx)}"><b>${esc(fxCode(fx))}</b>${fxAll(fx)||!fxIkut(fx)||!fxOwner(fx,k,d)?'':`<small>${esc(tCode(fxOwner(fx,k,d)))}</small>`}</td>`);s+=L2;continue}
       const pid=occ[d+'_'+s];if(pid){const p=P(pid);R.add(s,p.len,cellTD(p,'induk',true,'').replace('class="fl"',`class="fl${c0}"`).replace(/ · [^<]*?jam[^<]*/,''));s+=p.len}
       else{R.add(s,1,`<td class="e${c0}" data-k="${k.id}" data-d="${d}" data-s="${s}"></td>`);s++}}h+=R.end(n)});
     h+='</tr>'});
@@ -1029,7 +1031,9 @@ function ppTable(rows,view){
     while(s<mx){
       if(skip(s)){s++;continue}
       if(s>=n){R.add(s,1,'<td class="off"></td>');s++;continue}
-      let fx=fxStart(row.d,s);if(fx&&!fxAll(fx)){const o=row.tid?ownedFx(row.tid,row.d,s):null,fk=row.tid?(o&&o.f):row.k?fxStart(row.d,s,row.k):fx;if(fk){const L2=Math.min(+fk.len,n-s),sub=o?o.k.name:row.k&&fxIkut(fk)&&fxOwner(fk,row.k,row.d)?tCode(fxOwner(fk,row.k,row.d)):'';R.add(s,L2,`<td colspan="${L2}" class="fx" style="background:${fxCol(fk)};color:${inkOn(fxCol(fk))}"><b>${esc(fxCode(fk))}</b>${sub?`<small>${esc(sub)}</small>`:''}</td>`);s+=L2;continue}fx=null}
+      let fx=fxStart(row.d,s);if(fx&&!fxAll(fx)){const o=row.tid?ownedFx(row.tid,row.d,s):null,fk=row.tid?(o&&o.f):row.k?fxStart(row.d,s,row.k):fx;if(fk&&isPul(fk)){const L2=Math.min(+fk.len,n-s);R.add(s,L2,`<td colspan="${L2}" class="off"></td>`);s+=L2;continue}if(fk){const L2=Math.min(+fk.len,n-s),sub=o?o.k.name:row.k&&fxIkut(fk)&&fxOwner(fk,row.k,row.d)?tCode(fxOwner(fk,row.k,row.d)):'';R.add(s,L2,`<td colspan="${L2}" class="fx" style="background:${fxCol(fk)};color:${inkOn(fxCol(fk))}"><b>${esc(fxCode(fk))}</b>${sub?`<small>${esc(sub)}</small>`:''}</td>`);s+=L2;continue}fx=null}
+      if(fx&&!fxGuruOk(fx,row.tid))fx=null;
+      if(fx&&isPul(fx)){const L2=Math.min(+fx.len,n-s);R.add(s,L2,`<td colspan="${L2}" class="off"></td>`);s+=L2;continue}
       if(fx){const L2=Math.min(+fx.len,n-s),st=`background:${fxCol(fx)};color:${inkOn(fxCol(fx))}`;R.add(s,L2,!shared?`<td colspan="${L2}" class="fx" style="${st}"><b>${esc(fxCode(fx))}</b></td>`:ri===0?`<td colspan="${L2}" rowspan="${rows.length}" class="fx" style="${st}">${esc(fxCode(fx)).split('').join('<br>')}</td>`:'');s+=L2;continue}
       const pid=row.occ[row.d+'_'+s];
       if(pid){const p=P(pid),l=L(p.lessonId),gt=view==='guru'?row.tid:null,m=gt?mT(l,gt):mOf(l),c=gt?m.color:colOf(l,cv),sub=view==='guru'?kNames(l):tCodes(l);
@@ -1087,7 +1091,7 @@ function pgCute(id){
     while(s<mx){if(s===r&&d===0)t+=`<td class="ckr" rowspan="${days.length}">${'REHAT'.split('').join('<br>')}</td>`;
       if(skip(s)){s++;continue}
       if(s>=n||gapAt(d,s,k)){t+='<td class="off"></td>';s++;continue}
-      const fx=fxStart(d,s,k);if(fx){const L2=Math.min(+fx.len,n-s);t+=`<td colspan="${L2}" class="ckfx" style="background:${fxCol(fx)};color:${inkOn(fxCol(fx))}">${esc(fxCode(fx))}</td>`;s+=L2;continue}
+      const fx=fxStart(d,s,k);if(fx&&isPul(fx)){const L2=Math.min(+fx.len,n-s);t+=`<td colspan="${L2}" class="off"></td>`;s+=L2;continue}if(fx){const L2=Math.min(+fx.len,n-s);t+=`<td colspan="${L2}" class="ckfx" style="background:${fxCol(fx)};color:${inkOn(fxCol(fx))}">${esc(fxCode(fx))}</td>`;s+=L2;continue}
       const pid=occ[d+'_'+s];
       if(pid){const p=P(pid),l=L(p.lessonId),m=mOf(l),c=colOf(l,'kelas');t+=`<td colspan="${p.len}" class="on" style="background:${bgT(l,c,.28,'kelas')};border-color:${c}"><b>${esc(m.code)}</b><small>${esc(tCodes(l))}</small></td>`;s+=p.len}
       else{t+='<td class="e"></td>';s++}}
@@ -1153,7 +1157,7 @@ function pvPrint(){if(inFrame){toast('Pratonton Claude menyekat cetak terus. Tek
 function loadXLSX(){return new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 const cellText=(pid,view,tid)=>{const l=L(P(pid).lessonId);return (tid?mT(l,tid):mOf(l)).code+' ('+(view==='guru'?kNames(l):tCodes(l))+')'};
 function hdrRow(first,k){const mx=maxSlots(),cs=k?[rAt(k)]:rCols(),h=[first];for(let s=0;s<mx;s++){cs.forEach(c=>{if(s===c)h.push(cs.length>1?'REHAT '+rWho(c):'REHAT '+(k?rehatLabel(0,k):rehatAll()))});h.push(`${s+1} (${slotLabel(s,0,k||null)})`)}return h}
-function lineFor(occ,d,view,k){const mx=maxSlots(),cs=k?[rAt(k)]:rCols(),row=[];for(let s=0;s<mx;s++){cs.forEach(c=>{if(s===c)row.push('')});if(s>=daySlots(d)){row.push('');continue}const f=fxAt(d,s);if(f){row.push(fxCode(f));continue}const pid=occ[d+'_'+s];row.push(pid?cellText(pid,view,view==='guru'?lineFor.tid:null):'')}return row}
+function lineFor(occ,d,view,k){const mx=maxSlots(),cs=k?[rAt(k)]:rCols(),row=[];for(let s=0;s<mx;s++){cs.forEach(c=>{if(s===c)row.push('')});if(s>=daySlots(d)){row.push('');continue}const f0=fxAt(d,s,k||undefined),tid=view==='guru'?lineFor.tid:null,f=f0&&(view==='guru'?(fxAll(f0)?(fxGuruOk(f0,tid)?f0:null):ownedFx(tid,d,s)?.f):f0);if(f&&isPul(f)){row.push('');continue}if(f){row.push(fxCode(f));continue}if(f0&&view==='guru'&&!f){row.push('');continue}const pid=occ[d+'_'+s];row.push(pid?cellText(pid,view,view==='guru'?lineFor.tid:null):'')}return row}
 function rowsFor(view,e){
   buildOcc();const occ=(view==='kelas'?CO:TO)[e.id]||{};
   const rows=[[S.school.name+(S.school.kod?' ('+S.school.kod+')':'')],[`JADUAL WAKTU ${S.school.tahun} — ${view==='kelas'?'Kelas':'Guru'}: ${e.name}`],[],hdrRow('Hari',view==='kelas'?e:null)];
@@ -1309,7 +1313,7 @@ function vGanti(){const g=GS(),iso=GD,d=dayIdx(iso),A=absOn(iso),rows=gRows(iso)
   const opt=(r)=>{const cur=asg[r.p.id]?.t||'';const st=S.teachers.filter(t=>!hasT(r.l,t.id)).map(t=>({t,s:gStatus(iso,t,r,r.p.id)}));const rank={kosong:0,'ganti lain':1,mengajar:2,'tidak hadir':3};st.sort((a,b)=>rank[a.s]-rank[b.s]||relToday(iso,a.t.id)-relToday(iso,b.t.id));
     return `<option value="">— Pilih guru ganti —</option><option value="-" ${cur==='-'?'selected':''}>Tiada ganti (kelas diselia / digabung)</option>`+st.map(({t,s})=>`<option value="${t.id}" ${cur===t.id?'selected':''} ${s!=='kosong'&&cur!==t.id?'disabled':''}>${esc(t.name)} · ${s==='kosong'?'kosong · '+relToday(iso,t.id,r.p.id)+' ganti hari ini':s}</option>`).join('')};
   const mtx=`<table class="gm"><thead><tr><th>Guru</th>${Array.from({length:daySlots(Math.max(d,0))},(_,s)=>(s===rA?'<th class="r">R</th>':'')+`<th>${s+1}<small>${hm(mins(s))}</small></th>`).join('')}<th>Ganti</th></tr></thead><tbody>${S.teachers.map(t=>{const rel=Object.entries(asg).filter(([,x])=>x.t===t.id);
-    return `<tr><th><i style="background:${t.color}"></i>${esc(t.name)}</th>${Array.from({length:daySlots(Math.max(d,0))},(_,s)=>{const pre=s===rA?'<td class="r"></td>':'';const f0=fxAt(d,s),f=f0&&(fxAll(f0)?f0:ownedFx(t.id,d,s)?.f);if(f)return pre+`<td class="fx">${esc(fxCode(f))}</td>`;
+    return `<tr><th><i style="background:${t.color}"></i>${esc(t.name)}</th>${Array.from({length:daySlots(Math.max(d,0))},(_,s)=>{const pre=s===rA?'<td class="r"></td>':'';const f0=fxAt(d,s),f=f0&&(fxAll(f0)?(fxGuruOk(f0,t.id)?f0:null):ownedFx(t.id,d,s)?.f);if(f&&!isPul(f))return pre+`<td class="fx">${esc(fxCode(f))}</td>`;
       if(absAt(iso,t.id,s))return pre+'<td class="th" title="Tidak hadir">TH</td>';const rx=rel.find(([,x])=>s>=x.s&&s<x.s+(x.len||1));if(rx)return pre+`<td class="gt" title="Ganti ${esc(rx[1].k)}">${esc(rx[1].k)}</td>`;
       const pid=TO[t.id]?.[d+'_'+s];if(pid){const l=L(P(pid).lessonId);return pre+`<td class="aj" title="${esc(mOf(l)?.name)} · ${esc(kNames(l))}">${esc(mOf(l)?.code)}</td>`}return pre+'<td class="ks"></td>'}).join('')}<td class="n">${rel.reduce((a,[,x])=>a+(x.len||1),0)||''}</td></tr>`}).join('')}</tbody></table>`;
   return `<div class="gb"><aside class="gl">
