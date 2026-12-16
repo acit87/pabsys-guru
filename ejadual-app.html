@@ -162,6 +162,7 @@ table.g{border-collapse:collapse;width:100%;height:100%;table-layout:fixed}
 .g .off{background:color-mix(in srgb,var(--mut) 12%,var(--card))}
 .g td.e{cursor:pointer}.g td.e:hover{background:color-mix(in srgb,var(--pri2) 6%,var(--card))}
 .g td.ok{background:color-mix(in srgb,var(--ok) 24%,var(--card))!important}
+.g td.fxc[data-a=fxPick]{cursor:pointer}.g .cell.fxok{outline:3px dashed var(--ok);outline-offset:-3px;cursor:pointer}.g td.fxc.fxsel{outline:3px solid var(--pri2);outline-offset:-3px;filter:saturate(1.3)}
 .g td.pvok{background:color-mix(in srgb,var(--ok) 55%,var(--card))!important;box-shadow:inset 0 0 0 2px var(--ok)}.g td.pvno{background:color-mix(in srgb,var(--bad) 40%,var(--card))!important;box-shadow:inset 0 0 0 2px var(--bad)}
 .g td.no{background:color-mix(in srgb,var(--bad) 22%,var(--card))!important;cursor:not-allowed}
 .g td.dim{opacity:.35}
@@ -777,7 +778,7 @@ function gridHTML(view,id,inter){
     while(s<mx){
       if(s>=n){R.add(s,1,'<td class="off"></td>');s++;continue}
       let fx=fxStart(d,s,kk),fk=null;if(fx&&view==='guru'&&!fxAll(fx)){const o=ownedFx(id,d,s);fx=o?o.f:null;fk=o?o.k:null}
-      if(fx){const L2=Math.min(+fx.len,n-s);R.add(s,L2,`<td colspan="${L2}" class="fxc" style="--fc:${fxCol(fx)};color:${inkOn(fxCol(fx))}" title="${fxTitle(fx)}${fk?' · '+esc(fk.name):''}"><div><b>${esc(fxCode(fx))}</b><small>${fk?esc(fk.name):kk&&!fxAll(fx)&&fxIkut(fx)?(fxOwner(fx,kk,d)?esc(tCode(fxOwner(fx,kk,d))):'<i>tiada guru</i>'):esc(fx.name)}</small></div></td>`);s+=L2;continue}
+      if(fx){const L2=Math.min(+fx.len,n-s);R.add(s,L2,`<td colspan="${L2}" class="fxc${FXMV&&FXMV.id===fx.id&&FXMV.d===d?' fxsel':''}" data-a="fxPick" data-f="${fx.id}" data-d="${d}" style="--fc:${fxCol(fx)};color:${inkOn(fxCol(fx))}" title="Klik untuk alih · ${fxTitle(fx)}${fk?' · '+esc(fk.name):''}"><div><b>${esc(fxCode(fx))}</b><small>${fk?esc(fk.name):kk&&!fxAll(fx)&&fxIkut(fx)?(fxOwner(fx,kk,d)?esc(tCode(fxOwner(fx,kk,d))):'<i>tiada guru</i>'):esc(fx.name)}</small></div></td>`);s+=L2;continue}
       const pid=occ[d+'_'+s];
       if(pid){const p=P(pid);R.add(s,p.len,cellTD(p,view,inter,''));s+=p.len}else{R.add(s,1,`<td class="e" data-d="${d}" data-s="${s}"></td>`);s++}}
     h+=`<tr><th class="dh">${dn}</th>${R.end(mx)}</tr>`});
@@ -791,14 +792,31 @@ function indukHTML(inter,dayList,focus){
     S.classes.forEach((k,ki)=>{const occ=CO[k.id]||{},R=RB(cols,c=>`<td class="${c===rAt(k)?'rh':'rhn'}" title="${c===rAt(k)?'Rehat '+esc(k.name)+' '+rehatLabel(d,k):''}"></td>`);let s=0;
       while(s<mx){
         if(s>=n){R.add(s,1,'<td class="off"></td>');s++;continue}
-        const fa=fxStart(d,s);if(fa&&fxAll(fa)){const L2=Math.min(+fa.len,n-s);R.add(s,L2,ki===0?`<td colspan="${L2}" rowspan="${nk}" class="fxc" style="--fc:${fxCol(fa)};color:${inkOn(fxCol(fa))}" title="${fxTitle(fa)}"><div class="v">${esc(fxCode(fa)).split('').join('<br>')}</div></td>`:'');s+=L2;continue}
-        const fk=fxStart(d,s,k);if(fk){const L2=Math.min(+fk.len,n-s),ow=fxOwner(fk,k,d);R.add(s,L2,`<td colspan="${L2}" class="fxc" style="--fc:${fxCol(fk)};color:${inkOn(fxCol(fk))}" title="${fxTitle(fk)} · dikendalikan ${ow?esc(tName(ow)):'(tiada guru sebelum)'}"><div><b>${esc(fxCode(fk))}</b><small>${ow?esc(tCode(ow)):''}</small></div></td>`);s+=L2;continue}
+        const fa=fxStart(d,s);if(fa&&fxAll(fa)){const L2=Math.min(+fa.len,n-s);R.add(s,L2,ki===0?`<td colspan="${L2}" rowspan="${nk}" class="fxc${FXMV&&FXMV.id===fa.id&&FXMV.d===d?' fxsel':''}" data-a="fxPick" data-f="${fa.id}" data-d="${d}" style="--fc:${fxCol(fa)};color:${inkOn(fxCol(fa))}" title="${fxTitle(fa)}"><div class="v">${esc(fxCode(fa)).split('').join('<br>')}</div></td>`:'');s+=L2;continue}
+        const fk=fxStart(d,s,k);if(fk){const L2=Math.min(+fk.len,n-s),ow=fxOwner(fk,k,d);R.add(s,L2,`<td colspan="${L2}" class="fxc${FXMV&&FXMV.id===fk.id&&FXMV.d===d?' fxsel':''}" data-a="fxPick" data-f="${fk.id}" data-d="${d}" style="--fc:${fxCol(fk)};color:${inkOn(fxCol(fk))}" title="Klik untuk alih · ${fxTitle(fk)} · dikendalikan ${ow?esc(tName(ow)):'(tiada guru sebelum)'}"><div><b>${esc(fxCode(fk))}</b><small>${ow?esc(tCode(ow)):''}</small></div></td>`);s+=L2;continue}
         const pid=occ[d+'_'+s];
         if(pid){const p=P(pid);R.add(s,p.len,cellTD(p,'induk',inter,focus));s+=p.len}else{R.add(s,1,`<td class="e" data-k="${k.id}" data-d="${d}" data-s="${s}"></td>`);s++}}
       h+=`<tr><th class="kh">${esc(k.name)}</th>${R.end(mx)}</tr>`})});
   return h+'</tbody></table>'}
 
+/* ---- alih aktiviti tetap (cth. PPK) terus di jadual ---- */
+let FXMV=null;
+function fxMoveWhy(f,d,s){const len=+f.len,n=daySlots(d);if(s<0||s+len>n)return `${S.cfg.days[d]} hanya ada ${n} waktu`;
+  const ks=S.classes.filter(k=>fxApplies(f,k));for(const k of ks.length?ks:[null]){const r=rAt(k);if(len>1&&s<r&&s+len>r)return 'Tidak boleh merentas waktu rehat'}
+  if(FX().some(x=>x.id!==f.id&&fxOn(x,d)&&s<+x.s+ +x.len&&+x.s<s+len&&(fxAll(x)||fxAll(f)||x.tahun.map(Number).some(t=>f.tahun.map(Number).includes(t)))))return 'Bertindih dengan aktiviti tetap lain';
+  return ''}
+function fxMoveTo(d,s){const f0=FX().find(x=>x.id===FXMV.id);if(!f0){FXMV=null;render();return}const w=fxMoveWhy(f0,d,s);if(w){toast(w,1);return}
+  snap();let f=f0;if(+f0.d===-1){const i=S.cfg.fixed.indexOf(f0),cp=S.cfg.days.map((_,di)=>({...f0,id:di===d?f0.id:'fx'+uid(),d:di}));S.cfg.fixed.splice(i,1,...cp);f=cp[d]}
+  const from=+f.s;f.s=s;buildOcc();let rm=0;const ks=S.classes.filter(k=>fxApplies(f,k));
+  S.place=S.place.filter(p=>{if(p.d!==d)return true;const l=L(p.lessonId);if(!l||!cAll(l).some(c=>ks.some(k=>k.id===c)))return true;const hit=p.s<s+ +f.len&&s<p.s+p.len;if(hit)rm++;return !hit});
+  FXMV=null;trimPlace();save();render();toast(`✓ ${fxCode(f)} ${S.cfg.days[d]} dialih ke waktu ${s+1}`+(rm?` · ${rm} petak dipulangkan ke kad belum disusun`:'')+(+f0.d===-1?' · aktiviti kini ditetapkan ikut hari':''),rm>0)}
+function markFx(){const f=FX().find(x=>x.id===FXMV.id);if(!f)return;
+  document.querySelectorAll('.g td[data-d]').forEach(td=>{const d=+td.dataset.d,k=td.dataset.k?K(td.dataset.k):(VIEW==='kelas'?K(VID):null);
+    if(d!==FXMV.d||(k&&!fxApplies(f,k))){td.classList.add('dim');return}const w=fxMoveWhy(f,d,+td.dataset.s);td.classList.add(w?'no':'ok');td.title=w||`Alih ${fxCode(f)} ke waktu ${+td.dataset.s+1}`});
+  document.querySelectorAll('.g .cell[data-p]').forEach(c=>{const p=P(c.dataset.p),l=p&&L(p.lessonId);if(!p||!l)return;const rowK=c.closest('tr')?.querySelector('[data-k]')?.dataset.k||c.closest('td')?.dataset.k;
+    const ks=S.classes.filter(k=>fxApplies(f,k)&&inK(l,k.id));if(p.d!==FXMV.d||!ks.length)return;if(!fxMoveWhy(f,p.d,p.s)){c.classList.add('fxok');c.title=`Alih ${fxCode(f)} ke waktu ${p.s+1} — ${mOf(l).code} dipulangkan ke kad`}})}
 function markCells(){
+  if(FXMV){document.querySelectorAll('.g td.ok,.g td.no,.g td.dim').forEach(x=>x.classList.remove('ok','no','dim'));markFx();return}
   document.querySelectorAll('.g td[data-d]').forEach(td=>{td.classList.remove('ok','no','dim');if(td.classList.contains('e'))td.removeAttribute('title')});
   if(!DRAG)return;const l=L(DRAG.lessonId);if(!l)return;buildOcc();
   /* gaya aSc: hijau = guru & kelas kosong pada waktu itu; merah = guru mengajar kelas lain / bertembung. Halakan tetikus untuk pratonton blok penuh. */
@@ -830,7 +848,7 @@ function vPapan(){buildOcc();const days=S.cfg.days,cols=rCols(null);
   h+='</tr></thead><tbody>';
   S.classes.forEach(k=>{const occ=CO[k.id]||{},lf=left(k);h+=`<tr class="${PK===k.id?'on':''}"><th class="kh" data-a="pkPick" data-id="${k.id}" title="Tunjuk kad ${esc(k.name)} sahaja">${esc(k.name)}<small>${lf?lf+' masa belum':'✓ lengkap'}</small></th>`;
     days.forEach((dn,d)=>{const n=daySlots(d),R=RB(cols.filter(c=>c<n),c=>`<td class="${c===rAt(k)?'pkr':'pkn'}"></td>`);let s=0;while(s<n){const c0=s===0?' d0':'';
-      const fx=fxStart(d,s,k);if(fx){const L2=Math.min(+fx.len,n-s);R.add(s,L2,`<td colspan="${L2}" class="fxc${c0}" style="--fc:${fxCol(fx)};color:${inkOn(fxCol(fx))}" title="${fxTitle(fx)}"><b>${esc(fxCode(fx))}</b>${fxAll(fx)||!fxIkut(fx)||!fxOwner(fx,k,d)?'':`<small>${esc(tCode(fxOwner(fx,k,d)))}</small>`}</td>`);s+=L2;continue}
+      const fx=fxStart(d,s,k);if(fx){const L2=Math.min(+fx.len,n-s);R.add(s,L2,`<td colspan="${L2}" class="fxc${c0}${FXMV&&FXMV.id===fx.id&&FXMV.d===d?' fxsel':''}" data-a="fxPick" data-f="${fx.id}" data-d="${d}" style="--fc:${fxCol(fx)};color:${inkOn(fxCol(fx))}" title="${fxTitle(fx)}"><b>${esc(fxCode(fx))}</b>${fxAll(fx)||!fxIkut(fx)||!fxOwner(fx,k,d)?'':`<small>${esc(tCode(fxOwner(fx,k,d)))}</small>`}</td>`);s+=L2;continue}
       const pid=occ[d+'_'+s];if(pid){const p=P(pid);R.add(s,p.len,cellTD(p,'induk',true,'').replace('class="fl"',`class="fl${c0}"`).replace(/ · [^<]*?jam[^<]*/,''));s+=p.len}
       else{R.add(s,1,`<td class="e${c0}" data-k="${k.id}" data-d="${d}" data-s="${s}"></td>`);s++}}h+=R.end(n)});
     h+='</tr>'});
@@ -1401,6 +1419,10 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('#pal,[data-a=pal]'))closePal();
   if(!e.target.closest('#ctx'))closeCtx();
   if(e.target.id==='dlg'){$('dlg').classList.remove('show');return}
+  if(FXMV&&S.mode==='ws'){const fsel=e.target.closest('td.fxc[data-a=fxPick]');if(fsel&&fsel.dataset.f===FXMV.id&&+fsel.dataset.d===FXMV.d){FXMV=null;render();return}
+    const td=e.target.closest('.g td[data-d]');if(td&&td.classList.contains('ok')){fxMoveTo(+td.dataset.d,+td.dataset.s);return}
+    const cl=e.target.closest('.g .cell[data-p]');if(cl){const p=P(cl.dataset.p);const f=FX().find(x=>x.id===FXMV.id);if(p&&f&&p.d===FXMV.d&&!fxMoveWhy(f,p.d,p.s)){fxMoveTo(p.d,p.s);return}}
+    if(td&&td.classList.contains('no')){toast(td.title,1);return}}
   const b=e.target.closest('[data-a]');
   if(!b){const chip=e.target.closest('.chip');if(chip){const sel={lessonId:chip.dataset.l,len:+chip.dataset.len,pid:null};DRAG=(DRAG&&!DRAG.pid&&DRAG.lessonId===sel.lessonId&&DRAG.len===sel.len)?null:sel;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('sel',!!DRAG&&c===chip));markCells();return}
     const td=e.target.closest('.g td.e');if(td&&DRAG){dropAt(+td.dataset.d,+td.dataset.s,td.dataset.k);return}
@@ -1447,6 +1469,7 @@ document.addEventListener('click',e=>{
     [1,2,3,4,5,6].forEach(y=>{for(let i=0;i<(KQ[y]||0);i++){const name=y+' '+(nm[i]||String.fromCharCode(65+i));if(S.classes.some(k=>String(k.name).trim().toLowerCase()===name.toLowerCase())){sk++;continue}S.classes.push({id:uid(),name,gk:'',tahun:[y],gab:false});n++}});
     if(!n&&!sk){toast('Pilih bilangan kelas bagi sekurang-kurangnya satu tahun',1);return}KQ={};KQOPEN=false;sortK();save();render();toast(`✓ ${n} kelas dicipta`+(sk?` · ${sk} sudah wujud`:''))}
   else if(a==='fxYSet'){const f=FX().find(x=>x.id===id);if(!f)return;const ys=[...document.querySelectorAll('#dlg [data-fxy]:checked')].map(x=>+x.dataset.fxy);$('dlg').classList.remove('show');f.tahun=ys.length===6?[]:ys;trimPlace();save();render();toast(f.tahun.length?`✓ ${f.name} untuk Tahun ${rng(f.tahun)} sahaja — bagi kelas lain waktu itu ialah waktu biasa`:`✓ ${f.name} untuk semua kelas`)}
+  else if(a==='fxPick'){DRAG=null;const f=FX().find(x=>x.id===b.dataset.f);if(!f)return;FXMV=FXMV&&FXMV.id===f.id&&FXMV.d===+b.dataset.d?null:{id:f.id,d:+b.dataset.d};render();if(FXMV)toast(`Pilih waktu baharu untuk ${fxCode(f)} (${S.cfg.days[FXMV.d]}) — petak hijau. Klik semula atau Esc untuk batal.`)}
   else if(a==='kodSahaja'){S.kodSahaja=!S.kodSahaja;save();render()}
   else if(a==='kDel'){const l=L(id);if(l&&l.kls){l.kls=l.kls.filter(x=>x!==b.dataset.k);if(!l.kls.length)delete l.kls;save();render()}}
   else if(a==='gbDel'){const l=L(id);if(l&&l.gab){l.gab.splice(+b.dataset.i,1);if(!l.gab.length)delete l.gab;save();render()}}
@@ -1523,6 +1546,7 @@ document.addEventListener('scroll',closeCtx,true);
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.closest('[data-form]')&&e.target.matches('input')){e.preventDefault();addItem(e.target.closest('[data-form]'));return}
   if(PV&&$('pv').classList.contains('show')){if(e.key==='ArrowRight'){PV.i++;pvShow()}if(e.key==='ArrowLeft'){PV.i--;pvShow()}if(e.key==='Escape'){$('pv').classList.remove('show');PV=null;return}}
+  if(e.key==='Escape'&&FXMV){FXMV=null;render();return}
   if(e.key==='Escape'){closeCtx();closePal();$('dlg').classList.remove('show');if(DRAG){DRAG=null;document.querySelectorAll('.chip.sel').forEach(c=>c.classList.remove('sel'));markCells()}}
   if((e.ctrlKey||e.metaKey)&&e.key==='z'&&S.mode==='ws'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();$('app').querySelector('[data-a=undo]')?.click()}
   if(e.key==='Enter'&&e.target.matches('.drop'))$('fLogo').click()});
