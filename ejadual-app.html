@@ -873,12 +873,35 @@ function pkInfo(l,len,p){if(!l||!M(l.subjectId))return `<div class="pki0">Halaka
 <small>${p?esc(S.cfg.days[p.d]||'')+' · waktu '+(p.s+1)+(p.len>1?'–'+(p.s+p.len):'')+' · '+slotLabel(p.s,p.d,K(l.classId)).split(/\s*[-–]\s*/)[0]+'–'+hm(endOf(p.s+p.len-1,p.d,K(l.classId)))+' · ':''}${len?jam(len)+' setiap kali · ':''}${pl}/${l.perWeek} waktu disusun</small></div>`}
 
 /* ---------- jana automatik ---------- */
+/* ---- baiki: cuba letak sesi gagal dengan menolak 1–2 petak lain ke tempat baharu ---- */
+function fitsAt(out,l,len,d,s,skip){const n=daySlots(d);if(s<0||s+len>n)return false;const ks=cAll(l).map(K).filter(Boolean);if(!ks.length)return false;
+  if(isFiz(mOf(l))&&s+len>rAt(ks[0]))return false;
+  for(const k of ks){const r=rAt(k);if(len>1&&s<r&&s+len>r)return false;for(let q=0;q<len;q++)if(fxAt(d,s+q,k))return false}
+  const kid=new Set(ks.map(k=>k.id)),tid=new Set(tAll(l)),[a,b]=ivlX(l,d,s,len);
+  for(const p of out){if(p===skip||p.d!==d)continue;const lp=L(p.lessonId);if(!lp)continue;
+    if(p.s<s+len&&s<p.s+p.len&&cAll(lp).some(c=>kid.has(c)))return false;
+    if(tAll(lp).some(t=>tid.has(t))){const [c,e]=ivlX(lp,p.d,p.s,p.len);if(c<b&&a<e)return false}}
+  return true}
+function blockers(out,l,len,d,s){const ks=cAll(l).map(K).filter(Boolean),kid=new Set(ks.map(k=>k.id)),tid=new Set(tAll(l)),[a,b]=ivlX(l,d,s,len),v=[];
+  for(const p of out){if(p.d!==d)continue;const lp=L(p.lessonId);if(!lp)continue;let hit=p.s<s+len&&s<p.s+p.len&&cAll(lp).some(c=>kid.has(c));
+    if(!hit&&tAll(lp).some(t=>tid.has(t))){const [c,e]=ivlX(lp,p.d,p.s,p.len);hit=c<b&&a<e}if(hit){if(p.lock)return null;v.push(p)}}return v}
+function slotsFor(l,len){const r=[];for(let d=0;d<S.cfg.days.length;d++)for(let s=0;s+len<=daySlots(d);s++)r.push([d,s]);return r.sort(()=>Math.random()-.5).sort((x,y)=>x[1]-y[1]+(Math.random()-.5)*6)}
+function repairFails(out,fl,t0,lim){let left=[];
+  for(const u of fl){const l=u.l;let done=false;
+    for(const [d,s] of slotsFor(l,u.len))if(fitsAt(out,l,u.len,d,s)){out.push({id:uid(),lessonId:l.id,d,s,len:u.len,lock:false});done=true;break}
+    if(!done)for(const [d,s] of slotsFor(l,u.len)){if(performance.now()-t0>lim)break;
+      if(!fitsAt([],l,u.len,d,s))continue;const v=blockers(out,l,u.len,d,s);if(!v||!v.length||v.length>2)continue;
+      const rest=out.filter(p=>!v.includes(p)),np={id:uid(),lessonId:l.id,d,s,len:u.len,lock:false};rest.push(np);let ok=true;
+      for(const p of v){const lp=L(p.lessonId);let put=false;for(const [d2,s2] of slotsFor(lp,p.len))if(!(d2===p.d&&s2===p.s)&&fitsAt(rest,lp,p.len,d2,s2)){rest.push({...p,d:d2,s:s2});put=true;break}if(!put){ok=false;break}}
+      if(ok){out.length=0;out.push(...rest);done=true;break}}
+    if(!done)left.push(u)}
+  return left}
 function solve(mode,R){
   const r=+S.cfg.rehatAfter,nd=S.cfg.days.length,keep=(mode==='semula'?S.place.filter(p=>p.lock):S.place.slice()).filter(p=>p.lock||!pjBad(p)),t0=performance.now();
   const ld={};S.lessons.forEach(l=>tAll(l).forEach(t=>ld[t]=(ld[t]||0)+(+l.perWeek||0)));
   let best=null,tries=0;
   for(let it=0;it<80;it++){tries=it+1;
-    if(it>=4&&performance.now()-t0>2500)break;
+    if(it>=4&&performance.now()-t0>(best&&best.fail?6000:2500))break;
     const C={},CS={},CL={},TT={},TV={},same={},cday={},tday={},out=keep.map(p=>({...p}));
     const mark=(l,d,s,len)=>{const c=C[l.classId]??={},cs=CS[l.classId]??={},t=null;tAll(l).forEach(x=>{const tt=TT[x]??={};for(let k=0;k<len;k++)tt[d+'_'+(s+k)]=1});(l.kls||[]).forEach(x=>{const cx=C[x]??={},csx=CS[x]??={};for(let k=0;k<len;k++){cx[d+'_'+(s+k)]=1;csx[d+'_'+(s+k)]=l.subjectId}});const cl=CL[l.classId]??={};for(let k=0;k<len;k++){c[d+'_'+(s+k)]=1;cs[d+'_'+(s+k)]=l.subjectId;cl[d+'_'+(s+k)]=len;if(t)t[d+'_'+(s+k)]=1}
       if(l.teacherId){const [a,b]=ivlX(l,d,s,len);tAll(l).forEach(x=>((TV[x]??={})[d]??=[]).push([a,b]))}
@@ -887,7 +910,7 @@ function solve(mode,R){
     const todo=[];S.lessons.forEach(l=>{if(!mOf(l)||!K(l.classId))return;const b=Math.min(3,Math.max(1,+l.block||1)),rem=Math.max(0,(+l.perWeek||0)-out.filter(p=>p.lessonId===l.id).reduce((a,p)=>a+p.len,0)),need=units({perWeek:rem,block:b});need.forEach(len=>todo.push({l,len,w:Math.max(0,...tAll(l).map(x=>ld[x]||0)),z:Math.random()}))});
     const fzP=u=>isFiz(M(u.l.subjectId))?1:0;
     todo.sort((a,b)=>fzP(b)-fzP(a)||b.len-a.len||(b.w-a.w)*(it?0.6+Math.random():1)||a.z-b.z);
-    let fail=0,pen=0;
+    let fail=0,pen=0;const FL=[];
     for(const u of todo){const l=u.l,KL=K(l.classId),rr=rAt(KL),kat=mOf(l).kat||'biasa',fz=isFiz(mOf(l)),CC=C[l.classId]??={},TM=l.teacherId?(TT[l.teacherId]??={}):null;
       let bs=Infinity,bd=-1,bsl=-1;
       for(let d=0;d<nd;d++){const n=daySlots(d);
@@ -909,8 +932,9 @@ function solve(mode,R){
           if(R.balance&&TM)sc+=Math.max(...tAll(l).map(t=>tday[t+'_'+d]||0))*3;
           sc+=(cday[l.classId+'_'+d]||0)*1.2;
           if(sc<bs){bs=sc;bd=d;bsl=s}}}
-      if(bd<0){fail++;continue}
+      if(bd<0){fail++;(u.fl=1,FL.push(u));continue}
       out.push({id:uid(),lessonId:l.id,d:bd,s:bsl,len:u.len,lock:false});mark(l,bd,bsl,u.len);pen+=bs}
+    if(FL.length&&performance.now()-t0<6000){const left=repairFails(out,FL,t0,6000);if(left.length<fail){fail=left.length;for(const k in C)delete C[k];out.forEach(p=>{const lp=L(p.lessonId);if(lp)cAll(lp).forEach(c=>{const m=C[c]??={};for(let q=0;q<p.len;q++)m[p.d+'_'+(p.s+q)]=1})})}}
     if(R.rapat!==false)S.classes.forEach(k=>{const c=C[k.id]||{};for(let d=0;d<nd;d++){const n=daySlots(d);let last=-1;for(let q=0;q<n;q++)if(c[d+'_'+q])last=q;for(let e=0;e<last;e++)if(!c[d+'_'+e]&&!fxAt(d,e,k))pen+=60}});
     if(!best||fail<best.fail||(fail===best.fail&&pen<best.pen))best={out,fail,pen,it:it+1};
     if(best.fail===0&&it>=25)break}
