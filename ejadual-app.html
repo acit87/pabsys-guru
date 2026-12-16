@@ -66,6 +66,7 @@ input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px 
 .drop{width:150px;height:150px;border:2px dashed var(--line);border-radius:16px;display:grid;place-items:center;overflow:hidden;color:var(--mut);font-size:13px;text-align:center;cursor:pointer;background:var(--bg)}
 .drop img{max-width:92%;max-height:92%}
 table.t{width:100%;border-collapse:collapse}
+.tsub{table-layout:auto}.tsub td:nth-child(2){min-width:170px}.tsub select{width:100%;min-width:0;max-width:210px;text-overflow:ellipsis}.tsub td:nth-child(4),.tsub td:nth-child(5){max-width:210px}.tsub td:last-child{white-space:nowrap}
 .t th,.t td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .t th{font-size:13px;color:var(--mut);font-weight:500}
 .num{text-align:right!important;white-space:nowrap}
@@ -679,12 +680,12 @@ function w4(){const nc=nextColor(S.subjects);return `<h2>Mata pelajaran</h2><p c
 <label class="f">Warna<input type="hidden" name="color" value="${nc}">${sw('new',nc)}</label>
 <label class="f">Kategori<select name="kat"><option value="">Auto</option>${katOpt('')}</select></label>
 <button type="button" class="btn p" data-a="add">+ Tambah</button></div></div>
-<div class="card">${S.subjects.length?`<table class="t stack"><thead><tr><th>Warna</th><th>Mata pelajaran</th><th>Singkatan</th><th>Kategori</th><th>Gabung dengan <small>(pilihan)</small></th><th></th></tr></thead><tbody>
+<div class="card">${S.subjects.length?`<table class="t stack tsub"><thead><tr><th>Warna</th><th>Mata pelajaran</th><th>Singkatan</th><th>Kategori</th><th>Gabung dengan <small>(pilihan)</small></th><th></th></tr></thead><tbody>
 ${S.subjects.map(m=>`<tr><td>${sw('subjects.'+m.id,m.color)}</td><td><input data-e="subjects.${m.id}.name" value="${esc(m.name)}" style="width:100%"></td>
 <td><input data-e="subjects.${m.id}.code" value="${esc(m.code)}" style="width:90px"></td>
 <td><select data-e="subjects.${m.id}.kat">${katOpt(m.kat)}</select></td>
 <td><select data-e="subjects.${m.id}.pair" aria-label="Gabung ${esc(m.name)} dengan"><option value="">— Tiada</option>${S.subjects.filter(x=>x.id!==m.id).map(x=>`<option value="${x.id}" ${x.id===m.pair?'selected':''}>${esc(x.code)} — ${esc(x.name)}</option>`).join('')}</select></td>
-<td class="num"><button class="btn d" data-a="del" data-c="subjects" data-id="${m.id}">Padam</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Belum ada mata pelajaran.</div>'}</div>`}
+<td class="num"><button class="btn d" data-a="del" data-c="subjects" data-id="${m.id}" title="Buang ${esc(m.name)}" aria-label="Buang ${esc(m.name)}">🗑 Buang</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Belum ada mata pelajaran.</div>'}</div>`}
 
 function w5(){
   if(!S.teachers.length||!S.subjects.length||!S.classes.length)return `<h2>Agihan tugas</h2>${XLCARD}<div class="card empty">Lengkapkan senarai guru, kelas dan mata pelajaran dahulu — atau muat naik templat Excel di atas.</div>`;
