@@ -531,6 +531,15 @@ function why(l,d,s,len,ign){WHYP=null;
 function cleanup(){S.lessons=S.lessons.filter(l=>mOf(l)&&K(l.classId)&&T(l.teacherId));S.lessons.forEach(l=>{if(l.kls){l.kls=l.kls.filter(x=>K(x)&&x!==l.classId);if(!l.kls.length)delete l.kls}if(l.gab){l.gab=l.gab.filter(g=>M(g.s)&&T(g.t)&&g.s!==l.subjectId);if(!l.gab.length)delete l.gab}if(l.co){l.co=l.co.filter(x=>T(x)&&x!==l.teacherId).filter((x,i,a)=>a.indexOf(x)===i);if(!l.co.length)delete l.co}});S.teachers.forEach(t=>t.subjects=(t.subjects||[]).filter(M));S.place=S.place.filter(p=>L(p.lessonId))}
 const colOf=(l,view)=>(view!=='guru'&&S.colorBy!=='subjek'&&T(l.teacherId)?.color)||mOf(l)?.color||'#888';
 const loadOf=tid=>S.lessons.filter(l=>hasT(l,tid)).reduce((a,l)=>a+(+l.perWeek||0),0);
+/* ---- kad berganda: subjek sama (cth. PSV & PSV2) yang sudah ada dalam jadual kelas itu ---- */
+function subjCanon(){const by={};S.subjects.forEach(m=>by[(m.code||'').trim().toUpperCase()]=m);const mp={};
+  S.subjects.forEach(m=>{const c=(m.code||'').trim().toUpperCase(),x=c.match(/^(.+?)\s*\d+$/);const b=x&&by[x[1]];mp[m.id]=b&&b.id!==m.id?b.id:m.id});
+  S.subjects.forEach(m=>{const n=(m.name||'').trim().toLowerCase();const o=S.subjects.find(z=>z.id!==m.id&&mp[z.id]===z.id&&(z.name||'').trim().toLowerCase()===n&&S.subjects.indexOf(z)<S.subjects.indexOf(m));if(o&&mp[m.id]===m.id)mp[m.id]=o.id});return mp}
+function dupPlan(){const mp=subjCanon(),key=l=>mp[l.subjectId]||l.subjectId,rows=[];
+  S.lessons.forEach(l=>{const need=(+l.perWeek||0)-placedOf(l.id);if(need<=0)return;const ks=cAll(l),k0=key(l);
+    const has=S.place.some(p=>{if(p.lessonId===l.id)return false;const lp=L(p.lessonId);return lp&&key(lp)===k0&&cAll(lp).some(c=>ks.includes(c))});
+    if(has)rows.push({l,need})});
+  return {rows,merge:S.subjects.filter(m=>mp[m.id]!==m.id).map(m=>({m,to:M(mp[m.id])}))}}
 const placedOf=lid=>S.place.filter(p=>p.lessonId===lid).reduce((a,p)=>a+p.len,0);
 const snap=()=>{HIST.push(JSON.stringify(S.place));if(HIST.length>80)HIST.shift()};
 const trimPlace=()=>{const n=S.place.length;S.place=S.place.filter(p=>{if(p.s+p.len>daySlots(p.d))return false;const kk=K(L(p.lessonId)?.classId),rk=rAt(kk);if(p.len>1&&p.s<rk&&p.s+p.len>rk)return false;for(let k=0;k<p.len;k++)if(fxAt(p.d,p.s+k,kk))return false;return true});if(S.place.length<n)toast((n-S.place.length)+' petak yang bertembung dengan aktiviti tetap atau melebihi waktu hari itu dikeluarkan dari jadual',1)};
@@ -860,7 +869,7 @@ function vPapan(){buildOcc();const days=S.cfg.days,cols=rCols(null);
   const tot=chips.reduce((a,c)=>a+c.n*c.len,0);
   return `<div class="pkw${S.kodSahaja?' ks':''}"><div class="wct pkh"><h2>Papan kerja</h2><button class="btn ${S.kodSahaja?'p':''}" data-a="kodSahaja" style="min-height:32px;padding:4px 12px;font-size:13px;flex:none" aria-pressed="${!!S.kodSahaja}">${S.kodSahaja?'✓ ':''}Kod sahaja</button><span><b>Klik kad</b> di bawah → klik petak <b style="color:var(--ok)">hijau</b> (atau seret). Klik nama kelas untuk tapis. Tekan kanan petak untuk 🔒 kunci.</span></div>
 <div class="gw pkg">${h}</div>
-<div class="pkt"><div class="pkinfo" id="pkInfo">${pkInfo(DRAG&&L(DRAG.lessonId),DRAG?.len)}</div><div class="pkr2"><div class="pktb"><b>Kad belum disusun</b><span class="pill" style="background:var(--bg)">${tot} masa</span>
+<div class="pkt"><div class="pkinfo" id="pkInfo">${pkInfo(DRAG&&L(DRAG.lessonId),DRAG?.len)}</div><div class="pkr2"><div class="pktb"><b>Kad belum disusun</b><span class="pill" style="background:var(--bg)">${tot} masa</span>${tot?`<button class="btn o" data-a="dupAsk" title="Buang kad yang subjeknya sudah ada dalam jadual kelas itu">🧹 Buang kad berganda</button>`:''}
 <button class="btn ${PK?'':'p'}" data-a="pkPick" data-id="">Semua kelas</button>${S.classes.map(k=>`<button class="btn ${PK===k.id?'p':''}" data-a="pkPick" data-id="${k.id}">${esc(k.name)}</button>`).join('')}</div>
 <div class="pktray" id="tray">${chips.length?chips.map(c=>{const m=mOf(c.l);return `<div class="chip pc ${DRAG&&!DRAG.pid&&DRAG.lessonId===c.l.id&&DRAG.len===c.len?'sel':''}" draggable="true" data-l="${c.l.id}" data-len="${c.len}" style="--c:${colOf(c.l,'kelas')}${c2(c.l,'kelas')}" title="${esc(m.name)} · ${esc(kNames(c.l))} · ${esc(tNames(c.l))}"><b>${esc(m.code)}</b><span>${PK?'':esc(c.k.name)+' · '}${esc(tCodes(c.l))}<small>${jam(c.len)}</small></span>${c.n>1?`<em>×${c.n}</em>`:''}</div>`}).join(''):`<p class="pkok">✓ ${PK?'Semua masa '+esc(K(PK)?.name||'')+' telah disusun':'Semua masa telah disusun'}</p>`}</div></div></div></div>`}
 /* panel maklumat kad (seperti aSc) */
@@ -1552,6 +1561,18 @@ document.addEventListener('click',e=>{
       sh=VIEW==='kelas'?ps.filter(p=>!p.lock&&cAll(L(p.lessonId)).length>1).length:0;
     if(!n){toast(lk?`Semua ${lk} petak dikunci 🔒 — buka kunci dahulu`:'Jadual ini sudah kosong',1);return}
     $('dlg').innerHTML=`<div class="box" style="max-width:440px"><h3>Kosongkan jadual ${esc(e.name)}?</h3><p class="lead" style="margin:0 0 10px;font-size:14px"><b>${n}</b> petak akan dipulangkan ke <b>Kad belum disusun</b>. Jadual ${VIEW==='kelas'?'kelas':'guru'} lain kekal.</p>${lk?`<p style="font-size:13px;margin:0 0 6px">🔒 ${lk} petak dikunci akan dikekalkan.</p>`:''}${sh?`<p style="font-size:13px;margin:0 0 6px;color:var(--acc)">⚠ ${sh} petak ialah kelas gabungan — turut dikosongkan pada kelas yang digabungkan.</p>`:''}${VIEW==='guru'?'<p style="font-size:13px;margin:0 0 6px">Semua petak guru ini di kelas yang diajarnya akan dikosongkan.</p>':''}<p style="font-size:13px;color:var(--mut);margin:0 0 12px">Aktiviti tetap (PH, PPK, rehat) tidak terjejas. Boleh batal dengan ↶.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="dlgClose">Batal</button><button class="btn d" data-a="clearOne">Ya, kosongkan</button></div></div>`;$('dlg').classList.add('show')}
+  else if(a==='dupAsk'){const P=dupPlan(),n=P.rows.reduce((a,r)=>a+r.need,0);
+    if(!n&&!P.merge.length){toast('Tiada kad berganda — semua kad belum disusun ialah subjek yang belum ada dalam jadual kelasnya. Kosongkan ruang atau kurangkan masa di Agihan.',1);return}
+    $('dlg').innerHTML=`<div class="box" style="max-width:520px"><h3>🧹 Buang kad berganda</h3><p class="lead" style="margin:0 0 10px;font-size:14px">Kad di bawah ialah subjek yang <b>sudah ada dalam jadual</b> kelas yang sama (agihan lama + baharu bertindih). Kad belum disusun ini akan dibuang; petak yang sudah disusun <b>tidak berubah</b>.</p>
+    ${P.merge.length?`<p style="font-size:13px;margin:0 0 8px">🔗 Subjek berganda digabung: ${P.merge.map(x=>`<b>${esc(x.m.code)}</b> → <b>${esc(x.to.code)}</b>`).join(', ')}</p>`:''}
+    ${n?`<div style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:10px;font-size:13px">${P.rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)"><span><b>${esc(mOf(r.l).code)}</b> · ${esc(kNames(r.l))} · ${esc(tCodes(r.l))}</span><span>${jam(r.need)}</span></div>`).join('')}</div>`:''}
+    <p style="font-size:13px;color:var(--mut);margin:0 0 12px">Jumlah dibuang: <b>${n} masa</b>. Boleh batal dengan ↶.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="dlgClose">Batal</button><button class="btn p" data-a="dupRun">Buang ${n} masa</button></div></div>`;$('dlg').classList.add('show')}
+  else if(a==='dupRun'){$('dlg').classList.remove('show');snap();const P=dupPlan();let n=0,del=0;
+    P.rows.forEach(r=>{const pl=placedOf(r.l.id);n+=r.need;if(pl<=0){S.lessons=S.lessons.filter(x=>x!==r.l);del++}else r.l.perWeek=pl});
+    if(P.merge.length){const mp=subjCanon();S.lessons.forEach(l=>{if(mp[l.subjectId]&&mp[l.subjectId]!==l.subjectId)l.subjectId=mp[l.subjectId];(l.gab||[]).forEach(g=>{if(mp[g.s])g.s=mp[g.s]})});
+      S.subjects.forEach(m=>{if(m.pair&&mp[m.pair])m.pair=mp[m.pair]});const gone=new Set(P.merge.map(x=>x.m.id));S.subjects=S.subjects.filter(m=>!gone.has(m.id))}
+    cleanup();save();render();const g=lompong().length;
+    toast(`✓ ${n} masa kad berganda dibuang`+(P.merge.length?` · ${P.merge.length} subjek digabung`:'')+(g?` · masih ada ${g} lompong — tekan Rapatkan automatik atau ⚡ Jana › Isi`:''))}
   else if(a==='clearOne'){$('dlg').classList.remove('show');snap();const f=l=>VIEW==='kelas'?inK(l,VID):hasT(l,VID);S.place=S.place.filter(p=>p.lock||!f(L(p.lessonId)));save();render();toast('Dikosongkan (petak dikunci dikekalkan) — tekan ↶ jika tersilap')}
   else if(a==='clearAll'){if(!sure('clearAll','Kosongkan SEMUA jadual (kecuali yang dikunci)'))return;snap();S.place=S.place.filter(p=>p.lock);save();render();toast('Dikosongkan — tekan ↶ jika tersilap')}
   else if(a==='pv')openPV(b.dataset.k);
