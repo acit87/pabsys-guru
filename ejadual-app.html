@@ -1419,6 +1419,13 @@ function addItem(box){const k=box.dataset.form,fd={};box.querySelectorAll('[name
 let armed=null;
 const sure=(key,msg)=>{if(armed&&armed.k===key&&Date.now()-armed.t<4000){armed=null;return true}armed={k:key,t:Date.now()};toast(msg+' — klik sekali lagi untuk sahkan',1);return false};
 const scrollTopWz=()=>document.querySelector('.wzc')?.scrollTo(0,0);
+/* menu dropdown sentiasa dalam skrin (telefon / skrin sempit) */
+function fitMenu(d){const m=d.querySelector(':scope>.menu');if(!m)return;m.style.cssText=m.dataset.css??(m.dataset.css=m.getAttribute('style')||'');if(!d.open)return;
+  const vw=document.documentElement.clientWidth,vh=window.innerHeight,sb=d.querySelector('summary').getBoundingClientRect(),w=Math.min(Math.max(m.offsetWidth,260),vw-16);
+  let left=Math.min(Math.max(8,sb.right-w),vw-w-8),top=sb.bottom+6;
+  m.style.position='fixed';m.style.left=left+'px';m.style.right='auto';m.style.top=top+'px';m.style.width=w+'px';m.style.maxWidth=(vw-16)+'px';m.style.maxHeight=(vh-top-8)+'px';m.style.overflowY='auto';m.style.zIndex=60}
+document.addEventListener('toggle',e=>{if(e.target.matches?.('details.dd'))fitMenu(e.target)},true);
+window.addEventListener('resize',()=>document.querySelectorAll('details.dd[open]').forEach(fitMenu));
 document.addEventListener('click',e=>{
   document.querySelectorAll('details.dd[open]').forEach(d=>{if(!d.contains(e.target))d.open=false});
   if(!e.target.closest('#pal,[data-a=pal]'))closePal();
