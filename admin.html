@@ -23,6 +23,7 @@ main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 60px}
 .trial{background:#fff;border-radius:16px;padding:12px 16px;margin:0 0 18px;border:1px solid var(--line)}.trial summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;min-height:32px}.trial summary span{color:#5b6478;font-size:14px}
 .tg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px;margin-top:12px}.tg2 label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}.tg2 input,.tg2 select{min-height:44px}.pwrow{display:flex;gap:6px}.pwrow input,.pwrow select{flex:1;min-width:0}
 .tg2 fieldset{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0}.tg2 legend{font-size:13px;font-weight:700;padding:0 4px}.tg2 .ck{flex-direction:row;align-items:center;gap:8px;font-weight:500;min-height:36px}.tg2 .ck input{min-height:0;width:18px;height:18px}
+.lgWho{font-size:14px;color:#5b6478;align-self:end;padding:6px 0}.lgRows{display:flex;flex-direction:column;gap:8px;margin-top:10px}.lgr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:#f7f8fb;border:1px solid var(--line);border-radius:12px;padding:8px 12px}.lgr input[type=checkbox]{width:20px;height:20px;min-height:0}.lgr b{min-width:120px}.lgr span,.lgr small{flex:1}.lgr input[type=date],.lgr select{min-height:36px}
 .trialOut{margin-top:12px;background:#ecfdf3;border:1px solid #b7e4c7;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}.trialOut .pw{font-family:ui-monospace,monospace;font-weight:700}
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
 input,select{font:15px Inter,sans-serif;padding:9px 12px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
@@ -68,6 +69,20 @@ dialog#pilDlg{border:0;border-radius:20px;padding:18px 20px;width:min(860px,calc
 <main>
   <p class="msg" id="msg"></p>
   <div class="kpi" id="kpi"></div>
+  <details class="trial" id="lgnBox" open><summary><b>⚡ Aktifkan langganan</b><span>eRPH, eJadual & eGame untuk akaun sedia ada · semak bayaran ToyyibPay yang belum masuk</span></summary>
+  <div class="tg2" style="margin-top:10px">
+    <label>Email pengguna<input id="lgEmail" type="email" list="lgList" placeholder="cikgu@contoh.com" autocomplete="off"><datalist id="lgList"></datalist></label>
+    <div id="lgWho" class="lgWho">Taip email untuk lihat status langganan.</div>
+  </div>
+  <div class="lgRows">
+    <label class="lgr"><input type="checkbox" id="lgErph"> <b>eRPH Guru</b> <small>(Premium · semua subjek)</small><select id="lgAl"><option value="biasa">Kelas biasa</option><option value="cantum">Kelas cantum</option></select><input type="date" id="lgErphT"></label>
+    <label class="lgr"><input type="checkbox" id="lgEj"> <b>eJadual Waktu</b><span></span><input type="date" id="lgEjT"></label>
+    <label class="lgr"><input type="checkbox" id="lgEg"> <b>eGame</b><span></span><input type="date" id="lgEgT"></label>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><button type="button" id="lgGo">Simpan langganan</button><small style="color:#5b6478">Tanda = aktifkan sehingga tarikh. Buang tanda = nyahaktif. Subjek eRPH satu per satu: guna <b>Cari pengguna</b> di bawah.</small></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Semak bayaran ToyyibPay</b><input id="lgBill" placeholder="Bill code, cth. xx25n1q5" style="width:200px"><button type="button" class="o" id="lgSemak">Semak &amp; aktifkan</button><small style="color:#5b6478">Untuk bayaran "Paid" di ToyyibPay yang belum aktif dalam sistem.</small></div>
+</details>
   <h2 style="font:900 22px Nunito,sans-serif;margin:8px 0 10px">Permohonan baru</h2>
   <div class="inbox" id="inbox"><p class="empty">Memuatkan…</p></div>
   <details class="trial" id="trialBox"><summary><b>＋ Daftar akaun percubaan</b><span>Cipta akaun terus dengan email & kata laluan, dan buka akses untuk tempoh tertentu</span></summary>
@@ -103,6 +118,7 @@ dialog#pilDlg{border:0;border-radius:20px;padding:18px 20px;width:min(860px,calc
   <div class="scroll"><table><thead><tr><th>Sumber</th><th>Pelawat</th></tr></thead><tbody id="tb4"></tbody></table></div>
   <h3 style="margin:20px 0 8px">Pelawat yang log masuk (terkini)</h3>
   <div class="scroll"><table><thead><tr><th>Masa</th><th>Email</th><th>Laman</th><th>Peranti</th></tr></thead><tbody id="tb5"></tbody></table></div>
+  <button type="button" class="o" id="lgMore" hidden style="margin-top:8px"></button>
 </main>
 <style>.pilCepat{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.pilCepat button{min-height:40px;border-radius:999px;border:2px solid #b45309;background:#fff7ed;color:#7c2d12;font-weight:800;padding:0 14px;cursor:pointer}.pilCepat button[data-cepat=biasa]{border-color:#1d4ed8;background:#eff6ff;color:#1e3a8a}.pilCepat button[data-cepat=semuacantum]{border-color:#94a3b8;background:#f8fafc;color:#334155}</style>
 <dialog id="pilDlg" aria-labelledby="pilH">
@@ -124,7 +140,7 @@ dialog#pilDlg{border:0;border-radius:20px;padding:18px 20px;width:min(860px,calc
 <script>
 {
 const $ = s => document.querySelector(s), P = window.PAB, esc = P.esc;
-let rows = [], BAY = null, MOHON = [], WALOG = null;
+let rows = [], BAY = null, MOHON = [], WALOG = null, LG_ALL = false;
 const msg = (t, e) => { $('#msg').textContent = t; $('#msg').classList.toggle('e', !!e); };
 const yearEnd = () => { const d = new Date(); return (d.getMonth() >= 10 ? d.getFullYear() + 1 : d.getFullYear()) + '-12-31'; }; // Nov–Dis → hujung tahun depan
 const load = async () => {
@@ -175,7 +191,8 @@ const loadStat = async (bay) => {
   $('#kpi4').innerHTML = [[uniq(hari), 'pelawat hari ini'], [uniq(mgg), 'pelawat 7 hari'], [uniq(lw), 'pelawat 30 hari'], [lw.length, 'paparan laman (30 hari)'], [new Set(lw.filter(l => l.email).map(l => l.email)).size, 'pengguna log masuk (30 hari)']].map(([n, l]) => `<div><b>${n}</b>${l}</div>`).join('');
   const by = {}; lw.forEach(l => { const k = l.sumber || 'Terus / tidak diketahui'; (by[k] = by[k] || []).push(l); });
   $('#tb4').innerHTML = Object.entries(by).sort((a, b) => uniq(b[1]) - uniq(a[1])).map(([k, v]) => `<tr><td>${esc(k)}</td><td><b>${uniq(v)}</b></td></tr>`).join('') || t(2, 'Belum ada pelawat direkodkan.');
-  const seen = new Set(), li = lw.filter(l => l.email && !seen.has(l.email) && seen.add(l.email)).slice(0, 50);
+  const seen = new Set(), liAll = lw.filter(l => l.email && !seen.has(l.email) && seen.add(l.email)).slice(0, 50), li = LG_ALL ? liAll : liAll.slice(0, 8);
+  $('#lgMore').hidden = liAll.length <= 8; $('#lgMore').textContent = LG_ALL ? 'Tunjuk 8 terkini sahaja' : `Tunjuk semua (${liAll.length})`;
   $('#tb5').innerHTML = li.map(l => `<tr><td style="white-space:nowrap">${esc(new Date(l.masa).toLocaleString('ms-MY'))}</td><td>${esc(l.email)}</td><td>${esc(l.laman)}</td><td>${esc(l.peranti)}</td></tr>`).join('') || t(4, 'Belum ada.');
 };
 // Padam rekod bayaran ujian / belum berjaya (rekod 'berjaya' tidak boleh dipadam).
@@ -492,6 +509,54 @@ $('#out').addEventListener('click', e => { e.preventDefault(); P.logout(); });
     msg('✓ Akaun percubaan ' + body.email + ' didaftar.');
     F.email.value = ''; F.kata.value = ''; F.nama.value = ''; F.sekolah.value = ''; F.telefon.value = '';
     load();
+  });
+}
+
+// ---- Aktifkan langganan (eRPH / eJadual / eGame) & semak bayaran ToyyibPay ----
+{
+  const lalai = () => { const d = new Date(); return (d.getMonth() >= 10 ? d.getFullYear() + 1 : d.getFullYear()) + '-12-31'; };
+  const today = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  const E = { erph: [$('#lgErph'), $('#lgErphT')], ejadual: [$('#lgEj'), $('#lgEjT')], egame: [$('#lgEg'), $('#lgEgT')] };
+  Object.values(E).forEach(([c, t]) => { t.value = lalai(); });
+  $('#lgMore').addEventListener('click', () => { LG_ALL = !LG_ALL; loadPay(); });
+  const cari = () => { const v = ($('#lgEmail').value || '').trim().toLowerCase(); return rows.find(z => (z.email || '').toLowerCase() === v); };
+  const isi = () => {
+    const q = ($('#lgEmail').value || '').trim().toLowerCase();
+    $('#lgList').innerHTML = q.length < 2 ? '' : rows.filter(z => [z.email, z.nama, z.sekolah].join(' ').toLowerCase().includes(q)).slice(0, 8).map(z => `<option value="${esc(z.email)}">${esc((z.nama || '') + ' · ' + (z.sekolah || ''))}</option>`).join('');
+    const r = cari(), w = $('#lgWho');
+    if (!r) { w.textContent = q ? 'Email belum dijumpai.' : 'Taip email untuk lihat status langganan.'; return; }
+    const pr = r.produk || [], t = today();
+    const st = (on, tm) => on && (!tm || tm >= t) ? `<span class="tag ok">aktif${tm ? ' → ' + esc(tm) : ''}</span>` : '<span class="tag no">tidak aktif</span>';
+    w.innerHTML = `<b>${esc(r.nama || '—')}</b> · ${esc(r.sekolah || '')}<br>eRPH ${st(pr.some(k => k !== 'ejadual' && k !== 'egame') && r.aktif !== false, r.tamat)} eJadual ${st(pr.includes('ejadual'), r.ejadual_tamat)} eGame ${st(pr.includes('egame'), r.egame_tamat)}`;
+    E.erph[0].checked = pr.includes('*'); E.ejadual[0].checked = pr.includes('ejadual'); E.egame[0].checked = pr.includes('egame');
+    if (r.tamat) E.erph[1].value = r.tamat; if (r.ejadual_tamat) E.ejadual[1].value = r.ejadual_tamat; if (r.egame_tamat) E.egame[1].value = r.egame_tamat;
+    if (r.aliran) $('#lgAl').value = r.aliran;
+  };
+  $('#lgEmail').addEventListener('input', isi);
+  const call = async (body, btn, txt) => {
+    btn.disabled = true; const o = btn.textContent; btn.textContent = txt;
+    const { data, error } = await P.sb.functions.invoke('bayar', { body });
+    btn.disabled = false; btn.textContent = o;
+    let err = data && data.error; if (error) { try { err = (await error.context.json()).error; } catch (_) { err = err || error.message; } }
+    if (err && /Tindakan tidak dikenali/.test(err)) err += ' — kemas kini Edge Function "bayar" dahulu.';
+    return { data, err };
+  };
+  $('#lgGo').addEventListener('click', async () => {
+    const r = cari(); if (!r) { msg('Email tidak dijumpai. Pengguna perlu daftar dahulu (atau guna "Daftar akaun percubaan").', 1); return; }
+    const body = { action: 'langganan', uid: r.id, aliran: $('#lgAl').value };
+    for (const [k, [c, t]] of Object.entries(E)) body[k] = c.checked ? (t.value || lalai()) : null;
+    const { data, err } = await call(body, $('#lgGo'), 'Menyimpan…');
+    if (err || !data || data.status !== 'berjaya') { msg('Gagal: ' + (err || 'ralat tidak diketahui'), 1); return; }
+    msg(`✓ Langganan ${r.nama || r.email} dikemas kini: ` + ['erph', 'ejadual', 'egame'].map(k => ({ erph: 'eRPH', ejadual: 'eJadual', egame: 'eGame' })[k] + ' ' + (body[k] ? '→ ' + body[k] : 'tidak aktif')).join(' · '));
+    load(); setTimeout(isi, 1200);
+  });
+  $('#lgSemak').addEventListener('click', async () => {
+    const bc = ($('#lgBill').value || '').trim(); if (!/^[A-Za-z0-9]{4,20}$/.test(bc)) { msg('Bill code tidak sah.', 1); return; }
+    const { data, err } = await call({ action: 'semak', billcode: bc }, $('#lgSemak'), 'Menyemak…');
+    if (err) { msg('Gagal: ' + err, 1); return; }
+    const s = data && data.status;
+    msg(s === 'berjaya' ? '✓ Bayaran ' + bc + ' disahkan — akaun pembeli telah diaktifkan dan resit dihantar.' : s === 'menunggu' ? 'ToyyibPay belum melaporkan bayaran berjaya untuk ' + bc + '.' : s === 'tiada' ? 'Bill ' + bc + ' tiada dalam rekod bayaran sistem.' : 'Status: ' + s, s !== 'berjaya');
+    if (s === 'berjaya') load();
   });
 }
 }
