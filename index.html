@@ -298,6 +298,8 @@ go.onclick=function(){if(cE.checked&&cJ.checked)location.href='ejadual.html?juga
         <div><b>DSKP</b>dan Dokumen Kurikulum KP2027</div>
         <div><b>Word</b>PDF dan Google Classroom</div>
       </div>
+      <a class="btn gold" href="rph.html?contoh=1" style="margin:20px 0 4px;max-width:440px;text-decoration:none">Muat turun contoh RPH 1 minggu, PERCUMA</a>
+      <p style="margin:0 0 16px;font-size:13px;opacity:.75">Fail Word sebenar untuk subjek pilihan anda. Hanya perlu daftar akaun percuma.</p>
       <a class="ejp" href="ejadual.html"><img class="ejic" src="logo-ejadual.jpg" alt="" width="46" height="46" style="padding:0;object-fit:cover"><span class="ejt"><span class="ejb">BAHARU</span><b>eJadual Waktu Sekolah</b><small>Jadual induk, kelas &amp; guru siap dalam minit. Kelas biasa &amp; cantum, tanpa pertindihan.</small></span><span class="ejh"><s>RM499</s><b>RM150</b><em>Lihat →</em></span></a>
       <a class="ejp egp" href="egame.html"><img class="ejic" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcng9IjMwIiBmaWxsPSIjZmZjOTNjIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTYgMjIpIHNjYWxlKC43NCkiPjxwYXRoIGQ9Ik0yNiAxNjBRMjQgOTggNjAgOThUOTQgMTYweiIgZmlsbD0iI2YwOWEyYyIvPjxwYXRoIGQ9Ik0yOCAxNjBRMjYgMTA0IDYwIDEwNFQ5MiAxNjB6IiBmaWxsPSIjMWY2ZmM0Ii8+PGNpcmNsZSBjeD0iMjgiIGN5PSIyOCIgcj0iMTYiIGZpbGw9IiNmMDlhMmMiLz48Y2lyY2xlIGN4PSI5MiIgY3k9IjI4IiByPSIxNiIgZmlsbD0iI2YwOWEyYyIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjgiIHI9IjgiIGZpbGw9IiMwMDAzIi8+PGNpcmNsZSBjeD0iOTIiIGN5PSIyOCIgcj0iOCIgZmlsbD0iIzAwMDMiLz48ZWxsaXBzZSBjeD0iNjAiIGN5PSI2MiIgcng9IjQ1IiByeT0iNDIiIGZpbGw9IiNmMDlhMmMiLz48ZWxsaXBzZSBjeD0iNjAiIGN5PSI4MCIgcng9IjI3IiByeT0iMjAiIGZpbGw9IiNmZmYyZGMiLz48cGF0aCBkPSJNNjAgMTh2MTZNNDggMjBsMyAxM003MiAyMGwtMyAxM00xOCA1OGwxNCA0TTE4IDcybDE0IDFNMTAyIDU4bC0xNCA0TTEwMiA3MmwtMTQgMSIgc3Ryb2tlPSIjM2EyMDEyIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zNiA2MnE4LTEwIDE2IDBNNjggNjJxOC0xMCAxNiAwIiBzdHJva2U9IiMxZjE2MTIiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGVsbGlwc2UgY3g9IjYwIiBjeT0iNzQiIHJ4PSI2IiByeT0iNC41MDAiIGZpbGw9IiMyYjFhMTQiLz48cGF0aCBkPSJNNDggODJxMTIgMTggMjQgMHoiIGZpbGw9IiM4YzFmMmEiLz48ZWxsaXBzZSBjeD0iMjgiIGN5PSI3NiIgcng9IjYiIHJ5PSI0IiBmaWxsPSIjZjA3NzZhIiBvcGFjaXR5PSIuNTUiLz48ZWxsaXBzZSBjeD0iOTIiIGN5PSI3NiIgcng9IjYiIHJ5PSI0IiBmaWxsPSIjZjA3NzZhIiBvcGFjaXR5PSIuNTUiLz48L2c+PC9zdmc+" alt="" width="46" height="46" style="padding:0;background:none"><span class="ejt"><span class="ejb">BAHARU</span><b>eGame: 20 permainan kelas</b><small>Matematik, Bahasa Melayu, English dan Sains. Cuba Sang Kancil secara percuma.</small></span><span class="ejh"><b>RM100</b><em>Main →</em></span></a>
     </div>
@@ -535,6 +537,7 @@ if (!KB.fpx) { $('#fpx').hidden = $('#prem').hidden = true; $('#tngP').style.mar
 if (!KB.tng) $('#tngB').hidden = $('#tngP').hidden = true;
 document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-selected', x === b)); $('#fIn').hidden = b.dataset.t !== 'in'; $('#fUp').hidden = b.dataset.t !== 'up'; msg(''); }));
 if (next === 'rpt') setTimeout(() => { msg('Daftar akaun percuma (atau log masuk) untuk memuat turun RPT 2027.'); const t = document.querySelector('[data-t="up"]'); if (t) t.click(); $('#auth') && $('#auth').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 400);
+if (next === 'contoh') setTimeout(() => { msg('Daftar akaun percuma (atau log masuk) untuk memuat turun contoh RPH 1 minggu.'); const t = document.querySelector('[data-t="up"]'); if (t) t.click(); $('#auth') && $('#auth').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 400);
 if (!P.ready) msg('Tetapan Supabase belum diisi dalam auth.js. Rujuk PANDUAN.md.', 1);
 
 // Subjek dikumpulkan ikut mata pelajaran: Matematik → [Tahun 1] [Tahun 2] …
@@ -651,6 +654,7 @@ const showDash = async () => {
   $('#adm').hidden = !p.is_admin;
   if (location.hash === '#langgan') setTimeout(() => $('#pakej').scrollIntoView({ behavior: 'smooth' }), 100);
   if (next === 'rpt') { location.href = 'rph.html?rpt=1'; return; }
+  if (next === 'contoh') { location.href = 'rph.html?contoh=1'; return; }
   const n = safeNext(next); if (n && P.access(p, n === 'rph.html' ? P.config.rph : n === 'ppk.html' ? P.config.ppk : n === 'pemulihan.html' ? P.config.pem : n === 'cantum.html' ? P.config.cantum : n.replace('.html', ''))) location.href = n;
 };
 

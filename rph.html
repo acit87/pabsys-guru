@@ -158,6 +158,9 @@ footer{font-size:14px}
 .rtl{font-family:'Noto Naskh Arabic',Inter,sans-serif}.rtl td,.rtl th{text-align:right}.rtl .pre{font-size:1.05em;line-height:1.75}
 .rptmode .tabs,.rptmode #v-rph,.rptmode #cara,.rptmode .panel.year,.rptmode #rptTbl [data-go],.rptmode .hero .row{display:none!important}
 .rptmode #v-rpt{display:block!important}
+.contohmode .tabs,.contohmode #v-rph,.contohmode #cara,.contohmode #rptTbl [data-go],.contohmode .hero .row{display:none!important}
+.contohmode #v-rpt{display:block!important}
+.contohmode .panel.year{border:2px solid #ffcf3f}
 .upsell{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#0b1f4a,#163a85);color:#fff;border-radius:18px;padding:16px 18px;margin:6px 0 18px}
 .upsell b{color:#ffcf3f}.upsell p{margin:4px 0 0;opacity:.9;font-size:14px}.upsell a{background:#ffcf3f;color:#141b2d;font-weight:800;border-radius:12px;padding:10px 16px;text-decoration:none;white-space:nowrap}
 .upsell #grp{margin-top:10px}.upsell #grp button{background:#ffffff22;color:#fff;border-color:#ffffff44}.upsell #grp button[aria-pressed=true]{background:#ffcf3f;color:#141b2d}
@@ -1418,6 +1421,8 @@ const rptPages0 = () => { const rows = rptRows(S.k, P.g), pages = [], el = docum
   el.remove(); return pages.map((pg, pi) => rptPg(pg, pi, pages.length)); };
 
 // ================= RPH SETAHUN =================
+let SAMPLE = false;   // mod contoh percuma: hanya minggu persekolahan pertama
+const sampleWeek = items => items.length ? items.filter(x => x.L.w.n === items[0].L.w.n) : items;
 const yDays = () => (Y[S.k] && Y[S.k].length ? Y[S.k] : DEFD(S.k)).slice().sort((a, b) => a - b);
 function yearLessons(k, days) {
   const out = []; let c = 0;
@@ -1430,8 +1435,8 @@ function yearLessons(k, days) {
   return out; }
 const drawYear = () => { const d = yDays();
   $('#yDays').innerHTML = dayOffs().map((o, i) => `<button type="button" data-yd="${i}" aria-pressed="${d.includes(i)}">${['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'][(o + 8) % 7]}</button>`).join('');
-  const n = d.length ? yearLessons(S.k, d).length : 0;
-  $('#yInfo').textContent = d.length ? `${label(S.k)} · ${n} RPH untuk tahun 2027 · Kelas: ${S.kelas || '(isi di tab RPH harian)'} · Masa ${S.m1}–${S.m2}` : 'Pilih sekurang-kurangnya satu hari.'; };
+  const all = d.length ? yearLessons(S.k, d) : [], wk = SAMPLE ? sampleWeek(all) : all, n = wk.length;
+  $('#yInfo').textContent = d.length ? `${label(S.k)} · ${n} RPH ${SAMPLE && wk.length ? 'contoh untuk Minggu ' + wk[0].L.w.n : 'untuk tahun 2027'} · Kelas: ${S.kelas || '(isi di tab RPH harian)'} · Masa ${S.m1}–${S.m2}` : 'Pilih sekurang-kurangnya satu hari.'; };
 
 // ---- Penjana Word (.docx) tanpa pustaka luar ----
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -1485,9 +1490,15 @@ function docxRPT(k, g) { RTL = !!SUBJ[k].ar;
   return para(run(tl(k, 'RANCANGAN PENGAJARAN TAHUNAN 2027'), {b:true, c:'1F4FD1', sz:28}), {pb:true, after:0}) + para(run(label(k) + ' · ' + SUBJ[k].kur + ' · Kumpulan ' + g, {sz:18, c:'555555'}), {after:120}) + table(rows, W);
 }
 async function buildDocx(k, days, M) {
-  const items = yearLessons(k, days);
-  let body = docxCover(k, M, items.length) + docxRPT(k, M.g);
-  items.forEach(({L, dt}) => { const T = gen(L, M.bil); body += docxRPH(L, T, dt, M, false); });
+  const items = SAMPLE ? sampleWeek(yearLessons(k, days)) : yearLessons(k, days);
+  const promo = () => { RTL = false; return para(run('CONTOH PERCUMA · RPH setahun penuh untuk subjek ini dari RM35 di pabsys.my', {b:true, c:'C0392B', sz:18}), {before:160, al:'center'}); };
+  let body = docxCover(k, M, items.length) + (SAMPLE ? promo() : docxRPT(k, M.g));
+  items.forEach(({L, dt}) => { const T = gen(L, M.bil); body += docxRPH(L, T, dt, M, false); if (SAMPLE) body += promo(); });
+  if (SAMPLE) { RTL = false; body += para(run('Suka contoh ini?', {b:true, c:'1F4FD1', sz:40}), {pb:true, al:'center', before:2400, after:200}) +
+    para(run('Dapatkan RPH untuk SETIAP hari mengajar sepanjang 2027, berserta RPT 2027, dalam satu fail Word.', {sz:24}), {al:'center', after:200}) +
+    para(run('Basic: RM35 satu subjek setahun', {b:true, sz:26}), {al:'center', after:60}) +
+    para(run('Premium: RM299 satu sekolah setahun (semua subjek, guru tanpa had)', {b:true, sz:26}), {al:'center', after:300}) +
+    para(run('Langgan di pabsys.my', {b:true, c:'C0392B', sz:36}), {al:'center'}); }
   const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
   const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W}"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="${W}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="ms-MY"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="40" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
@@ -1524,8 +1535,8 @@ $('#dlWeek').addEventListener('click', e => { const w = WEEKS.find(x => x.n === 
   makePdf(pages, fname(`RPH Seminggu ${label(S.k)} M${S.w}`) + '.pdf', '#msg', e.currentTarget); });
 $('#dlRpt').addEventListener('click', e => makePdf(rptPages(), fname(`RPT 2027 ${label(S.k)} Kumpulan ${P.g}`) + '.pdf', '#rmsg', e.currentTarget));
 $('#dlYear').addEventListener('click', async e => { const d = yDays(); if (!d.length) { msg('#ymsg', 'Pilih sekurang-kurangnya satu hari.', 1); return; }
-  const b = e.currentTarget; b.disabled = true; msg('#ymsg', 'Menjana RPH setahun…');
-  try { const data = await buildDocx(S.k, d, meta()); await saveFile(fname(`RPH 2027 ${label(S.k)} ${S.kelas || ''}`) + '.docx', new Blob([data], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}), '#ymsg'); }
+  const b = e.currentTarget; b.disabled = true; msg('#ymsg', SAMPLE ? 'Menjana contoh RPH…' : 'Menjana RPH setahun…');
+  try { const data = await buildDocx(S.k, d, meta()); await saveFile(fname(`${SAMPLE ? 'Contoh RPH 1 Minggu' : 'RPH 2027'} ${label(S.k)} ${S.kelas || ''}`) + '.docx', new Blob([data], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}), '#ymsg'); }
   catch(err) { msg('#ymsg', 'Gagal menjana fail Word (' + (err && (err.code || err.message) || 'ralat') + ').', 1); }
   b.disabled = false; });
 
@@ -1573,6 +1584,10 @@ new ResizeObserver(fit).observe(document.body);
 // Untuk versi berlangganan: hadkan subjek kepada yang dibeli
 window.RPHAPP = { subjek:Object.keys(SUBJ).map(k => ({kod:k, nama:label(k), kur:SUBJ[k].kur})), allow(list) { const a = Object.keys(SUBJ).filter(k => list.includes(k)); if (!a.length) return; ALLOW = a; drawCards(); drawSubj(); const h = location.hash.slice(1); if (ALLOW.includes(h)) { setSubj(h); setTimeout(() => $('#app').scrollIntoView({behavior:'smooth'}), 300); } else if (!ALLOW.includes(S.k)) setSubj(ALLOW[0]); },
   setShare(fn) { SHARE = fn; },
+  sample() { SAMPLE = true; const p = document.querySelector('#v-rpt .panel.year');
+    p.querySelector('h3').textContent = 'Contoh RPH 1 minggu dalam Word (percuma)';
+    p.querySelector('.mut').textContent = 'Pilih subjek di atas dan hari subjek itu diajar. Anda akan mendapat RPH lengkap untuk minggu persekolahan pertama 2027, dalam format Word yang sama seperti versi langganan.';
+    $('#dlYear').textContent = 'Muat turun contoh RPH 1 minggu (.docx)'; drawYear(); },
   setMeta(m) { render(); } };   // nama guru & sekolah tidak diisi automatik daripada akaun
 drawCards(); drawSubj(); refresh(); drawRpt();
 
@@ -1598,6 +1613,21 @@ if (RPT_FREE) (async () => {
   const hint = document.querySelector('#v-rpt .bar .mut'); if (hint) hint.textContent = 'Takwim 2027 mengikut kumpulan negeri yang dipilih. Tekan buku subjek di atas untuk menukar subjek.';
   const dl = document.getElementById('dlRpt'); if (dl) { dl.classList.add('y'); dl.classList.remove('o'); dl.textContent = 'Muat turun RPT (PDF)'; }
   window.RPHAPP.allow(PAB.config.rph); window.RPHAPP.setMeta({guru:p.nama, sek:p.sekolah});
+})();
+else if (new URLSearchParams(location.search).has('contoh')) (async () => {
+  // Mod contoh percuma: perlu akaun (log masuk), semua subjek, RPH minggu pertama sahaja.
+  const p = PAB.ready ? await PAB.profile() : null;
+  if (!p) { location.href = 'index.html?next=contoh'; return; }
+  PAB.unlock(); document.body.classList.add('contohmode'); document.title = 'Contoh RPH Percuma · eRPH Guru';
+  document.querySelector('.hero h1').textContent = 'Contoh RPH 1 minggu, percuma';
+  document.querySelector('.hero .lead').textContent = 'Lihat sendiri hasil eRPH Guru sebelum melanggan. Pilih buku subjek di bawah, kemudian muat turun RPH seminggu dalam Word.';
+  document.querySelector('#app h2').textContent = 'Contoh RPH percuma';
+  const up = document.createElement('div'); up.className = 'upsell';
+  up.innerHTML = '<div><b>Ini contoh percuma.</b><p>Versi langganan memberi RPH untuk setiap hari mengajar sepanjang 2027, RPT 2027 dan RPH harian yang boleh disunting. Dari RM35 satu subjek.</p></div><a href="index.html#langgan">Langgan eRPH</a>';
+  up.firstChild.appendChild(document.getElementById('grp'));
+  document.querySelector('#v-rpt').before(up);
+  document.querySelector('.tabs [data-v="rpt"]').click();
+  window.RPHAPP.allow(PAB.config.rph); window.RPHAPP.sample(); window.RPHAPP.setMeta({guru:p.nama, sek:p.sekolah});
 })();
 else PAB.gate(PAB.config.rph).then(p => { if (!p) return;
   window.RPHAPP.allow(PAB.config.rph.filter(k => PAB.access(p, k)));
