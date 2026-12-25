@@ -149,6 +149,7 @@ const load = async () => {
   rows = data; draw(); loadMohon(); loadPay();
 };
 const loadPay = async () => {
+  { const { data, error } = await P.sb.from('ebuku_tetapan').select('*').eq('id', 1).maybeSingle(); window.EBH = data; window.EBE = error && error.message; }
   const { data, error } = await P.sb.from('bayaran').select('*').order('dicipta', { ascending: false }).limit(500);
   if (error) { BAY = []; drawInbox(); $('#tb2').innerHTML = `<tr><td colspan="6">Jadual bayaran belum wujud — jalankan bahagian 10 setup.sql. (${esc(error.message)})</td></tr>`; return; }
   BAY = data; drawInbox();
@@ -170,9 +171,9 @@ const drawPay = () => {
   const kosong = q.length >= 2 ? 'Tiada bayaran sepadan.' : 'Tiada bayaran yang belum selesai. Taip nama di kotak carian untuk melihat bayaran yang sudah berjaya.';
   $('#tb2').innerHTML = data.length ? data.map(b => `<tr><td style="white-space:nowrap">${esc((b.dibayar || b.dicipta || '').slice(0, 16).replace('T', ' '))}</td>
     <td><b>${esc(b.nama || '—')}</b><small>${esc(b.email || '')}</small>${b.sekolah ? `<small>${esc(b.sekolah)}</small>` : ''}</td>
-    <td>${pakejNm(b)}<small>${b.pakej === 'premium' ? (b.kod_sekolah ? `Kod ${esc(b.kod_sekolah)} · ${guru(b.kod_sekolah)} guru` : '') : b.pakej === 'ejadual' ? 'RM150 promosi' : esc((b.produk || []).map(k => k.toUpperCase()).join(', '))}</small></td>
+    <td>${pakejNm(b)}<small>${b.pakej === 'premium' ? (b.kod_sekolah ? `Kod ${esc(b.kod_sekolah)} · ${guru(b.kod_sekolah)} guru` : '') : b.pakej === 'ejadual' ? 'RM150 promosi' : b.pakej === 'ebuku' ? 'Langganan setahun' : esc((b.produk || []).map(k => k.toUpperCase()).join(', '))}</small></td>
     <td><b>${rm(b.amaun)}</b>${b.promo ? `<small>Promo ${esc(b.promo)}${b.diskaun_sen ? ' (−' + rm(b.diskaun_sen) + ')' : ''}</small>` : ''}</td>
-    <td>${b._maya ? `<span class="st off">belum bayar</span><small>Belum tekan butang Bayar</small><div><button type="button" class="mn" data-manual="${esc(b.pengguna)}">Aktifkan manual</button></div></td><td><small>—</small></td></tr>` : `<span class="st ${b.status === 'berjaya' ? 'on' : 'off'}">${esc(b.status === 'semakan' ? 'menunggu kelulusan' : b.status)}</span><small>${b.kaedah === 'tng' ? 'DuitNow QR' : b.kaedah === 'manual' ? 'Manual (admin)' : 'FPX'}</small>${b.resit ? `<a href="#" data-resit="${esc(b.resit)}" class="rs">Lihat resit</a>` : ''}${b.kaedah === 'tng' && (b.status === 'semakan' || b.status === 'menunggu') ? `<div class="tngAct"><button type="button" ${b.pakej === 'ejadual' ? 'data-ejs' : 'data-tng'}="${esc(b.id)}" data-ok="1">Sahkan &amp; aktifkan</button><button type="button" ${b.pakej === 'ejadual' ? 'data-ejs' : 'data-tng'}="${esc(b.id)}" data-ok="" class="no">Tolak</button></div>` : ''}${b.status !== 'berjaya' && b.pengguna ? b.pakej === 'ejadual' ? `<div><button type="button" class="mn" data-ejon="${esc(b.pengguna)}">Aktifkan eJadual</button></div>` : `<div><button type="button" class="mn" data-manual="${esc(b.pengguna)}" title="Pilih subjek, aktifkan akaun dan hantar resit">Aktifkan manual</button></div>` : ''}${b.status === 'berjaya' && b.email ? `<div><button type="button" class="mn" data-semula="${esc(b.id)}" title="Hantar semula resit ke ${esc(b.email)}">Hantar semula resit</button></div>` : ''}${b.status !== 'berjaya' ? `<div><button type="button" class="pd" data-padam="${esc(b.id)}" data-rf="${esc(b.resit || '')}">Padam</button></div>` : ''}</td>
+    <td>${b._maya ? `<span class="st off">belum bayar</span><small>Belum tekan butang Bayar</small><div><button type="button" class="mn" data-manual="${esc(b.pengguna)}">Aktifkan manual</button></div></td><td><small>—</small></td></tr>` : `<span class="st ${b.status === 'berjaya' ? 'on' : 'off'}">${esc(b.status === 'semakan' ? 'menunggu kelulusan' : b.status)}</span><small>${b.kaedah === 'tng' ? 'DuitNow QR' : b.kaedah === 'manual' ? 'Manual (admin)' : 'FPX'}</small>${b.resit ? `<a href="#" data-resit="${esc(b.resit)}" class="rs">Lihat resit</a>` : ''}${b.kaedah === 'tng' && (b.status === 'semakan' || b.status === 'menunggu') ? `<div class="tngAct"><button type="button" ${b.pakej === 'ejadual' ? 'data-ejs' : b.pakej === 'ebuku' ? 'data-ebs' : 'data-tng'}="${esc(b.id)}" data-ok="1">Sahkan &amp; aktifkan</button><button type="button" ${b.pakej === 'ejadual' ? 'data-ejs' : b.pakej === 'ebuku' ? 'data-ebs' : 'data-tng'}="${esc(b.id)}" data-ok="" class="no">Tolak</button></div>` : ''}${b.status !== 'berjaya' && b.pengguna ? b.pakej === 'ejadual' ? `<div><button type="button" class="mn" data-ejon="${esc(b.pengguna)}">Aktifkan eJadual</button></div>` : b.pakej === 'ebuku' ? `<div><button type="button" class="mn" data-ebon="${esc(b.pengguna)}">Aktifkan eBuku</button></div>` : `<div><button type="button" class="mn" data-manual="${esc(b.pengguna)}" title="Pilih subjek, aktifkan akaun dan hantar resit">Aktifkan manual</button></div>` : ''}${b.status === 'berjaya' && b.email ? `<div><button type="button" class="mn" data-semula="${esc(b.id)}" title="Hantar semula resit ke ${esc(b.email)}">Hantar semula resit</button></div>` : ''}${b.status !== 'berjaya' ? `<div><button type="button" class="pd" data-padam="${esc(b.id)}" data-rf="${esc(b.resit || '')}">Padam</button></div>` : ''}</td>
     <td><small>${esc(b.billcode || '')}</small><small>${esc(b.refno || '')}</small></td></tr>`}`).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">${kosong}</td></tr>`;
 };
 const loadStat = async (bay) => {
@@ -248,6 +249,25 @@ document.addEventListener('click', async e => {
   if (m) { x.disabled = false; msg('Gagal: ' + m + ' — pastikan setup-ejadual.sql sudah dijalankan.', 1); return; }
   const r = rows.find(z => z.id === uid); msg(`✓ eJadual ${off ? 'dinyahaktifkan' : 'diaktifkan sehingga ' + tamat} untuk ${(r && (r.nama || r.email)) || ''}.`); load();
 });
+// eBuku Pengurusan: harga, sahkan resit, aktifkan / nyahaktif manual
+document.addEventListener('click', async e => {
+  const s = e.target.closest('[data-ebs]');
+  if (s) { const lulus = !!s.dataset.ok; if (!confirmTng(s, lulus)) return; s.parentElement.querySelectorAll('button').forEach(x => x.disabled = true);
+    const { data, error } = await P.sb.rpc('ebuku_sahkan', { p_id: s.dataset.ebs, p_lulus: lulus }), m = error ? error.message : data !== 'ok' ? data : '';
+    s.parentElement.textContent = m ? 'Ralat: ' + m : lulus ? '✓ Diluluskan, eBuku diaktifkan' : 'Ditolak'; if (!m) setTimeout(load, 1000); return; }
+  const h = e.target.closest('[data-ebharga]');
+  if (h) { const a = v => { const n = parseInt(document.getElementById(v).value, 10); return n > 0 ? n : null; }, harga = a('ebHarga'), harga_asal = a('ebAsal');
+    if (!arm(h, harga ? 'Pasti RM' + harga + '?' : 'Pasti sembunyi?')) return;
+    const { data, error } = await P.sb.from('ebuku_tetapan').update({ harga, harga_asal }).eq('id', 1).select();
+    msg(error || !(data || []).length ? 'Gagal: ' + (error ? error.message : 'tiada baris dikemas kini') + ' (pastikan setup-ebuku.sql sudah dijalankan).' : harga ? '✓ Harga eBuku RM' + harga + ' disimpan. eBuku kini dipaparkan di laman utama.' : '✓ Harga dikosongkan. eBuku disembunyikan daripada laman utama.', error || !(data || []).length); loadPay(); return; }
+  const on = e.target.closest('[data-ebon]'), off = e.target.closest('[data-eboff]'), em = e.target.closest('[data-ebemail]'); if (!on && !off && !em) return;
+  let uid = on ? on.dataset.ebon : off ? off.dataset.eboff : null; const T = document.getElementById('ebTamat'), tamat = off ? null : (T && T.value) || yearEnd();
+  if (em) { const v = document.getElementById('ebEmail').value.trim().toLowerCase(), r = rows.find(z => (z.email || '').toLowerCase() === v); if (!r) { document.getElementById('ebMsg').textContent = 'Email tidak dijumpai. Pengguna perlu daftar dahulu di pabsys.my/ebuku.html.'; return; } uid = r.id; }
+  const x = on || off || em; if (!arm(x, off ? 'Pasti nyahaktif?' : 'Pasti aktifkan?')) return; x.disabled = true;
+  const { data, error } = await P.sb.rpc('ebuku_aktif', { p_uid: uid, p_tamat: tamat }), m = error ? error.message : data !== 'ok' ? data : '';
+  if (m) { x.disabled = false; msg('Gagal: ' + m + ' (pastikan setup-ebuku.sql sudah dijalankan).', 1); return; }
+  const r = rows.find(z => z.id === uid) || {}; msg(`✓ eBuku ${off ? 'dinyahaktifkan' : 'diaktifkan sehingga ' + tamat} untuk ${r.nama || r.email || ''}.`); load();
+});
 // Pengesahan dua langkah tanpa dialog pelayar: tekan sekali untuk "Pasti?", tekan lagi untuk teruskan.
 function confirmTng(b, lulus) { if (b.dataset.armed) return true; b.dataset.armed = 1; b.textContent = lulus ? 'Pasti sahkan?' : 'Pasti tolak?'; setTimeout(() => { delete b.dataset.armed; b.textContent = lulus ? 'Sahkan' : 'Tolak'; }, 4000); return false; }
 // ---- Permohonan baru: lupa kata laluan, resit perlu disemak, belum bayar ----
@@ -288,11 +308,11 @@ const drawInbox = () => {
       <button type="button" class="o" data-ms="selesai">Selesai</button><button type="button" class="pd" style="margin:0" data-ms="tolak">Tolak</button></div></div>`; }).join('') : '<p class="empty">Tiada permohonan baru.</p>'));
   // 2. Resit DuitNow menunggu kelulusan
   const sem = BAY.filter(b => b.status === 'semakan');
-  out.push(sec('Resit pembayaran perlu disemak', sem.length, sem.length ? sem.map(b => `<div class="it"><div class="who"><b>${esc(b.nama || '—')}</b><small>${esc(b.email || '')} · ${esc((b.dicipta || '').slice(0, 16).replace('T', ' '))}</small><small>${b.pakej === 'premium' ? 'Premium sekolah' : b.pakej === 'ejadual' ? '🗓️ eJadual Waktu' : 'Basic: ' + esc((b.produk || []).map(k => k.toUpperCase()).join(', '))} · <b>${RM(b.amaun)}</b></small></div>
-    <div class="act">${b.resit ? `<a href="#" data-resit="${esc(b.resit)}" class="rs" style="margin:0 6px 0 0">Lihat resit</a>` : ''}<div class="tngAct" style="margin:0"><button type="button" ${b.pakej === 'ejadual' ? 'data-ejs' : 'data-tng'}="${esc(b.id)}" data-ok="1">Sahkan &amp; aktifkan</button><button type="button" ${b.pakej === 'ejadual' ? 'data-ejs' : 'data-tng'}="${esc(b.id)}" data-ok="" class="no">Tolak</button></div></div></div>`).join('') : '<p class="empty">Tiada resit menunggu.</p>'));
+  out.push(sec('Resit pembayaran perlu disemak', sem.length, sem.length ? sem.map(b => `<div class="it"><div class="who"><b>${esc(b.nama || '—')}</b><small>${esc(b.email || '')} · ${esc((b.dicipta || '').slice(0, 16).replace('T', ' '))}</small><small>${b.pakej === 'premium' ? 'Premium sekolah' : b.pakej === 'ejadual' ? '🗓️ eJadual Waktu' : b.pakej === 'ebuku' ? '📘 eBuku Pengurusan' : 'Basic: ' + esc((b.produk || []).map(k => k.toUpperCase()).join(', '))} · <b>${RM(b.amaun)}</b></small></div>
+    <div class="act">${b.resit ? `<a href="#" data-resit="${esc(b.resit)}" class="rs" style="margin:0 6px 0 0">Lihat resit</a>` : ''}<div class="tngAct" style="margin:0"><button type="button" ${b.pakej === 'ejadual' ? 'data-ejs' : b.pakej === 'ebuku' ? 'data-ebs' : 'data-tng'}="${esc(b.id)}" data-ok="1">Sahkan &amp; aktifkan</button><button type="button" ${b.pakej === 'ejadual' ? 'data-ejs' : b.pakej === 'ebuku' ? 'data-ebs' : 'data-tng'}="${esc(b.id)}" data-ok="" class="no">Tolak</button></div></div></div>`).join('') : '<p class="empty">Tiada resit menunggu.</p>'));
   // 3. Permintaan subjek tambahan (pengguna aktif)
   const ml = rows.filter(mintaLebih);
-  out.push(sec('Minta subjek tambahan', ml.length, ml.length ? ml.map(r => { const lebih = (r.minta || []).filter(k => !(r.produk || []).includes(k));
+  out.push(sec('Minta subjek tambahan', ml.length, ml.length ? ml.map(r => { const lebih = (r.minta || []).filter(k => k !== 'ebuku' && !(r.produk || []).includes(k));
     return `<div class="it" data-u="${esc(r.id)}"><div class="who"><b>${esc(r.nama || '—')}</b><small>${esc(r.email)} · aktif: ${esc((r.produk || []).map(k => k === '*' ? (r.aliran === 'cantum' ? 'PREMIUM CANTUM' : 'PREMIUM') : k.toUpperCase()).join(', '))}</small>
       <small style="color:#8a5a00">${lebih.length ? '<b>Minta dibuka:</b> ' + esc(lebih.map(k => P.config.produk[k] || k.toUpperCase()).join(', ')) : ''}${r.minta_lain ? (lebih.length ? ' · ' : '') + '<b>Subjek belum ada:</b> ' + esc(r.minta_lain) : ''}</small></div>
       <div class="act">${lebih.some(k => P.config.produk[k]) ? `<button type="button" class="y" data-buka="${esc(r.id)}">Buka subjek diminta</button>` : ''}<button type="button" class="o" data-siap="${esc(r.id)}" title="Padam permintaan daripada senarai">Selesai</button></div></div>`; }).join('') : '<p class="empty">Tiada permintaan.</p>'));
@@ -310,6 +330,16 @@ const drawInbox = () => {
       <h4 style="margin:14px 0 6px">Pelanggan aktif (${ejAktif.length})</h4>${ejAktif.length ? ejAktif.map(r => `<div class="it"><div class="who"><b>${esc(r.nama || '—')}</b><small>${esc(r.email)} · ${esc(r.telefon || '')}</small><small><span class="tag ok">Aktif sehingga ${esc(r.ejadual_tamat || '—')}</span></small></div>
         <div class="act"><button type="button" class="pd" style="margin:0" data-ejoff="${esc(r.id)}">Nyahaktif</button></div></div>`).join('') : '<p class="empty">Belum ada pelanggan eJadual aktif.</p>'}`;
     out.push(sec('🗓️ eJadual Waktu', ejMinta.length, body)); }
+  // eBuku Pengurusan: harga dan langganan
+  { const sem2 = new Set(BAY.filter(b => b.pakej === 'ebuku' && b.status === 'semakan').map(b => b.pengguna)), H = window.EBH || {};
+    const mt = rows.filter(r => !r.is_admin && (r.minta || []).includes('ebuku') && !ebOn(r) && !sem2.has(r.id)), ak = rows.filter(r => !r.is_admin && ebOn(r));
+    const it = (r, a) => `<div class="it"><div class="who"><b>${esc(r.nama || '—')}</b><small>${esc(r.email)} · ${esc(r.telefon || 'tiada telefon')}</small>${ebOn(r) ? `<small><span class="tag ok">Aktif sehingga ${esc(r.ebuku_tamat)}</span></small>` : ''}</div><div class="act">${a}</div></div>`;
+    const wa = r => `Salam sejahtera ${r.nama || ''},\n\nTerima kasih kerana mendaftar eBuku Pengurusan Sekolah. Pembayaran${H.harga ? ' (RM' + H.harga + ')' : ''} masih belum diterima.\n\n1. Log masuk di https://pabsys.my/ebuku.html\n2. Tekan butang bayar dan imbas DuitNow QR\n3. Muat naik gambar resit\n\nAbaikan mesej ini jika anda sudah membayar.\n\n— pabsys.my`;
+    out.push(sec('📘 eBuku Pengurusan', mt.length, `<div class="auto"><p>${window.EBE ? 'Jalankan setup-ebuku.sql dahulu. <small>(' + esc(window.EBE) + ')</small>' : H.harga ? `Harga semasa <b>RM${esc(H.harga)}</b>. eBuku dipaparkan di laman utama.` : '<b>Harga belum ditetapkan</b>, jadi eBuku belum dipaparkan di laman utama.'} <a href="ebuku-app.html">Buka eBuku</a> · <a href="ebuku.html">Lihat halaman jualan</a></p>
+      <div class="act"><label>Harga RM <input id="ebHarga" type="number" min="1" value="${esc(H.harga || '')}" style="min-height:40px;width:90px"></label><label>Harga asal RM <input id="ebAsal" type="number" min="1" value="${esc(H.harga_asal || '')}" style="min-height:40px;width:90px"></label><button type="button" data-ebharga="1">Simpan harga</button></div>
+      <div class="act" style="margin-top:8px"><input id="ebEmail" type="email" placeholder="Email pengguna" style="min-height:40px;width:220px"><input id="ebTamat" type="date" value="${yearEnd()}" style="min-height:40px"><button type="button" data-ebemail="1">Aktifkan eBuku</button><span class="msg" id="ebMsg"></span></div></div>
+      <h4 style="margin:14px 0 6px">Daftar, belum aktif (${mt.length})</h4>${mt.map(r => it(r, waBtn(r.telefon, wa(r), 'WhatsApp peringatan') + `<button type="button" class="mn" data-ebon="${esc(r.id)}">Aktifkan eBuku</button>`)).join('') || '<p class="empty">Tiada.</p>'}
+      <h4 style="margin:14px 0 6px">Pelanggan aktif (${ak.length})</h4>${ak.map(r => it(r, `<button type="button" class="pd" style="margin:0" data-eboff="${esc(r.id)}">Nyahaktif</button>`)).join('') || '<p class="empty">Belum ada pelanggan eBuku aktif.</p>'}`)); }
   // 4. Belum bayar / belum muat naik resit
   const ada = new Set(BAY.filter(b => b.status === 'semakan' || b.status === 'berjaya').map(b => b.pengguna));
   const belum = rows.filter(r => !r.is_admin && !ejOnly(r) && !on(r) && !r.inbox_tutup && !ada.has(r.id));
@@ -367,10 +397,12 @@ $('#inbox').addEventListener('click', async e => {
 });
 // Pengguna AKTIF yang meminta subjek yang belum dibuka, atau subjek yang belum ada dalam sistem.
 // eJadual Waktu: langganan berasingan
-const ejOnly = r => (r.minta || []).includes('ejadual') && !(r.minta || []).some(k => k !== 'ejadual') && !(r.produk || []).some(k => k !== 'ejadual');
+const ASING = ['ejadual', 'ebuku'];
+const ebOn = r => !!r.ebuku_tamat && r.ebuku_tamat >= P.today();
+const ejOnly = r => (r.minta || []).some(k => ASING.includes(k)) && !(r.minta || []).some(k => !ASING.includes(k)) && !(r.produk || []).some(k => k !== 'ejadual');
 const ejOn = r => (r.produk || []).includes('ejadual') && (!r.ejadual_tamat || r.ejadual_tamat >= P.today());
-const pakejNm = b => b.pakej === 'premium' ? 'Premium sekolah · ' + (b.aliran === 'cantum' ? 'Kelas cantum' : 'Kelas biasa') : b.pakej === 'ejadual' ? 'eJadual Waktu' : 'Basic';
-const mintaLebih = r => !r.is_admin && P.access(r) && ((r.minta || []).some(k => k !== 'ejadual' && !(r.produk || []).includes('*') && !(r.produk || []).includes(k)) || !!(r.minta_lain || '').trim());
+const pakejNm = b => b.pakej === 'premium' ? 'Premium sekolah · ' + (b.aliran === 'cantum' ? 'Kelas cantum' : 'Kelas biasa') : b.pakej === 'ejadual' ? 'eJadual Waktu' : b.pakej === 'ebuku' ? 'eBuku Pengurusan' : 'Basic';
+const mintaLebih = r => !r.is_admin && P.access(r) && ((r.minta || []).some(k => !ASING.includes(k) && !(r.produk || []).includes('*') && !(r.produk || []).includes(k)) || !!(r.minta_lain || '').trim());
 $('#kpi').addEventListener('click', e => { const b = e.target.closest('[data-kf]'); if (!b) return; $('#f').value = b.dataset.kf; $('#q').value = ''; draw(); $('#q').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 // ---- Pemilih subjek (dikumpul ikut tahun) ----
 let PIL = null;

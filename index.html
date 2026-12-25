@@ -210,6 +210,7 @@ dialog#okDlg::backdrop,dialog#lupaOk::backdrop{background:rgba(10,19,48,.7)}
 .bk.on .bkc .tick{background:#0f7a5f}.bk.on .bkc .tick::before{content:"✓";color:#fff;background:none}
 .ejp{display:flex;align-items:center;gap:14px;margin-top:16px;max-width:560px;padding:14px 16px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(120deg,rgba(31,157,107,.28),rgba(31,157,107,.1));border:1px solid rgba(127,224,181,.45);transition:transform .15s,border-color .15s}
 .ejp:hover{transform:translateY(-2px);border-color:#7fe0b5}
+[data-ebuku][hidden]{display:none!important}.ebk{border-color:#0b7a75!important}.ebp{margin-top:12px;background:linear-gradient(120deg,rgba(11,122,117,.42),rgba(11,122,117,.14));border-color:rgba(120,220,212,.45)}.ebp:hover{border-color:#78dcd4}
 .egp{margin-top:12px;background:linear-gradient(120deg,rgba(255,201,60,.26),rgba(255,201,60,.08));border-color:rgba(255,201,60,.5)}.egp:hover{border-color:#ffc93c}.egp .ejt small{color:#f5e6bd}.egp .ejb{background:#ffc93c;color:#2b1a10}
 .ejic{flex:none;width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:24px}
 .ejt{flex:1;min-width:0;text-align:left}.ejt b{display:block;font-size:16px}.ejt small{display:block;color:#cfe9dd;font-size:13px;line-height:1.4}
@@ -285,7 +286,7 @@ go.onclick=function(){if(cE.checked&&cJ.checked)location.href='ejadual.html?juga
 <div class="page">
   <header class="top">
     <a class="logo" href="index.html" aria-label="eRPH &amp; eJadual — laman utama"><i style="background:none;padding:0;overflow:hidden;width:48px;height:48px;border-radius:13px;box-shadow:0 6px 18px -6px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.18)"><img src="logo-pabsys.jpg" alt="" width="48" height="48" style="width:100%;height:100%;object-fit:cover;display:block"></i><span>eRPH &amp; eJadual<small>RPH 2027 · Jadual Waktu</small></span></a>
-    <nav class="nav"><a href="ejadual.html">eJadual Waktu</a><a href="egame.html">eGame</a><a href="#harga" id="navPk">Pakej &amp; harga</a><a href="#akaun" class="cta" id="navAk">Log masuk</a></nav>
+    <nav class="nav"><a href="ejadual.html">eJadual Waktu</a><a href="egame.html">eGame</a><a href="ebuku.html" data-ebuku hidden>eBuku</a><a href="#harga" id="navPk">Pakej &amp; harga</a><a href="#akaun" class="cta" id="navAk">Log masuk</a></nav>
   </header>
 
   <main class="hero" id="akaun">
@@ -301,6 +302,7 @@ go.onclick=function(){if(cE.checked&&cJ.checked)location.href='ejadual.html?juga
       <a class="btn gold" href="rph.html?contoh=1" style="margin:20px 0 4px;max-width:440px;text-decoration:none">Muat turun contoh RPH 1 minggu, PERCUMA</a>
       <p style="margin:0 0 16px;font-size:13px;opacity:.75">Fail Word sebenar untuk subjek pilihan anda. Hanya perlu daftar akaun percuma.</p>
       <a class="ejp" href="ejadual.html"><img class="ejic" src="logo-ejadual.jpg" alt="" width="46" height="46" style="padding:0;object-fit:cover"><span class="ejt"><span class="ejb">BAHARU</span><b>eJadual Waktu Sekolah</b><small>Jadual induk, kelas &amp; guru siap dalam minit. Kelas biasa &amp; cantum, tanpa pertindihan.</small></span><span class="ejh"><s>RM499</s><b>RM150</b><em>Lihat →</em></span></a>
+      <a class="ejp ebp" href="ebuku.html" data-ebuku hidden><svg class="ejic" viewBox="0 0 46 46" aria-hidden="true" style="padding:0"><rect width="46" height="46" rx="12" fill="#0b7a75"/><path d="M23 14c-4-3-9-3-13-2v20c4-1 9-1 13 2 4-3 9-3 13-2V12c-4-1-9-1-13 2z" fill="#fff"/><path d="M23 14v20" stroke="#0b7a75" stroke-width="2"/></svg><span class="ejt"><span class="ejb">BAHARU</span><b>eBuku Pengurusan Sekolah</b><small>Buku pengurusan 7 bahagian, takwim 2027 dan agihan tugas. Muat turun PDF dan Word.</small></span><span class="ejh"><s data-eb-asal></s><b data-eb-harga></b><em>Lihat →</em></span></a>
       <a class="ejp egp" href="egame.html"><img class="ejic" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcng9IjMwIiBmaWxsPSIjZmZjOTNjIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTYgMjIpIHNjYWxlKC43NCkiPjxwYXRoIGQ9Ik0yNiAxNjBRMjQgOTggNjAgOThUOTQgMTYweiIgZmlsbD0iI2YwOWEyYyIvPjxwYXRoIGQ9Ik0yOCAxNjBRMjYgMTA0IDYwIDEwNFQ5MiAxNjB6IiBmaWxsPSIjMWY2ZmM0Ii8+PGNpcmNsZSBjeD0iMjgiIGN5PSIyOCIgcj0iMTYiIGZpbGw9IiNmMDlhMmMiLz48Y2lyY2xlIGN4PSI5MiIgY3k9IjI4IiByPSIxNiIgZmlsbD0iI2YwOWEyYyIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjgiIHI9IjgiIGZpbGw9IiMwMDAzIi8+PGNpcmNsZSBjeD0iOTIiIGN5PSIyOCIgcj0iOCIgZmlsbD0iIzAwMDMiLz48ZWxsaXBzZSBjeD0iNjAiIGN5PSI2MiIgcng9IjQ1IiByeT0iNDIiIGZpbGw9IiNmMDlhMmMiLz48ZWxsaXBzZSBjeD0iNjAiIGN5PSI4MCIgcng9IjI3IiByeT0iMjAiIGZpbGw9IiNmZmYyZGMiLz48cGF0aCBkPSJNNjAgMTh2MTZNNDggMjBsMyAxM003MiAyMGwtMyAxM00xOCA1OGwxNCA0TTE4IDcybDE0IDFNMTAyIDU4bC0xNCA0TTEwMiA3MmwtMTQgMSIgc3Ryb2tlPSIjM2EyMDEyIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zNiA2MnE4LTEwIDE2IDBNNjggNjJxOC0xMCAxNiAwIiBzdHJva2U9IiMxZjE2MTIiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGVsbGlwc2UgY3g9IjYwIiBjeT0iNzQiIHJ4PSI2IiByeT0iNC41MDAiIGZpbGw9IiMyYjFhMTQiLz48cGF0aCBkPSJNNDggODJxMTIgMTggMjQgMHoiIGZpbGw9IiM4YzFmMmEiLz48ZWxsaXBzZSBjeD0iMjgiIGN5PSI3NiIgcng9IjYiIHJ5PSI0IiBmaWxsPSIjZjA3NzZhIiBvcGFjaXR5PSIuNTUiLz48ZWxsaXBzZSBjeD0iOTIiIGN5PSI3NiIgcng9IjYiIHJ5PSI0IiBmaWxsPSIjZjA3NzZhIiBvcGFjaXR5PSIuNTUiLz48L2c+PC9zdmc+" alt="" width="46" height="46" style="padding:0;background:none"><span class="ejt"><span class="ejb">BAHARU</span><b>eGame: 20 permainan kelas</b><small>Matematik, Bahasa Melayu, English dan Sains. Cuba Sang Kancil secara percuma.</small></span><span class="ejh"><b>RM100</b><em>Main →</em></span></a>
     </div>
 
@@ -446,6 +448,24 @@ go.onclick=function(){if(cE.checked&&cJ.checked)location.href='ejadual.html?juga
           <li>Perhimpunan, PPK 15 minit &amp; rehat, masa boleh diubah</li>
           <li>Jadual induk, jadual kelas &amp; jadual guru, seret-letak &amp; kunci petak</li>
           <li>Cetak, PDF, JPEG &amp; Excel A4 melintang + <b>jadual kelas gaya comel</b></li>
+        </ul>
+      </div>
+      <div class="pkc ej ebk" id="ebuku" data-ebuku hidden>
+        <span class="ribbon" style="background:#0b7a75">Baharu</span>
+        <div class="ejL">
+          <span class="tag">Untuk Guru Besar dan Penolong Kanan</span>
+          <h3>eBuku Pengurusan Sekolah</h3>
+          <p class="sub">Isi maklumat sekolah sekali, buku pengurusan 2027 siap untuk dimuat turun.</p>
+          <div class="rm"><s data-eb-asal></s><span data-eb-harga></span><small>/ sekolah / setahun</small></div>
+          <a class="btn" href="ebuku.html" style="background:#0b7a75;color:#fff;text-decoration:none">Lihat eBuku Pengurusan</a>
+        </div>
+        <ul>
+          <li><b>7 bahagian lengkap</b>: profil hingga lampiran dan borang</li>
+          <li><b>Takwim 2027 automatik</b> mengikut negeri</li>
+          <li>Agihan tugas guru secara seimbang</li>
+          <li>Carta organisasi dan jadual guru bertugas</li>
+          <li>Muat turun <b>PDF dan Word</b></li>
+          <li>Satu pautan PDF untuk semua guru</li>
         </ul>
       </div>
       <div class="pkc ej" id="egame">
@@ -780,6 +800,15 @@ async function semakBayaran() { if (!BC) return;
   bmsg('Pembayaran masih diproses oleh bank. Muat semula halaman ini dalam beberapa minit.', 1); }
 (async () => { if (P.ready && await P.user()) { await showDash(); semakBayaran(); } else if (BC) msg('Sila log masuk untuk melihat status pembayaran anda.'); })();
 }
+</script>
+<script>
+// eBuku: dipaparkan kepada umum hanya selepas harga ditetapkan dalam admin.html
+(async () => { const P = window.PAB; if (!P || !P.sb) return;
+  const { data } = await P.sb.from('ebuku_tetapan').select('harga,harga_asal').eq('id', 1).maybeSingle();
+  if (!data || !data.harga) return;
+  document.querySelectorAll('[data-eb-harga]').forEach(e => e.textContent = 'RM' + data.harga);
+  document.querySelectorAll('[data-eb-asal]').forEach(e => { if (data.harga_asal > data.harga) e.textContent = 'RM' + data.harga_asal; else e.remove(); });
+  document.querySelectorAll('[data-ebuku]').forEach(e => e.hidden = false); })();
 </script>
 </body>
 </html>
