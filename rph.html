@@ -124,6 +124,7 @@ footer{font-size:14px}
 @media(max-width:760px){.hero .in,.subs{grid-template-columns:minmax(0,1fr)}.book{height:250px}nav .lk{display:none}.sc{min-height:0}}
 @media(max-width:480px){.feat{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.pen{animation:wr 2.4s ease-in-out infinite alternate}@keyframes wr{to{transform:translate(-18px,6px) rotate(-4deg)}}}
+.lvsw{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:#eef2fb;border:1px solid #dde3f0;margin:16px 0 6px}.lvsw button{min-height:42px;padding:0 18px;border:0;border-radius:10px;background:transparent;font:800 14px Inter,sans-serif;color:#475569;cursor:pointer}.lvsw button[aria-pressed=true]{background:#1f4fd1;color:#fff;box-shadow:0 2px 6px rgba(31,79,209,.3)}.lvsw[hidden]{display:none}nav .mode.menengah{display:none}.chips[hidden]{display:none}
 .shelves{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:6px 22px}
 .shelf{margin-top:10px;min-width:0}
 .shelf h4{margin:0 0 8px;font:800 15px Inter,sans-serif;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -202,6 +203,7 @@ footer{font-size:14px}
 <section class="band" id="subjek"><div class="in">
   <h2>Pilih subjek anda</h2>
   <p class="mut" style="margin-top:6px">Setiap subjek sudah ada RPT 2027 lengkap yang disusun ikut minggu persekolahan.</p>
+  <div class="lvsw" id="lvl" role="group" aria-label="Peringkat sekolah" hidden></div>
   <div class="chips" id="chips" role="group" aria-label="Tapis subjek"></div>
   <div class="subs" id="subs"></div>
   <div class="note"><b>Kurikulum yang digunakan:</b> Prasekolah menggunakan Kurikulum Prasekolah 2026. Tahun 1 menggunakan Kurikulum Persekolahan 2027 (Dokumen Kurikulum KP2027) mulai 2027; Sains Tahun 1 digantikan oleh Alam dan Manusia: Pembelajaran Bersepadu. Tahun 2 hingga Tahun 6 masih menggunakan KSSR (Semakan 2017). Matematik Tingkatan 5 (sekolah menengah) menggunakan DSKP KSSM Matematik Tingkatan 4 dan 5. Kod SK/SP mengikut dokumen rasmi, tetapi pernyataan SP diringkaskan. Semak dokumen kurikulum untuk pernyataan penuh.</div>
@@ -1305,7 +1307,8 @@ const firstTeach = k => WEEKS.find(w => w.n && !offOf(w, k) && plan(k)[w.n] && !
 const GRP = ['Prasekolah','Bahasa Melayu','Bahasa Inggeris','Matematik','Sains','Pendidikan Islam','Bahasa Arab','Pendidikan Moral','Bahasa Kadazandusun','Sejarah','Pendidikan Jasmani','Pendidikan Kesihatan','Reka Bentuk dan Teknologi','Sekolah Menengah','Lain-lain'];
 const grp = k => { const s = SUBJ[k]; return s.ting ? 'Sekolah Menengah' : s.pra ? 'Prasekolah' : s.nama === 'Alam dan Manusia' ? 'Sains' : GRP.includes(s.nama) ? s.nama : 'Lain-lain'; };
 const ord = a => [...a].sort((x, y) => GRP.indexOf(grp(x)) - GRP.indexOf(grp(y)) || SUBJ[x].tahun - SUBJ[y].tahun);
-let FG = '';
+let FG = '', LV = '', LVK = {};
+const lvOf = k => SUBJ[k] && SUBJ[k].ting ? 'menengah' : 'rendah', LVN = {rendah:'Sekolah Rendah', menengah:'Sekolah Menengah'};
 const IKON = {
   'Bahasa Melayu': '<path d="M8 14h32v20H8z" fill="#fff2" stroke="#fff" stroke-width="2"/><path d="M14 22h20M14 28h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><text x="24" y="47" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">BM</text>',
   'Bahasa Inggeris': '<path d="M8 10h26l6 6v18H18l-8 7v-7H8z" fill="#fff2" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><text x="24" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">ABC</text>',
@@ -1344,19 +1347,25 @@ const CORAK = {
   'Reka Bentuk dan Teknologi': '<g fill="none" stroke="#7dd3fc" stroke-opacity=".25" stroke-width="1"><path d="M0 20h120M0 40h120M0 60h120M0 80h120M0 100h120M0 120h120M0 140h120M20 0v160M40 0v160M60 0v160M80 0v160M100 0v160"/><circle cx="90" cy="124" r="18" stroke-width="2"/></g>',
   'Bahasa Kadazandusun': '<g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2"><path d="M0 20l15 15 15-15 15 15 15-15 15 15 15-15 15 15 15-15M0 140l15 15 15-15 15 15 15-15 15 15 15-15 15 15 15-15"/></g>'
 };
-const drawCards = () => { ALLOW = ord(ALLOW); const gs = GRP.filter(g => ALLOW.some(k => grp(k) === g));
-  $('#chips').hidden = ALLOW.length <= 6 || gs.length < 2;
+const drawCards = () => { ALLOW = ord(ALLOW); const lvs = ['rendah', 'menengah'].filter(l => ALLOW.some(k => lvOf(k) === l));
+  if (!lvs.includes(LV)) LV = ALLOW.includes(S.k) ? lvOf(S.k) : lvs[0]; $('#lvl').hidden = lvs.length < 2;
+  document.querySelectorAll('nav .mode').forEach(m => m.classList.toggle('menengah', LV === 'menengah'));   // Kelas biasa/cantum hanya untuk sekolah rendah
+  $('#lvl').innerHTML = lvs.map(l => `<button type="button" data-lv="${l}" aria-pressed="${LV === l}">${LVN[l]}</button>`).join('');
+  const AL = ALLOW.filter(k => lvOf(k) === LV), gs = GRP.filter(g => AL.some(k => grp(k) === g)); if (!gs.includes(FG)) FG = '';
+  $('#chips').hidden = AL.length <= 6 || gs.length < 2;
   $('#chips').innerHTML = ['', ...gs].map(g => `<button type="button" data-fg="${g}" aria-pressed="${FG === g}">${g || 'Semua'}</button>`).join('');
-  const ks = ALLOW.filter(k => !FG || grp(k) === FG), g = new Map();
-  ks.forEach(k => { const n = SUBJ[k].pra ? 'Prasekolah' : SUBJ[k].ting ? SUBJ[k].nama + ' (Sekolah Menengah)' : SUBJ[k].nama; if (!g.has(n)) g.set(n, []); g.get(n).push(k); });
+  const ks = AL.filter(k => !FG || grp(k) === FG), g = new Map();
+  ks.forEach(k => { const n = SUBJ[k].pra ? 'Prasekolah' : SUBJ[k].nama; if (!g.has(n)) g.set(n, []); g.get(n).push(k); });
   $('#subs').innerHTML = '<div class="shelves">' + [...g].map(([n, a]) => { const [c1, c2] = SUBJ[a[0]].ting ? ['#0f766e', '#134e4a'] : WARNA[n] || ['#475569', '#1e293b'];
     return `<section class="shelf"><h4>${esc(SUBJ[a[0]].kd ? 'Boros Kadazandusun' : n)}<span class="hint">${a.length > 1 ? 'pilih tahun' : 'tekan buku'}</span></h4><div class="rak">${a.map(k => { const s = SUBJ[k];
       return `<button class="bk" type="button" data-pick="${k}" style="--c1:${c1};--c2:${c2}" title="${esc(label(k))} · ${esc(s.desc)}"><span class="bkc"><svg class="cr" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice">${CORAK[n] || ''}</svg>
         <span class="rb">${s.pra ? '4–6 tahun' : s.ting ? 'Tingkatan ' + s.ting : (s.kd ? 'Toun ' : 'Tahun ') + s.tahun}</span><span class="ic"><svg viewBox="0 0 48 48" width="34" height="34">${IKON[n] || IKON[s.nama] || ''}</svg></span>
         <b>${esc(s.kd ? 'Boros Kadazandusun' : n)}</b><span class="top">${s.kur === 'KP2027' ? 'KP2027' : s.pra ? 'Prasekolah' : s.ting ? 'KSSM' : 'KSSR'}</span><span class="tick"></span></span></button>`; }).join('')}</div></section>`; }).join('') + '</div>' +
     `<div class="req2"><b>Subjek lain?</b> Subjek dan tahun lain ditambah mengikut permintaan. Mohon melalui halaman "Akaun saya".</div>`; };
-const drawSubj = () => { $('#subj').innerHTML = GRP.filter(g => ALLOW.some(k => grp(k) === g)).map(g => `<optgroup label="${g}">` + ALLOW.filter(k => grp(k) === g).map(k => `<option value="${k}">${esc(label(k))} · ${esc(SUBJ[k].kur)}</option>`).join('') + '</optgroup>').join(''); $('#subj').value = S.k; };
+const drawSubj = () => { const lv = ALLOW.includes(S.k) ? lvOf(S.k) : LV, AL = ALLOW.filter(k => lvOf(k) === lv); $('#subj').innerHTML = GRP.filter(g => AL.some(k => grp(k) === g)).map(g => `<optgroup label="${g}">` + AL.filter(k => grp(k) === g).map(k => `<option value="${k}">${esc(label(k))} · ${esc(SUBJ[k].kur)}</option>`).join('') + '</optgroup>').join(''); $('#subj').value = S.k; };
 document.addEventListener('click', e => { const b = e.target.closest('[data-fg]'); if (!b) return; FG = b.dataset.fg; drawCards(); });
+document.addEventListener('click', e => { const b = e.target.closest('#lvl [data-lv]'); if (!b || b.dataset.lv === LV) return; LVK[lvOf(S.k)] = S.k; LV = b.dataset.lv; FG = ''; drawCards();
+  if (lvOf(S.k) !== LV) { const k = ALLOW.includes(LVK[LV]) ? LVK[LV] : ALLOW.find(x => lvOf(x) === LV); if (k) setSubj(k); } drawSubj(); });
 const drawWeeks = () => { const mp = plan(S.k);
   $('#mg').innerHTML = WEEKS.filter(w => w.n).map(w => { const off = offOf(w, S.k), m = mp[w.n];
     const lab = off || (!m || m.ulang ? 'Ulang kaji & pengukuhan' : unitText(lesson(S.k, w.n, 0)));
@@ -1570,7 +1579,7 @@ $('#guru').value = P.guru; $('#sek').value = P.sek; $('#ngri').value = P.ng || '
 $('#ngri').addEventListener('change', e => { P.ng = e.target.value; if (P.ng) P.g = NGRP[P.ng] || 'B'; saveP(); document.querySelectorAll('#grp button').forEach(x => x.setAttribute('aria-pressed', x.dataset.g === P.g)); refresh(false); drawRpt(); });
 ['guru','sek'].forEach(x => $('#' + x).addEventListener('input', e => { P[x] = e.target.value; saveP(); render(); }));
 document.querySelectorAll('#grp button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.g === P.g); b.addEventListener('click', () => { P.g = b.dataset.g; saveP(); document.querySelectorAll('#grp button').forEach(x => x.setAttribute('aria-pressed', x === b)); refresh(false); drawRpt(); }); });
-const setSubj = k => { if (!SUBJ[k] || !ALLOW.includes(k)) return; S.k = k; S.ov = null; $('#subj').value = k; if (SUBJ[k].jenis === 'psv') { S.m2 = addMin(S.m1, 60); $('#m2').value = S.m2; } if (offOf(WEEKS.find(w => w.n === S.w), k) || !plan(k)[S.w] || plan(k)[S.w].ulang) S.w = firstTeach(k); refresh(); drawRpt(); };
+const setSubj = k => { if (!SUBJ[k] || !ALLOW.includes(k)) return; S.k = k; S.ov = null; if (lvOf(k) !== LV) { LV = lvOf(k); FG = ''; drawCards(); drawSubj(); } $('#subj').value = k; if (SUBJ[k].jenis === 'psv') { S.m2 = addMin(S.m1, 60); $('#m2').value = S.m2; } if (offOf(WEEKS.find(w => w.n === S.w), k) || !plan(k)[S.w] || plan(k)[S.w].ulang) S.w = firstTeach(k); refresh(); drawRpt(); };
 const addMin = (t, m) => { const [h, mm] = (t || '08:00').split(':').map(Number); const x = h * 60 + mm + m; return String(Math.floor(x / 60) % 24).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
 $('#subj').addEventListener('change', e => setSubj(e.target.value));
 $('#mg').addEventListener('change', e => { S.w = +e.target.value; S.ov = null; refresh(); });
