@@ -19,7 +19,7 @@ const PAB_CONFIG = {
     bm2: 'eRPH Bahasa Melayu Tahun 2',
     bm4: 'eRPH Bahasa Melayu Tahun 4',
     psv2: 'eRPH Pendidikan Seni Visual Tahun 2',
-    mt2: 'eRPH Matematik Tahun 2', mt3: 'eRPH Matematik Tahun 3', mt4: 'eRPH Matematik Tahun 4',
+    mt2: 'eRPH Matematik Tahun 2', mt3: 'eRPH Matematik Tahun 3', mt4: 'eRPH Matematik Tahun 4', f5mt: 'eRPH Matematik Tingkatan 5',
     mt5: 'eRPH Matematik Tahun 5', mt6: 'eRPH Matematik Tahun 6',
     sn2: 'eRPH Sains Tahun 2', sn3: 'eRPH Sains Tahun 3', sn4: 'eRPH Sains Tahun 4',
     sn5: 'eRPH Sains Tahun 5', sn6: 'eRPH Sains Tahun 6',
@@ -60,7 +60,7 @@ const PAB_CONFIG = {
   pem: ['pmbm', 'pmmt'],
   cantum: ['cbm23', 'cbm45', 'cbi23', 'cbi45', 'cmt23', 'cmt45', 'csn23', 'csn45', 'cpi23', 'cpi45', 'csj45', 'crbt45', 'cpj23', 'cpj45', 'cpk23', 'cpk45', 'cmz23', 'cpsv23', 'cpsv45'],   // Kelas bercantum (SKM), dibuka dalam cantum.html   // Program Pemulihan Khas, dibuka dalam pemulihan.html
   bayar: { fpx: false, tng: true },   // SEMENTARA: ToyyibPay (FPX + DuitNow QR) diselenggara → guna DuitNow QR manual (TNG). Tukar balik kepada { fpx: true, tng: false } bila ToyyibPay pulih.
-  rph: ['pra', 'bm1', 'bm2', 'bm3', 'bm4', 'bm5', 'bm6', 'bi1', 'bi2', 'bi3', 'bi4', 'bi5', 'bi6', 'mt1', 'mt2', 'mt3', 'mt4', 'mt5', 'mt6', 'am1', 'sn2', 'sn3', 'sn4', 'sn5', 'sn6', 'psv2', 'mo1', 'mo2', 'mo3', 'mz3', 'kd1', 'kd2', 'kd3', 'pi1', 'pi2', 'pi3', 'pi4', 'pi5', 'pi6', 'ba1', 'ba2', 'sj4', 'sj5', 'sj6', 'pj6', 'pk6', 'mz6', 'psv6', 'mo4', 'mo5', 'kd4', 'kd5', 'kd6', 'mz2', 'mz5', 'pj1', 'pj2', 'pj3', 'pj4', 'pk2', 'pk3', 'pk4', 'psv3', 'psv4', 'psv5', 'rbt4', 'mo6', 'mz4', 'rbt5', 'rbt6', 'pj5', 'pk5']   // kod produk yang dibuka dalam rph.html
+  rph: ['pra', 'bm1', 'bm2', 'bm3', 'bm4', 'bm5', 'bm6', 'bi1', 'bi2', 'bi3', 'bi4', 'bi5', 'bi6', 'mt1', 'mt2', 'mt3', 'mt4', 'mt5', 'mt6', 'am1', 'sn2', 'sn3', 'sn4', 'sn5', 'sn6', 'psv2', 'mo1', 'mo2', 'mo3', 'mz3', 'kd1', 'kd2', 'kd3', 'pi1', 'pi2', 'pi3', 'pi4', 'pi5', 'pi6', 'ba1', 'ba2', 'sj4', 'sj5', 'sj6', 'pj6', 'pk6', 'mz6', 'psv6', 'mo4', 'mo5', 'kd4', 'kd5', 'kd6', 'mz2', 'mz5', 'pj1', 'pj2', 'pj3', 'pj4', 'pk2', 'pk3', 'pk4', 'psv3', 'psv4', 'psv5', 'rbt4', 'mo6', 'mz4', 'rbt5', 'rbt6', 'pj5', 'pk5', 'f5mt']   // kod produk yang dibuka dalam rph.html
 };
 
 (function () {
@@ -98,10 +98,11 @@ const PAB_CONFIG = {
   //  - Kelas cantum: Tahun 1 & Tahun 6 penuh, Tahun 2–5 hanya RPH Kelas Cantum, + PPK, Pemulihan Khas, Prasekolah.
   //  - Kelas biasa : semua eRPH kecuali RPH Kelas Cantum.
   // Had ini hanya untuk Premium ('*') dan senarai belian; subjek yang dibeli satu-satu sentiasa dibuka.
-  const jenis = k => /^c(bm|bi|mt|sn|pi|sj|rbt|pj|pk|mz|psv)\d\d$/.test(k) ? 'cantum' : /^ppk\d$|^pm(bm|mt)$|^pra$|^opr$/.test(k) ? 'umum' : 'tahun';
+  const jenis = k => /^f\d/.test(k) ? 'menengah' : /^c(bm|bi|mt|sn|pi|sj|rbt|pj|pk|mz|psv)\d\d$/.test(k) ? 'cantum' : /^ppk\d$|^pm(bm|mt)$|^pra$|^opr$/.test(k) ? 'umum' : 'tahun';
   const tahunOf = k => +((k.match(/(\d)$/) || [])[1] || 0);
   const aliranOf = p => (p && p.aliran === 'cantum') ? 'cantum' : 'biasa';
   function sesuai(aliran, k) { const j = jenis(k); if (j === 'umum') return true;
+    if (j === 'menengah') return false;   // sekolah menengah: dibeli berasingan, tidak termasuk Premium sekolah rendah
     if (j === 'cantum') return aliran === 'cantum';
     return aliran === 'cantum' ? [1, 6].includes(tahunOf(k)) : true; }
   function access(p, produk) { if (!p) return false; if (p.is_admin) return true; const list = [].concat(produk || []), mine = p.produk || [];

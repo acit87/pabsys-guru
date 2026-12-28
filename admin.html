@@ -406,7 +406,7 @@ const mintaLebih = r => !r.is_admin && P.access(r) && ((r.minta || []).some(k =>
 $('#kpi').addEventListener('click', e => { const b = e.target.closest('[data-kf]'); if (!b) return; $('#f').value = b.dataset.kf; $('#q').value = ''; draw(); $('#q').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 // ---- Pemilih subjek (dikumpul ikut tahun) ----
 let PIL = null;
-const kumpulan = () => { const g = {}; Object.entries(P.config.produk).forEach(([k, v]) => { const m = v.match(/Tahun (\d)/), t = /prasekolah/i.test(v) ? 'Prasekolah' : m ? 'Tahun ' + m[1] : 'Lain-lain'; (g[t] = g[t] || []).push([k, v.replace(/^eRPH\s+/, '').replace(/\s*Tahun \d/, '')]); });
+const kumpulan = () => { const g = {}; Object.entries(P.config.produk).forEach(([k, v]) => { const m = v.match(/Tahun (\d)/), f = v.match(/Tingkatan (\d)/), t = /prasekolah/i.test(v) ? 'Prasekolah' : m ? 'Tahun ' + m[1] : f ? 'Tingkatan ' + f[1] : 'Lain-lain'; (g[t] = g[t] || []).push([k, v.replace(/^eRPH\s+/, '').replace(/\s*Tahun \d/, '')]); });
   return Object.entries(g).sort((a, b) => (a[0] === 'Prasekolah' ? '0' : a[0]).localeCompare(b[0] === 'Prasekolah' ? '0' : b[0])); };
 const pilKira = () => { const n = document.querySelectorAll('#pilList [data-pk]:checked').length, pr = $('#pilPrem').checked; $('#pilAliran').disabled = !pr;
   $('#pilN').textContent = pr ? ($('#pilAliran').value === 'cantum' ? 'Premium Kelas Cantum' : 'Premium Kelas Biasa') : `${n} subjek dipilih · RM${n * 35}`; $('#pilList').style.opacity = pr ? .4 : 1;
