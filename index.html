@@ -68,6 +68,7 @@ input:not([type=checkbox]):focus{outline:none;border-color:var(--gold);box-shado
 .small{font-size:13px;color:var(--mut);margin:10px 0 0}
 
 /* pilihan subjek: rak buku */
+.ylight .ytab button{border-color:var(--line);background:#fff;color:var(--ink)}.ylight .ytab button:hover{background:var(--soft)}.ylight .ytab button[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}.ylight .ytile{background:#fff;border:1.5px solid var(--line);color:var(--ink)}.ylight .ytile small{color:var(--mut)}.ylight .ytile .ygo{color:var(--ok)}.ytile.ypk{position:relative;cursor:pointer}.ytile.ypk input{position:absolute;opacity:0;width:1px;height:1px}.ytile.ypk .ytk{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:#fff}.ytile.ypk:has(input:checked){border-color:var(--ok);box-shadow:0 0 0 3px #0f7a5f22}.ytile.ypk:has(input:checked) .ytk{background:var(--ok);border-color:var(--ok)}.ytile.ypk:has(input:checked) .ytk::after{content:'';position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}.ytile.ypk:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
 .ytab{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 14px}.ytab button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #ffffff33;background:#ffffff0d;color:#dfe4ff;font:700 14px Inter,sans-serif;cursor:pointer}.ytab button:hover{background:#ffffff1f}.ytab button[aria-selected=true]{background:#f1c96b;border-color:#f1c96b;color:#3d2a00}.ygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:0 0 18px}.ygrid[hidden]{display:none}.ytile{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:#ffffff0f;border:1px solid #ffffff1f;color:#fff;text-decoration:none;transition:transform .15s,background .15s,border-color .15s}.ytile:hover,.ytile:focus-visible{transform:translateY(-2px);background:#ffffff1c;border-color:#f1c96b88}.ytile .yic{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center}.ytile b{font:800 15px Inter,sans-serif;line-height:1.3}.ytile small{font-size:12px;color:#c8cff3}.ytile .ygo{margin-top:auto;font-size:12px;font-weight:700;color:#f1c96b}
 .lvsw{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:#eef2fb;border:1px solid #dde3f0;margin:16px 0 6px}.lvsw button{min-height:42px;padding:0 18px;border:0;border-radius:10px;background:transparent;font:800 14px Inter,sans-serif;color:#475569;cursor:pointer}.lvsw button[aria-pressed=true]{background:#1f4fd1;color:#fff;box-shadow:0 2px 6px rgba(31,79,209,.3)}.lvsw[hidden]{display:none}
 .shelves{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:6px 22px}
@@ -626,34 +627,31 @@ const lvSplit = (g, render) => { const r = [...g].filter(([s]) => !MEN.test(s)),
   return `<div class="lvsw" role="group" aria-label="Peringkat sekolah"><button type="button" data-lvb="rendah" aria-pressed="true">Sekolah Rendah</button><button type="button" data-lvb="menengah" aria-pressed="false">Sekolah Menengah</button></div><div data-lvp="rendah">${sh(r)}</div><div data-lvp="menengah" hidden>${sh(m)}</div>`; };
 document.addEventListener('click', e => { const b = e.target.closest('[data-lvb]'); if (!b) return; const w = b.parentElement.parentElement;
   w.querySelectorAll(':scope > .lvsw [data-lvb]').forEach(x => x.setAttribute('aria-pressed', x === b)); w.querySelectorAll(':scope > [data-lvp]').forEach(p => p.hidden = p.dataset.lvp !== b.dataset.lvb); });
-const chips = (id, keys, sel = []) => { const g = new Map();
-  [...keys].sort((a, b) => ORD(a) - ORD(b)).forEach(k => { const [s, l] = nameOf(k); if (!g.has(s)) g.set(s, []); g.get(s).push([k, l]); });
-  g.forEach(a => a.sort((x, y) => (parseInt(x[1].replace(/\D/g, '')) || 0) - (parseInt(y[1].replace(/\D/g, '')) || 0)));
-  $(id).innerHTML = lvSplit(g, ([s0, a]) => { const [c1, c2] = wrnS(s0), s = nmS(s0);
-    return `<section class="shelf"><h4>${P.esc(s)}<span class="hint">${a.length > 1 ? 'tekan buku tahun yang anda ajar' : 'tekan buku untuk pilih'}</span></h4><div class="rak">${a.map(([k, l]) => `
-      <label class="bk" style="--c1:${c1};--c2:${c2}"><input type="checkbox" value="${k}" ${sel.includes(k) ? 'checked' : ''} aria-label="${P.esc(s + (l === s0 ? '' : ' ' + l))}">
-        <span class="bkc" aria-hidden="true"><svg class="cr" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice">${CORAK[s] || ''}</svg>
-          <span class="rb">${P.esc(l === s0 ? (s === 'Prasekolah' ? '4–6 tahun' : l) : l)}</span>
-          <span class="ic"><svg viewBox="0 0 48 48" width="34" height="34">${IKON[s] || ''}</svg></span>
-          <b>${P.esc(s)}</b>
-          <span class="top">eRPH 2027</span>
-          <span class="tick"></span></span></label>`).join('')}</div></section>`; }); };
 // eRPH saya: pilih tahun (tab), subjek dipaparkan dalam grid
 const YTABS = ['Prasekolah', 'Tahun 1', 'Tahun 2', 'Tahun 3', 'Tahun 4', 'Tahun 5', 'Tahun 6', 'Kelas Cantum', 'Modul Khas', 'Tingkatan 4', 'Tingkatan 5'];
 const hrefOf = k => /^ppk/.test(k) ? 'ppk.html' : /^pm(bm|mt)$/.test(k) ? 'pemulihan.html' : /^c(bm|bi|mt|sn|pi|sj|rbt|pj|pk|mz|psv)\d\d$/.test(k) ? 'cantum.html' : 'rph.html';
 let YLAST = ''; try { YLAST = localStorage.getItem('pab-ytab') || ''; } catch (e) {}
-const shelfOpen = keys => {
-  const it = [...keys].sort((a, b) => ORD(a) - ORD(b)).map(k => { const [s0, l] = nameOf(k), s = nmS(s0), cn = /^Kelas Cantum /.test(s);
+const itemsOf = keys => [...keys].sort((a, b) => ORD(a) - ORD(b)).map(k => { const [s0, l] = nameOf(k), s = nmS(s0), cn = /^Kelas Cantum /.test(s);
     const tab = s === 'Prasekolah' ? 'Prasekolah' : cn ? 'Kelas Cantum' : /^(Pembentukan|Pemulihan)/.test(s) ? 'Modul Khas' : /^(Tahun \d|Tingkatan \d)$/.test(l) ? l : 'Modul Khas';
     return {k, s0, s, nm: cn ? s.replace(/^Kelas Cantum /, '') : s, sub: cn || (tab === 'Modul Khas' && l !== s0) ? l : '', tab, men: MEN.test(s0)}; });
-  const tile = x => { const [c1] = wrnS(x.s0);
-    return `<a class="ytile" href="${hrefOf(x.k)}#${x.k}"><span class="yic" style="background:${c1}"><svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${IKON[x.s0] || IKON[x.s] || ''}</svg></span><b>${P.esc(x.nm)}</b>${x.sub ? `<small>${P.esc(x.sub)}</small>` : ''}<span class="ygo">Buka eRPH →</span></a>`; };
-  const lv = arr => { const tabs = YTABS.filter(t => arr.some(x => x.tab === t)), def = tabs.includes(YLAST) ? YLAST : tabs.find(x => /^(Tahun|Tingkatan)/.test(x)) || tabs[0];
-    return `<div class="ywrap"><div class="ytab" role="tablist" aria-label="Pilih tahun">${tabs.map(t => `<button type="button" role="tab" data-ytab="${t}" aria-selected="${t === def}">${t}</button>`).join('')}</div>` +
+// Tab tahun + grid (dikongsi oleh "eRPH saya" dan pilihan belian)
+const yTabs = (it, tile, cls = '') => { const lv = arr => { const tabs = YTABS.filter(t => arr.some(x => x.tab === t)), def = tabs.includes(YLAST) ? YLAST : tabs.find(x => /^(Tahun|Tingkatan)/.test(x)) || tabs[0];
+    return `<div class="ywrap ${cls}"><div class="ytab" role="tablist" aria-label="Pilih tahun">${tabs.map(t => `<button type="button" role="tab" data-ytab="${t}" aria-selected="${t === def}">${t}<span class="ycnt"></span></button>`).join('')}</div>` +
       tabs.map(t => `<div class="ygrid" role="tabpanel" data-ypan="${t}"${t === def ? '' : ' hidden'}>${arr.filter(x => x.tab === t).map(tile).join('')}</div>`).join('') + '</div>'; };
   const r = it.filter(x => !x.men), m = it.filter(x => x.men);
   if (!m.length || !r.length) return lv(it);
   return `<div class="lvsw" role="group" aria-label="Peringkat sekolah"><button type="button" data-lvb="rendah" aria-pressed="true">Sekolah Rendah</button><button type="button" data-lvb="menengah" aria-pressed="false">Sekolah Menengah</button></div><div data-lvp="rendah">${lv(r)}</div><div data-lvp="menengah" hidden>${lv(m)}</div>`; };
+// Pilihan belian: kad boleh ditanda (tiada rak buku); tab menunjukkan bilangan yang ditanda
+const chips = (id, keys, sel = []) => {
+  $(id).innerHTML = yTabs(itemsOf(keys), x => { const [c1] = wrnS(x.s0);
+    return `<label class="ytile ypk"><input type="checkbox" value="${x.k}" ${sel.includes(x.k) ? 'checked' : ''} aria-label="${P.esc(x.nm + (x.sub ? ' ' + x.sub : x.tab !== x.nm ? ' ' + x.tab : ''))}"><span class="ytk" aria-hidden="true"></span><span class="yic" style="background:${c1}"><svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${IKON[x.s0] || IKON[x.s] || ''}</svg></span><b>${P.esc(x.nm)}</b>${x.sub ? `<small>${P.esc(x.sub)}</small>` : ''}</label>`; }, 'ylight');
+  yCount($(id)); };
+const yCount = root => root.querySelectorAll('.ywrap').forEach(w => w.querySelectorAll('[data-ytab]').forEach(b => { const n = w.querySelectorAll(`[data-ypan="${b.dataset.ytab}"] input:checked`).length; const c = b.querySelector('.ycnt'); if (c) c.textContent = n ? ' · ' + n : ''; }));
+document.addEventListener('change', e => { if (e.target.closest('.ytile.ypk')) yCount(e.target.closest('.ywrap').parentElement); });
+const shelfOpen = keys => {
+  const it = itemsOf(keys);
+  return yTabs(it, x => { const [c1] = wrnS(x.s0);
+    return `<a class="ytile" href="${hrefOf(x.k)}#${x.k}"><span class="yic" style="background:${c1}"><svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${IKON[x.s0] || IKON[x.s] || ''}</svg></span><b>${P.esc(x.nm)}</b>${x.sub ? `<small>${P.esc(x.sub)}</small>` : ''}<span class="ygo">Buka eRPH →</span></a>`; }); };
 document.addEventListener('click', e => { const b = e.target.closest('[data-ytab]'); if (!b) return; const w = b.closest('.ywrap');
   w.querySelectorAll('[data-ytab]').forEach(x => x.setAttribute('aria-selected', x === b)); w.querySelectorAll('[data-ypan]').forEach(p => p.hidden = p.dataset.ypan !== b.dataset.ytab);
   YLAST = b.dataset.ytab; try { localStorage.setItem('pab-ytab', YLAST); } catch (e2) {} });

@@ -124,7 +124,7 @@ footer{font-size:14px}
 @media(max-width:760px){.hero .in,.subs{grid-template-columns:minmax(0,1fr)}.book{height:250px}nav .lk{display:none}.sc{min-height:0}}
 @media(max-width:480px){.feat{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.pen{animation:wr 2.4s ease-in-out infinite alternate}@keyframes wr{to{transform:translate(-18px,6px) rotate(-4deg)}}}
-.lvsw{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:#eef2fb;border:1px solid #dde3f0;margin:16px 0 6px}.lvsw button{min-height:42px;padding:0 18px;border:0;border-radius:10px;background:transparent;font:800 14px Inter,sans-serif;color:#475569;cursor:pointer}.lvsw button[aria-pressed=true]{background:#1f4fd1;color:#fff;box-shadow:0 2px 6px rgba(31,79,209,.3)}.lvsw[hidden]{display:none}nav .mode.menengah{display:none}.chips[hidden]{display:none}
+.lvsw{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:#eef2fb;border:1px solid #dde3f0;margin:16px 0 6px}.lvsw button{min-height:42px;padding:0 18px;border:0;border-radius:10px;background:transparent;font:800 14px Inter,sans-serif;color:#475569;cursor:pointer}.lvsw button[aria-pressed=true]{background:#1f4fd1;color:#fff;box-shadow:0 2px 6px rgba(31,79,209,.3)}.lvsw[hidden]{display:none}.ygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:14px 0 18px}.ytile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:16px;background:var(--card,#fff);border:1.5px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:transform .15s,border-color .15s}.ytile:hover,.ytile:focus-visible{transform:translateY(-2px);border-color:#1f4fd1}.ytile.on{border-color:#1f4fd1;box-shadow:0 0 0 3px #1f4fd122}.ytile .yic{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:2px}.ytile b{font:800 15px Inter,sans-serif;line-height:1.3}.ytile small{font-size:12px;color:var(--mut,#64748b);font-weight:700}.ytile .ygo{margin-top:auto;font-size:12px;font-weight:800;color:#1f4fd1}body.langgan #lvl,body.langgan #chips,body.langgan #subs{display:none!important}nav .mode.menengah{display:none}.chips[hidden]{display:none}
 .shelves{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:6px 22px}
 .shelf{margin-top:10px;min-width:0}
 .shelf h4{margin:0 0 8px;font:800 15px Inter,sans-serif;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -1368,16 +1368,14 @@ const drawCards = () => { ALLOW = ord(ALLOW); const lvs = ['rendah', 'menengah']
   if (!lvs.includes(LV)) LV = ALLOW.includes(S.k) ? lvOf(S.k) : lvs[0]; $('#lvl').hidden = lvs.length < 2;
   document.querySelectorAll('nav .mode').forEach(m => m.classList.toggle('menengah', LV === 'menengah'));   // Kelas biasa/cantum hanya untuk sekolah rendah
   $('#lvl').innerHTML = lvs.map(l => `<button type="button" data-lv="${l}" aria-pressed="${LV === l}">${LVN[l]}</button>`).join('');
-  const AL = ALLOW.filter(k => lvOf(k) === LV), gs = GRP.filter(g => AL.some(k => grp(k) === g)); if (!gs.includes(FG)) FG = '';
-  $('#chips').hidden = AL.length <= 6 || gs.length < 2;
-  $('#chips').innerHTML = ['', ...gs].map(g => `<button type="button" data-fg="${g}" aria-pressed="${FG === g}">${g || 'Semua'}</button>`).join('');
-  const ks = AL.filter(k => !FG || grp(k) === FG), g = new Map();
-  ks.forEach(k => { const n = SUBJ[k].pra ? 'Prasekolah' : SUBJ[k].nama; if (!g.has(n)) g.set(n, []); g.get(n).push(k); });
-  $('#subs').innerHTML = '<div class="shelves">' + [...g].map(([n, a]) => { const [c1, c2] = SUBJ[a[0]].ting ? ['#0f766e', '#134e4a'] : WARNA[n] || ['#475569', '#1e293b'];
-    return `<section class="shelf"><h4>${esc(SUBJ[a[0]].kd ? 'Boros Kadazandusun' : n)}<span class="hint">${a.length > 1 ? 'pilih tahun' : 'tekan buku'}</span></h4><div class="rak">${a.map(k => { const s = SUBJ[k];
-      return `<button class="bk" type="button" data-pick="${k}" style="--c1:${c1};--c2:${c2}" title="${esc(label(k))} · ${esc(s.desc)}"><span class="bkc"><svg class="cr" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice">${CORAK[n] || ''}</svg>
-        <span class="rb">${s.pra ? '4–6 tahun' : s.ting ? 'Tingkatan ' + s.ting : (s.kd ? 'Toun ' : 'Tahun ') + s.tahun}</span><span class="ic"><svg viewBox="0 0 48 48" width="34" height="34">${IKON[n] || IKON[s.nama] || ''}</svg></span>
-        <b>${esc(s.kd ? 'Boros Kadazandusun' : n)}</b><span class="top">${s.kur === 'KP2027' ? 'KP2027' : s.pra ? 'Prasekolah' : s.ting ? 'KSSM' : 'KSSR'}</span><span class="tick"></span></span></button>`; }).join('')}</div></section>`; }).join('') + '</div>' +
+  // Pilih tahun (tab), kemudian subjek dalam grid kad (tiada rak buku)
+  const AL = ALLOW.filter(k => lvOf(k) === LV), yr = k => SUBJ[k].pra ? 'Prasekolah' : SUBJ[k].ting ? 'Tingkatan ' + SUBJ[k].ting : 'Tahun ' + SUBJ[k].tahun;
+  const gs = ['Prasekolah', 'Tahun 1', 'Tahun 2', 'Tahun 3', 'Tahun 4', 'Tahun 5', 'Tahun 6', 'Tingkatan 4', 'Tingkatan 5'].filter(y => AL.some(k => yr(k) === y));
+  if (!gs.includes(FG)) FG = AL.includes(S.k) ? yr(S.k) : gs.find(y => /^(Tahun|Tingkatan)/.test(y)) || gs[0];
+  $('#chips').hidden = gs.length < 2;
+  $('#chips').innerHTML = gs.map(g => `<button type="button" data-fg="${g}" aria-pressed="${FG === g}">${g}</button>`).join('');
+  $('#subs').innerHTML = '<div class="ygrid">' + AL.filter(k => yr(k) === FG).map(k => { const s = SUBJ[k], n = s.pra ? 'Prasekolah' : s.nama, c1 = s.ting ? '#0f766e' : (WARNA[n] || ['#475569'])[0];
+      return `<button class="ytile${k === S.k ? ' on' : ''}" type="button" data-pick="${k}" title="${esc(label(k))} · ${esc(s.desc)}"><span class="yic" style="background:${c1}"><svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">${IKON[n] || IKON[s.nama] || ''}</svg></span><b>${esc(s.kd ? 'Boros Kadazandusun' : n)}</b><small>${s.kur === 'KP2027' ? 'KP2027' : s.pra ? 'Prasekolah' : s.ting ? 'KSSM' : 'KSSR'}</small><span class="ygo">Buka RPH →</span></button>`; }).join('') + '</div>' +
     `<div class="req2"><b>Subjek lain?</b> Subjek dan tahun lain ditambah mengikut permintaan. Mohon melalui halaman "Akaun saya".</div>`; };
 const drawSubj = () => { const lv = ALLOW.includes(S.k) ? lvOf(S.k) : LV, AL = ALLOW.filter(k => lvOf(k) === lv); $('#subj').innerHTML = GRP.filter(g => AL.some(k => grp(k) === g)).map(g => `<optgroup label="${g}">` + AL.filter(k => grp(k) === g).map(k => `<option value="${k}">${esc(label(k))} · ${esc(SUBJ[k].kur)}</option>`).join('') + '</optgroup>').join(''); $('#subj').value = S.k; };
 document.addEventListener('click', e => { const b = e.target.closest('[data-fg]'); if (!b) return; FG = b.dataset.fg; drawCards(); });
@@ -1605,7 +1603,7 @@ $('#fokus').addEventListener('click', e => { const b = e.target.closest('[data-o
 ['kelas','bil','m1','m2'].forEach(x => $('#' + x).addEventListener('input', e => { S[x] = e.target.value; if (x === 'bil') fill(); render(); drawYear(); }));
 document.querySelectorAll('[data-t]').forEach(t => t.addEventListener('input', () => { S.T[t.dataset.t] = t.value; render(); }));
 $('#regen').addEventListener('click', () => { fill(); render(); });
-$('#subs').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; setSubj(b.dataset.pick); $('#app').scrollIntoView({behavior:'smooth'}); });
+$('#subs').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; setSubj(b.dataset.pick); drawCards(); $('#app').scrollIntoView({behavior:'smooth'}); });
 $('#hDays').addEventListener('click', e => { const b = e.target.closest('[data-hd]'); if (!b) return; const d = yDays(), i = +b.dataset.hd, nx = d.includes(i) ? d.filter(x => x !== i) : [...d, i]; if (!nx.length) return; Y[S.k] = nx; saveY(); S.ov = null; drawDays(); drawFocus(); fill(); render(); drawYear(); });
 $('#yDays').addEventListener('click', e => { const b = e.target.closest('[data-yd]'); if (!b) return; const d = yDays(), i = +b.dataset.yd, nx = d.includes(i) ? d.filter(x => x !== i) : [...d, i]; if (!nx.length) return; Y[S.k] = nx; saveY(); S.ov = null; drawDays(); drawFocus(); fill(); render(); drawYear(); });
 document.querySelectorAll('.tabs [data-v]').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.tabs [data-v]').forEach(x => x.setAttribute('aria-selected', x === b)); $('#v-rph').hidden = b.dataset.v !== 'rph'; $('#v-rpt').hidden = b.dataset.v !== 'rpt'; if (b.dataset.v === 'rpt') drawRpt(); else fit(); }));
@@ -1660,6 +1658,12 @@ else if (new URLSearchParams(location.search).has('contoh')) (async () => {
   window.RPHAPP.allow(PAB.config.rph); window.RPHAPP.sample(); window.RPHAPP.setMeta({guru:p.nama, sek:p.sekolah});
 })();
 else PAB.gate(PAB.config.rph).then(p => { if (!p) return;
+  // Pelanggan: rak subjek diganti butang ke Laman Utama (subjek dipilih ikut tahun di sana)
+  document.body.classList.add('langgan');
+  { const sj = document.getElementById('subjek'), m = sj.querySelector('.mut'), a = document.createElement('a');
+    sj.querySelector('h2').textContent = 'Tukar mata pelajaran'; m.textContent = 'Semua mata pelajaran anda disusun mengikut tahun di Laman Utama.';
+    a.className = 'btn y'; a.href = 'index.html'; a.textContent = '← Laman Utama: pilih mata pelajaran'; a.style.cssText = 'display:inline-flex;margin:14px 0 4px'; m.after(a);
+    const nl = document.querySelector('nav .lk a[href="#subjek"]'); if (nl) { nl.textContent = 'Laman Utama'; nl.href = 'index.html'; } }
   window.RPHAPP.allow(PAB.config.rph.filter(k => PAB.access(p, k)));
   window.RPHAPP.setMeta({guru:p.nama, sek:p.sekolah});
   window.RPHAPP.setShare(async pages => {
