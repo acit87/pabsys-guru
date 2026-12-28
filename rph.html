@@ -124,7 +124,7 @@ footer{font-size:14px}
 @media(max-width:760px){.hero .in,.subs{grid-template-columns:minmax(0,1fr)}.book{height:250px}nav .lk{display:none}.sc{min-height:0}}
 @media(max-width:480px){.feat{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.pen{animation:wr 2.4s ease-in-out infinite alternate}@keyframes wr{to{transform:translate(-18px,6px) rotate(-4deg)}}}
-.lvsw{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:#eef2fb;border:1px solid #dde3f0;margin:16px 0 6px}.lvsw button{min-height:42px;padding:0 18px;border:0;border-radius:10px;background:transparent;font:800 14px Inter,sans-serif;color:#475569;cursor:pointer}.lvsw button[aria-pressed=true]{background:#1f4fd1;color:#fff;box-shadow:0 2px 6px rgba(31,79,209,.3)}.lvsw[hidden]{display:none}.panel.year[hidden],#rptPart[hidden],#v-rph[hidden]{display:none}.ygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:14px 0 18px}.ytile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:16px;background:var(--card,#fff);border:1.5px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:transform .15s,border-color .15s}.ytile:hover,.ytile:focus-visible{transform:translateY(-2px);border-color:#1f4fd1}.ytile.on{border-color:#1f4fd1;box-shadow:0 0 0 3px #1f4fd122}.ytile .yic{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:2px}.ytile b{font:800 15px Inter,sans-serif;line-height:1.3}.ytile small{font-size:12px;color:var(--mut,#64748b);font-weight:700}.ytile .ygo{margin-top:auto;font-size:12px;font-weight:800;color:#1f4fd1}body.langgan #lvl,body.langgan #chips,body.langgan #subs{display:none!important}nav .mode.menengah{display:none}.chips[hidden]{display:none}
+.lvsw{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:#eef2fb;border:1px solid #dde3f0;margin:16px 0 6px}.lvsw button{min-height:42px;padding:0 18px;border:0;border-radius:10px;background:transparent;font:800 14px Inter,sans-serif;color:#475569;cursor:pointer}.lvsw button[aria-pressed=true]{background:#1f4fd1;color:#fff;box-shadow:0 2px 6px rgba(31,79,209,.3)}.lvsw[hidden]{display:none}.lesen{margin-top:6px;padding-top:4px;border-top:1px dashed #cbd5e1;font-size:9px;color:#64748b;text-align:center;letter-spacing:.2px}.panel.year[hidden],#rptPart[hidden],#v-rph[hidden]{display:none}.ygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:14px 0 18px}.ytile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:16px;background:var(--card,#fff);border:1.5px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:transform .15s,border-color .15s}.ytile:hover,.ytile:focus-visible{transform:translateY(-2px);border-color:#1f4fd1}.ytile.on{border-color:#1f4fd1;box-shadow:0 0 0 3px #1f4fd122}.ytile .yic{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:2px}.ytile b{font:800 15px Inter,sans-serif;line-height:1.3}.ytile small{font-size:12px;color:var(--mut,#64748b);font-weight:700}.ytile .ygo{margin-top:auto;font-size:12px;font-weight:800;color:#1f4fd1}body.langgan #lvl,body.langgan #chips,body.langgan #subs{display:none!important}nav .mode.menengah{display:none}.chips[hidden]{display:none}
 .shelves{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:6px 22px}
 .shelf{margin-top:10px;min-width:0}
 .shelf h4{margin:0 0 8px;font:800 15px Inter,sans-serif;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -1404,7 +1404,12 @@ const drawUnit = () => { const L = cur();
 const refresh = (regen = true) => { drawWeeks(); drawDays(); drawUnit(); drawFocus(); if (regen) fill(); render(); };
 
 // ================= RPH A4 =================
-const meta = () => ({guru:P.guru, sek:P.sek, g:P.g, kelas:S.kelas, bil:S.bil, m1:S.m1, m2:S.m2});
+// Lesen: nama sekolah dikunci ikut akaun langganan + tanda lesen pada setiap RPH/RPT/Word
+let LESEN = null;
+const lesenTxt = () => LESEN ? `Dijana oleh eRPH Guru untuk ${LESEN.sek} · Lesen ${LESEN.jenis} 2027 · ${LESEN.id}` : '';
+const lesenHtml = () => LESEN ? `<div class="lesen">${esc(lesenTxt())}</div>` : '';
+const xmlE = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const meta = () => ({guru:P.guru, sek:LESEN ? LESEN.sek : P.sek, g:P.g, kelas:S.kelas, bil:S.bil, m1:S.m1, m2:S.m2});
 function pageHTML(L, T, dt, M) { const h = pageHTML0(L, T, dt, M); return SUBJ[L.k].ar ? `<div dir="rtl" class="rtl">${arFix(h)}</div>` : h; }
 function pageHTML0(L, T, dt, M) {
   const s = std(L), S0 = SUBJ[L.k];
@@ -1428,7 +1433,7 @@ function pageHTML0(L, T, dt, M) {
    <tr><td class="k">${tl(L.k, 'Pentaksiran')}</td><td>${esc(T.pen)}</td></tr>
    <tr><td class="k">${tl(L.k, 'Refleksi')}</td><td class="pre ref">${esc(T.ref)}</td></tr>
   </table>
-  <div class="ft"><div>${tl(L.k, 'Rujukan')}: ${S0.nodskp ? 'وثيقة المنهج للغة العربية للسنة الأولى (KP2027) لم تصدر بعد؛ يملأ المعلم المعايير' : S0.pra ? 'Dokumen Kurikulum Prasekolah 2026' : S0.kur === 'KP2027' ? (S0.en ? 'KP2027 Curriculum Document' : 'Dokumen Kurikulum KP2027') : S0.ting ? 'DSKP KSSM Matematik Tingkatan 4 dan 5 (BPK, 2018)' : 'DSKP KSSR (Semakan 2017)'}</div><div class="sig">${tl(L.k, 'Disediakan oleh')},<div>${esc(M.guru || '(Nama guru)')}</div></div></div>`;
+  <div class="ft"><div>${tl(L.k, 'Rujukan')}: ${S0.nodskp ? 'وثيقة المنهج للغة العربية للسنة الأولى (KP2027) لم تصدر بعد؛ يملأ المعلم المعايير' : S0.pra ? 'Dokumen Kurikulum Prasekolah 2026' : S0.kur === 'KP2027' ? (S0.en ? 'KP2027 Curriculum Document' : 'Dokumen Kurikulum KP2027') : S0.ting ? 'DSKP KSSM Matematik Tingkatan 4 dan 5 (BPK, 2018)' : 'DSKP KSSR (Semakan 2017)'}</div><div class="sig">${tl(L.k, 'Disediakan oleh')},<div>${esc(M.guru || '(Nama guru)')}</div></div></div>${lesenHtml()}`;
 }
 // Kecilkan tulisan secara berperingkat jika isi melebihi satu halaman A4
 const fitA4 = el => { el.classList.remove('sm', 'xs', 'xxs'); for (const c of ['sm', 'xs', 'xxs']) { if (el.scrollHeight <= el.clientHeight + 1) break; el.classList.remove('sm', 'xs', 'xxs'); el.classList.add(c); } };
@@ -1441,9 +1446,9 @@ const drawRpt = () => { $('#rptT').textContent = 'RPT 2027 · ' + label(S.k) + '
   drawYear(); };
 const rptPages = () => { const p = rptPages0(); return SUBJ[S.k].ar ? p.map(h => `<div dir="rtl" class="rtl">${arFix(h)}</div>`) : p; };
 // Muka RPT disusun ikut ketinggian sebenar (bukan bilangan baris tetap) supaya tiada baris terpotong dalam PDF
-const rptPg = (pg, pi, n) => `<div class="hd"><div><h4>${tl(S.k, 'RANCANGAN PENGAJARAN TAHUNAN 2027')}</h4><small>${esc(P.sek || 'Nama sekolah')} · ${esc(label(S.k))} · ${esc(SUBJ[S.k].kur)} · ${tl(S.k, 'Kumpulan')} ${P.g}</small></div><span class="tag">${tl(S.k, 'Muka')} ${pi + 1}/${n}</span></div>
+const rptPg = (pg, pi, n) => `<div class="hd"><div><h4>${tl(S.k, 'RANCANGAN PENGAJARAN TAHUNAN 2027')}</h4><small>${esc((LESEN ? LESEN.sek : P.sek) || 'Nama sekolah')} · ${esc(label(S.k))} · ${esc(SUBJ[S.k].kur)} · ${tl(S.k, 'Kumpulan')} ${P.g}</small></div><span class="tag">${tl(S.k, 'Muka')} ${pi + 1}/${n}</span></div>
   <table class="rt"><tr><th>${tl(S.k, 'Minggu')}</th><th>${tl(S.k, 'Tarikh')}</th><th>${unitLabel(S.k)}</th><th>${temaLabel(S.k)}</th><th>${tl(S.k, 'Standard pembelajaran')}</th></tr>${pg.map(r => r.cuti ? `<tr class="cuti"><td colspan="5">${esc(r.cuti)}</td></tr>` : r.off ? `<tr><td>M${r.n}</td><td>${r.d}</td><td colspan="3"><b>${esc(r.off)}</b></td></tr>` : `<tr><td>M${r.n}</td><td style="white-space:nowrap">${r.d}</td><td><b>${esc(r.a)}</b></td><td>${esc(r.b)}</td><td>${esc(r.sp)}</td></tr>`).join('')}</table>
-  <div class="ft"><div>${esc(SUBJ[S.k].kur)} · Takwim KPM 2027</div><div>${esc(P.guru || '')}</div></div>`;
+  <div class="ft"><div>${esc(SUBJ[S.k].kur)} · Takwim KPM 2027</div><div>${esc(P.guru || '')}</div></div>${lesenHtml()}`;
 const rptPages0 = () => { const rows = rptRows(S.k, P.g), pages = [], el = document.createElement('div'), ar = SUBJ[S.k].ar;
   el.className = 'a4'; el.style.cssText = 'position:fixed;left:-10000px;top:0'; document.body.appendChild(el);
   const fits = pg => { const h = rptPg(pg, 0, 9); el.innerHTML = ar ? `<div dir="rtl" class="rtl">${arFix(h)}</div>` : h; return el.scrollHeight <= el.clientHeight + 1; };
@@ -1530,14 +1535,18 @@ async function buildDocx(k, days, M) {
     para(run('Premium: RM299 satu sekolah setahun (semua subjek, guru tanpa had)', {b:true, sz:26}), {al:'center', after:300}) +
     para(run('Langgan di pabsys.my', {b:true, c:'C0392B', sz:36}), {al:'center'}); }
   const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
-  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W}"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="${W}"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>`.replace('<w:sectPr>', LESEN ? '<w:sectPr><w:footerReference xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" w:type="default" r:id="rIdF1"/>' : '<w:sectPr>');
+  const footer = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="${W}"><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:color w:val="777777"/><w:sz w:val="14"/></w:rPr><w:t xml:space="preserve">${xmlE(lesenTxt())}</w:t></w:r></w:p></w:ftr>`;
+  const core = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>eRPH Guru 2027</dc:title><dc:creator>eRPH Guru</dc:creator><cp:keywords>${xmlE(LESEN ? 'eRPH-' + LESEN.id : 'eRPH')}</cp:keywords><dc:description>${xmlE(lesenTxt() || 'eRPH Guru')}</dc:description></cp:coreProperties>`;
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="${W}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="ms-MY"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="40" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
   return zip([
-    {name:'[Content_Types].xml', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'},
-    {name:'_rels/.rels', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
-    {name:'word/_rels/document.xml.rels', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'[Content_Types].xml', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>'},
+    {name:'_rels/.rels', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>'},
+    {name:'word/_rels/document.xml.rels', data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdF1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>'},
     {name:'word/document.xml', data:doc},
-    {name:'word/styles.xml', data:styles}
+    {name:'word/styles.xml', data:styles},
+    {name:'word/footer1.xml', data:footer},
+    {name:'docProps/core.xml', data:core}
   ]);
 }
 
@@ -1614,7 +1623,9 @@ document.querySelectorAll('.tabs [data-v]').forEach(b => b.addEventListener('cli
 $('#rptTbl').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; S.w = +b.dataset.go; S.ov = null; document.querySelector('.tabs [data-v="rph"]').click(); refresh(); $('#app').scrollIntoView({behavior:'smooth'}); });
 new ResizeObserver(fit).observe(document.body);
 // Untuk versi berlangganan: hadkan subjek kepada yang dibeli
-window.RPHAPP = { subjek:Object.keys(SUBJ).map(k => ({kod:k, nama:label(k), kur:SUBJ[k].kur})), allow(list) { const a = Object.keys(SUBJ).filter(k => list.includes(k)); if (!a.length) return; ALLOW = a; drawCards(); drawSubj(); const h = location.hash.slice(1); if (ALLOW.includes(h)) { setSubj(h); setTimeout(() => $('#app').scrollIntoView({behavior:'smooth'}), 300); } else if (!ALLOW.includes(S.k)) setSubj(ALLOW[0]); },
+window.RPHAPP = { lesen(v) { LESEN = v; const sk = $('#sek'); sk.value = v.sek; sk.readOnly = true; sk.title = 'Nama sekolah dikunci mengikut akaun langganan';
+    sk.insertAdjacentHTML('afterend', '<small class="mut" style="display:block;margin-top:4px;font-size:12px">🔒 Dikunci mengikut akaun langganan</small>'); render(); drawRpt(); },
+  subjek:Object.keys(SUBJ).map(k => ({kod:k, nama:label(k), kur:SUBJ[k].kur})), allow(list) { const a = Object.keys(SUBJ).filter(k => list.includes(k)); if (!a.length) return; ALLOW = a; drawCards(); drawSubj(); const h = location.hash.slice(1); if (ALLOW.includes(h)) { setSubj(h); setTimeout(() => $('#app').scrollIntoView({behavior:'smooth'}), 300); } else if (!ALLOW.includes(S.k)) setSubj(ALLOW[0]); },
   setShare(fn) { SHARE = fn; },
   sample() { SAMPLE = true; const p = document.querySelector('#v-rpt .panel.year');
     p.querySelector('h3').textContent = 'Contoh RPH 1 minggu dalam Word (percuma)';
@@ -1664,6 +1675,7 @@ else if (new URLSearchParams(location.search).has('contoh')) (async () => {
 else PAB.gate(PAB.config.rph).then(p => { if (!p) return;
   // Pelanggan: rak subjek diganti butang ke Laman Utama (subjek dipilih ikut tahun di sana)
   document.body.classList.add('langgan');
+  if (!p.is_admin && p.sekolah) RPHAPP.lesen({sek: p.sekolah, jenis: (p.produk || []).includes('*') ? 'Premium' : 'Individu', id: String(p.id || '').replace(/-/g, '').slice(0, 8).toUpperCase()});
   { const sj = document.getElementById('subjek'), m = sj.querySelector('.mut'), a = document.createElement('a');
     sj.querySelector('h2').textContent = 'Tukar mata pelajaran'; m.textContent = 'Semua mata pelajaran anda disusun mengikut tahun di Laman Utama.';
     a.className = 'btn y'; a.href = 'index.html'; a.textContent = '← Laman Utama: pilih mata pelajaran'; a.style.cssText = 'display:inline-flex;margin:14px 0 4px'; m.after(a);
