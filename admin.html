@@ -2,8 +2,15 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>eRPH Guru — Admin</title>
+<!-- iPhone: Kongsi → Tambah ke Skrin Utama, dibuka seperti aplikasi -->
+<link rel="apple-touch-icon" href="admin-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="eRPH Admin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#141b2d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -11,7 +18,7 @@
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--card)}
 h1{font:900 30px Nunito,sans-serif;margin:0}
-.top{background:var(--ink);color:#fff;padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.top{background:var(--ink);color:#fff;padding:calc(18px + env(safe-area-inset-top)) max(4vw,16px) 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .top a{color:#fff;font-weight:700}
 main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 60px}
 .rs{display:inline-block;margin-top:6px;font-weight:700;color:#005abb}
