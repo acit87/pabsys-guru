@@ -28,7 +28,8 @@ const PAB_CONFIG = {
     mz3: 'eRPH Pendidikan Muzik Tahun 3',
     kd1: 'eRPH Bahasa Kadazandusun Tahun 1', kd2: 'eRPH Bahasa Kadazandusun Tahun 2', kd3: 'eRPH Bahasa Kadazandusun Tahun 3',
     pi1: 'eRPH Pendidikan Islam Tahun 1', pi2: 'eRPH Pendidikan Islam Tahun 2', pi3: 'eRPH Pendidikan Islam Tahun 3', pi4: 'eRPH Pendidikan Islam Tahun 4', pi5: 'eRPH Pendidikan Islam Tahun 5', pi6: 'eRPH Pendidikan Islam Tahun 6',
-    ba1: 'eRPH Bahasa Arab Tahun 1', ba2: 'eRPH Bahasa Arab Tahun 2', ba3: 'eRPH Bahasa Arab Tahun 3', ba4: 'eRPH Bahasa Arab Tahun 4', ba5: 'eRPH Bahasa Arab Tahun 5', ba6: 'eRPH Bahasa Arab Tahun 6',
+    // ba1 (Bahasa Arab Tahun 1, KP2027) disembunyikan sehingga DSKP diterbitkan
+    ba2: 'eRPH Bahasa Arab Tahun 2', ba3: 'eRPH Bahasa Arab Tahun 3', ba4: 'eRPH Bahasa Arab Tahun 4', ba5: 'eRPH Bahasa Arab Tahun 5', ba6: 'eRPH Bahasa Arab Tahun 6',
     sj4: 'eRPH Sejarah Tahun 4', sj5: 'eRPH Sejarah Tahun 5', sj6: 'eRPH Sejarah Tahun 6',
     pj6: 'eRPH Pendidikan Jasmani Tahun 6', pk6: 'eRPH Pendidikan Kesihatan Tahun 6',
     mz6: 'eRPH Pendidikan Muzik Tahun 6', mz2: 'eRPH Pendidikan Muzik Tahun 2', mz5: 'eRPH Pendidikan Muzik Tahun 5',
@@ -60,7 +61,7 @@ const PAB_CONFIG = {
   pem: ['pmbm', 'pmmt'],
   cantum: ['cbm23', 'cbm45', 'cbi23', 'cbi45', 'cmt23', 'cmt45', 'csn23', 'csn45', 'cpi23', 'cpi45', 'csj45', 'crbt45', 'cpj23', 'cpj45', 'cpk23', 'cpk45', 'cmz23', 'cpsv23', 'cpsv45'],   // Kelas bercantum (SKM), dibuka dalam cantum.html   // Program Pemulihan Khas, dibuka dalam pemulihan.html
   bayar: { fpx: false, tng: true },   // SEMENTARA: ToyyibPay (FPX + DuitNow QR) diselenggara → guna DuitNow QR manual (TNG). Tukar balik kepada { fpx: true, tng: false } bila ToyyibPay pulih.
-  rph: ['pra', 'bm1', 'bm2', 'bm3', 'bm4', 'bm5', 'bm6', 'bi1', 'bi2', 'bi3', 'bi4', 'bi5', 'bi6', 'mt1', 'mt2', 'mt3', 'mt4', 'mt5', 'mt6', 'am1', 'sn2', 'sn3', 'sn4', 'sn5', 'sn6', 'psv2', 'mo1', 'mo2', 'mo3', 'mz3', 'kd1', 'kd2', 'kd3', 'pi1', 'pi2', 'pi3', 'pi4', 'pi5', 'pi6', 'ba1', 'ba2', 'ba3', 'ba4', 'ba5', 'ba6', 'sj4', 'sj5', 'sj6', 'pj6', 'pk6', 'mz6', 'psv6', 'mo4', 'mo5', 'kd4', 'kd5', 'kd6', 'mz2', 'mz5', 'pj1', 'pj2', 'pj3', 'pj4', 'pk2', 'pk3', 'pk4', 'psv3', 'psv4', 'psv5', 'rbt4', 'mo6', 'mz4', 'rbt5', 'rbt6', 'pj5', 'pk5', 'f5mt']   // kod produk yang dibuka dalam rph.html
+  rph: ['pra', 'bm1', 'bm2', 'bm3', 'bm4', 'bm5', 'bm6', 'bi1', 'bi2', 'bi3', 'bi4', 'bi5', 'bi6', 'mt1', 'mt2', 'mt3', 'mt4', 'mt5', 'mt6', 'am1', 'sn2', 'sn3', 'sn4', 'sn5', 'sn6', 'psv2', 'mo1', 'mo2', 'mo3', 'mz3', 'kd1', 'kd2', 'kd3', 'pi1', 'pi2', 'pi3', 'pi4', 'pi5', 'pi6', 'ba2', 'ba3', 'ba4', 'ba5', 'ba6', 'sj4', 'sj5', 'sj6', 'pj6', 'pk6', 'mz6', 'psv6', 'mo4', 'mo5', 'kd4', 'kd5', 'kd6', 'mz2', 'mz5', 'pj1', 'pj2', 'pj3', 'pj4', 'pk2', 'pk3', 'pk4', 'psv3', 'psv4', 'psv5', 'rbt4', 'mo6', 'mz4', 'rbt5', 'rbt6', 'pj5', 'pk5', 'f5mt']   // kod produk yang dibuka dalam rph.html
 };
 
 (function () {
