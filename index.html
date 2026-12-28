@@ -68,6 +68,7 @@ input:not([type=checkbox]):focus{outline:none;border-color:var(--gold);box-shado
 .small{font-size:13px;color:var(--mut);margin:10px 0 0}
 
 /* pilihan subjek: rak buku */
+.lvsw{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:#eef2fb;border:1px solid #dde3f0;margin:16px 0 6px}.lvsw button{min-height:42px;padding:0 18px;border:0;border-radius:10px;background:transparent;font:800 14px Inter,sans-serif;color:#475569;cursor:pointer}.lvsw button[aria-pressed=true]{background:#1f4fd1;color:#fff;box-shadow:0 2px 6px rgba(31,79,209,.3)}.lvsw[hidden]{display:none}
 .shelves{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:6px 22px}
 .shelf{margin-top:10px;min-width:0}
 .shelf h4{margin:0 0 8px;font:800 15px Inter,sans-serif;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -617,26 +618,33 @@ const CORAK = {
   'Reka Bentuk dan Teknologi': '<g fill="none" stroke="#7dd3fc" stroke-opacity=".25" stroke-width="1"><path d="M0 20h120M0 40h120M0 60h120M0 80h120M0 100h120M0 120h120M0 140h120M20 0v160M40 0v160M60 0v160M80 0v160M100 0v160"/><circle cx="90" cy="124" r="18" stroke-width="2"/></g>',
   'Bahasa Kadazandusun': '<g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2"><path d="M0 20l15 15 15-15 15 15 15-15 15 15 15-15 15 15 15-15M0 140l15 15 15-15 15 15 15-15 15 15 15-15 15 15 15-15"/></g>'
 };
+// Sekolah rendah dan sekolah menengah dipaparkan berasingan (butang tukar), tidak bercampur
+const MEN = / \(Menengah\)$/, nmS = s => s.replace(MEN, ''), wrnS = s => MEN.test(s) ? ['#0f766e', '#134e4a'] : WARNA[s] || ['#475569', '#1e293b'];
+const lvSplit = (g, render) => { const r = [...g].filter(([s]) => !MEN.test(s)), m = [...g].filter(([s]) => MEN.test(s)), sh = a => '<div class="shelves">' + a.map(render).join('') + '</div>';
+  if (!m.length || !r.length) return sh([...g]);
+  return `<div class="lvsw" role="group" aria-label="Peringkat sekolah"><button type="button" data-lvb="rendah" aria-pressed="true">Sekolah Rendah</button><button type="button" data-lvb="menengah" aria-pressed="false">Sekolah Menengah</button></div><div data-lvp="rendah">${sh(r)}</div><div data-lvp="menengah" hidden>${sh(m)}</div>`; };
+document.addEventListener('click', e => { const b = e.target.closest('[data-lvb]'); if (!b) return; const w = b.parentElement.parentElement;
+  w.querySelectorAll(':scope > .lvsw [data-lvb]').forEach(x => x.setAttribute('aria-pressed', x === b)); w.querySelectorAll(':scope > [data-lvp]').forEach(p => p.hidden = p.dataset.lvp !== b.dataset.lvb); });
 const chips = (id, keys, sel = []) => { const g = new Map();
   [...keys].sort((a, b) => ORD(a) - ORD(b)).forEach(k => { const [s, l] = nameOf(k); if (!g.has(s)) g.set(s, []); g.get(s).push([k, l]); });
   g.forEach(a => a.sort((x, y) => (parseInt(x[1].replace(/\D/g, '')) || 0) - (parseInt(y[1].replace(/\D/g, '')) || 0)));
-  $(id).innerHTML = '<div class="shelves">' + [...g].map(([s, a]) => { const [c1, c2] = WARNA[s] || ['#475569', '#1e293b'];
+  $(id).innerHTML = lvSplit(g, ([s0, a]) => { const [c1, c2] = wrnS(s0), s = nmS(s0);
     return `<section class="shelf"><h4>${P.esc(s)}<span class="hint">${a.length > 1 ? 'tekan buku tahun yang anda ajar' : 'tekan buku untuk pilih'}</span></h4><div class="rak">${a.map(([k, l]) => `
-      <label class="bk" style="--c1:${c1};--c2:${c2}"><input type="checkbox" value="${k}" ${sel.includes(k) ? 'checked' : ''} aria-label="${P.esc(s + (l === s ? '' : ' ' + l))}">
+      <label class="bk" style="--c1:${c1};--c2:${c2}"><input type="checkbox" value="${k}" ${sel.includes(k) ? 'checked' : ''} aria-label="${P.esc(s + (l === s0 ? '' : ' ' + l))}">
         <span class="bkc" aria-hidden="true"><svg class="cr" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice">${CORAK[s] || ''}</svg>
-          <span class="rb">${P.esc(l === s ? (s === 'Prasekolah' ? '4–6 tahun' : l) : l)}</span>
+          <span class="rb">${P.esc(l === s0 ? (s === 'Prasekolah' ? '4–6 tahun' : l) : l)}</span>
           <span class="ic"><svg viewBox="0 0 48 48" width="34" height="34">${IKON[s] || ''}</svg></span>
           <b>${P.esc(s)}</b>
           <span class="top">eRPH 2027</span>
-          <span class="tick"></span></span></label>`).join('')}</div></section>`; }).join('') + '</div>'; };
+          <span class="tick"></span></span></label>`).join('')}</div></section>`; }); };
 const shelfOpen = keys => { const g = new Map();
   [...keys].sort((a, b) => ORD(a) - ORD(b)).forEach(k => { const [s, l] = nameOf(k); if (!g.has(s)) g.set(s, []); g.get(s).push([k, l]); });
   g.forEach(a => a.sort((x, y) => (parseInt(x[1].replace(/\D/g, '')) || 0) - (parseInt(y[1].replace(/\D/g, '')) || 0)));
-  return '<div class="shelves">' + [...g].map(([s, a]) => { const [c1, c2] = WARNA[s] || ['#475569', '#1e293b'];
+  return lvSplit(g, ([s0, a]) => { const [c1, c2] = wrnS(s0), s = nmS(s0);
     return `<section class="shelf"><h4>${P.esc(s)}<span class="hint">tekan untuk buka</span></h4><div class="rak">${a.map(([k, l]) => `
       <a class="bk on" href="${/^ppk/.test(k) ? 'ppk.html' : /^pm(bm|mt)$/.test(k) ? 'pemulihan.html' : /^c(bm|bi|mt|sn|pi|sj|rbt|pj|pk|mz|psv)\d\d$/.test(k) ? 'cantum.html' : 'rph.html'}#${k}" style="--c1:${c1};--c2:${c2};text-decoration:none;color:inherit"><span class="bkc"><svg class="cr" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice">${CORAK[s] || ''}</svg>
-        <span class="rb">${P.esc(l === s ? (s === 'Prasekolah' ? '4–6 tahun' : l) : l)}</span><span class="ic"><svg viewBox="0 0 48 48" width="34" height="34">${IKON[s] || ''}</svg></span>
-        <b>${P.esc(s)}</b><span class="top">Buka eRPH</span><span class="tick"></span></span></a>`).join('')}</div></section>`; }).join('') + '</div>'; };
+        <span class="rb">${P.esc(l === s0 ? (s === 'Prasekolah' ? '4–6 tahun' : l) : l)}</span><span class="ic"><svg viewBox="0 0 48 48" width="34" height="34">${IKON[s] || ''}</svg></span>
+        <b>${P.esc(s)}</b><span class="top">Buka eRPH</span><span class="tick"></span></span></a>`).join('')}</div></section>`; }); };
 const picked = id => [...document.querySelectorAll(id + ' input:checked')].map(x => x.value);
 chips('#pk2', Object.keys(P.config.produk));
 
