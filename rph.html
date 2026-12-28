@@ -204,7 +204,7 @@ footer{font-size:14px}
   <p class="mut" style="margin-top:6px">Setiap subjek sudah ada RPT 2027 lengkap yang disusun ikut minggu persekolahan.</p>
   <div class="chips" id="chips" role="group" aria-label="Tapis subjek"></div>
   <div class="subs" id="subs"></div>
-  <div class="note"><b>Kurikulum yang digunakan:</b> Prasekolah menggunakan Kurikulum Prasekolah 2026. Tahun 1 menggunakan Kurikulum Persekolahan 2027 (Dokumen Kurikulum KP2027) mulai 2027; Sains Tahun 1 digantikan oleh Alam dan Manusia: Pembelajaran Bersepadu. Tahun 2 hingga Tahun 6 masih menggunakan KSSR (Semakan 2017). Kod SK/SP mengikut dokumen rasmi, tetapi pernyataan SP diringkaskan. Semak dokumen kurikulum untuk pernyataan penuh.</div>
+  <div class="note"><b>Kurikulum yang digunakan:</b> Prasekolah menggunakan Kurikulum Prasekolah 2026. Tahun 1 menggunakan Kurikulum Persekolahan 2027 (Dokumen Kurikulum KP2027) mulai 2027; Sains Tahun 1 digantikan oleh Alam dan Manusia: Pembelajaran Bersepadu. Tahun 2 hingga Tahun 6 masih menggunakan KSSR (Semakan 2017). Matematik Tingkatan 5 (sekolah menengah) menggunakan DSKP KSSM Matematik Tingkatan 4 dan 5. Kod SK/SP mengikut dokumen rasmi, tetapi pernyataan SP diringkaskan. Semak dokumen kurikulum untuk pernyataan penuh.</div>
 </div></section>
 
 <section class="band" id="cara" style="padding-top:0"><div class="in">
@@ -1402,7 +1402,7 @@ function pageHTML0(L, T, dt, M) {
    <tr><td class="k">${tl(L.k, 'Pentaksiran')}</td><td>${esc(T.pen)}</td></tr>
    <tr><td class="k">${tl(L.k, 'Refleksi')}</td><td class="pre ref">${esc(T.ref)}</td></tr>
   </table>
-  <div class="ft"><div>${tl(L.k, 'Rujukan')}: ${S0.nodskp ? 'وثيقة المنهج للغة العربية للسنة الأولى (KP2027) لم تصدر بعد؛ يملأ المعلم المعايير' : S0.pra ? 'Dokumen Kurikulum Prasekolah 2026' : S0.kur === 'KP2027' ? (S0.en ? 'KP2027 Curriculum Document' : 'Dokumen Kurikulum KP2027') : 'DSKP KSSR (Semakan 2017)'}</div><div class="sig">${tl(L.k, 'Disediakan oleh')},<div>${esc(M.guru || '(Nama guru)')}</div></div></div>`;
+  <div class="ft"><div>${tl(L.k, 'Rujukan')}: ${S0.nodskp ? 'وثيقة المنهج للغة العربية للسنة الأولى (KP2027) لم تصدر بعد؛ يملأ المعلم المعايير' : S0.pra ? 'Dokumen Kurikulum Prasekolah 2026' : S0.kur === 'KP2027' ? (S0.en ? 'KP2027 Curriculum Document' : 'Dokumen Kurikulum KP2027') : S0.ting ? 'DSKP KSSM Matematik Tingkatan 4 dan 5 (BPK, 2018)' : 'DSKP KSSR (Semakan 2017)'}</div><div class="sig">${tl(L.k, 'Disediakan oleh')},<div>${esc(M.guru || '(Nama guru)')}</div></div></div>`;
 }
 // Kecilkan tulisan secara berperingkat jika isi melebihi satu halaman A4
 const fitA4 = el => { el.classList.remove('sm', 'xs', 'xxs'); for (const c of ['sm', 'xs', 'xxs']) { if (el.scrollHeight <= el.clientHeight + 1) break; el.classList.remove('sm', 'xs', 'xxs'); el.classList.add(c); } };
