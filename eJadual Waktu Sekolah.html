@@ -326,6 +326,10 @@ table.pk{height:auto;width:100%;table-layout:fixed}
 .gab{display:grid;gap:6px;margin-top:12px}.gab>div{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--bad) 9%,var(--card));border-left:4px solid var(--bad)}.gab span{flex:1}.gab b{display:block;font-size:14px}.gab small{color:var(--mut);font-size:12px}.gab .btn{min-height:34px;padding:4px 10px}
 .gset summary{cursor:pointer}.gk{display:grid;gap:2px;max-height:220px;overflow:auto}.gk label{display:flex;gap:8px;align-items:center;font-size:13px;padding:3px 0}.gk input{min-height:0;width:18px;height:18px}
 .gc{overflow:auto;padding:16px}.gc .wct .btn{min-height:40px}
+.gstep{display:flex;align-items:center;gap:8px;font-size:14px}.gstep i{font-style:normal;width:22px;height:22px;border-radius:50%;background:#0d4a3a;color:#fff;display:grid;place-items:center;font-size:12px;flex:none}
+.gjana .gjb{width:100%;justify-content:center;margin-top:10px;padding:14px;font-size:16px}.gjana small{display:block;color:var(--mut);margin-top:8px;font-size:12px}
+.gjb{background:#f4b400;color:#1d1d1d;border-color:#d99e00;font-weight:800}.gjb:hover:not(:disabled){background:#ffc61a}.gjb:disabled{opacity:.45}.gjb.sm{padding:4px 10px;margin:0 4px}
+.gbanner{background:#fff4d6;border:1px solid #f4b400;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:14px;line-height:2}
 .gsum{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.gsum small{color:var(--mut);font-size:12px;flex:1 1 300px}
 .gtab td small{display:block;color:var(--mut);font-size:12px}.gtab tr.need{background:color-mix(in srgb,var(--bad) 7%,var(--card))}.gtab select{width:100%;min-height:40px}.gtab select.man{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
 .gtab .mn{color:#8a6a00}.gtab .au{color:var(--ok)}
@@ -1341,14 +1345,15 @@ function vGanti(){const g=GS(),iso=GD,d=dayIdx(iso),A=absOn(iso),rows=gRows(iso)
       if(absAt(iso,t.id,s))return pre+'<td class="th" title="Tidak hadir">TH</td>';const rx=rel.find(([,x])=>s>=x.s&&s<x.s+(x.len||1));if(rx)return pre+`<td class="gt" title="Ganti ${esc(rx[1].k)}">${esc(rx[1].k)}</td>`;
       const pid=TO[t.id]?.[d+'_'+s];if(pid){const l=L(P(pid).lessonId);return pre+`<td class="aj" title="${esc(mOf(l)?.name)} · ${esc(kNames(l))}">${esc(mOf(l)?.code)}</td>`}return pre+'<td class="ks"></td>'}).join('')}<td class="n">${rel.reduce((a,[,x])=>a+(x.len||1),0)||''}</td></tr>`}).join('')}</tbody></table>`;
   return `<div class="gb"><aside class="gl">
-<div class="card"><label class="f">Tarikh<input type="date" data-g="date" value="${iso}"></label><b style="display:block;margin-top:8px">${esc(fmtD(iso))}</b>${d<0?'<small style="color:var(--bad)">Bukan hari persekolahan dalam jadual.</small>':`<small style="color:var(--mut)">${daySlots(d)} waktu · ${A.length} guru tidak hadir</small>`}</div>
-<div class="card"><b>Guru tidak hadir</b>
+<div class="card"><b class="gstep"><i>1</i>Pilih tarikh</b><label class="f">Tarikh<input type="date" data-g="date" value="${iso}"></label><b style="display:block;margin-top:8px">${esc(fmtD(iso))}</b>${d<0?'<small style="color:var(--bad)">Bukan hari persekolahan dalam jadual.</small>':`<small style="color:var(--mut)">${daySlots(d)} waktu · ${A.length} guru tidak hadir</small>`}</div>
+<div class="card"><b class="gstep"><i>2</i>Tambah guru tidak hadir</b>
 <label class="f">Nama guru<select id="gT"><option value="">— Pilih guru —</option>${S.teachers.map(t=>`<option value="${t.id}" ${A.some(a=>a.g===t.id)?'disabled':''}>${esc(t.name)}</option>`).join('')}</select></label>
 <label class="f">Sebab<select id="gSb">${SEBAB.map(s=>`<option>${esc(s)}</option>`).join('')}</select></label>
 <label class="f">Masa tidak hadir<select id="gMs">${Object.entries(MASA).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label><label class="f">Hingga tarikh <small>(pilihan · kursus / cuti beberapa hari)</small><input type="date" id="gHg" min="${iso}"></label>
 <label class="f">Catatan <small>(pilihan)</small><input id="gCt" maxlength="80" placeholder="cth. Kursus PdP Digital, PPD"></label>
-<button class="btn p" data-a="gAdd" style="width:100%;justify-content:center;margin-top:10px" ${d<0?'disabled':''}>+ Tambah & agih guru ganti</button>
+<button class="btn" data-a="gAdd" style="width:100%;justify-content:center;margin-top:10px" ${d<0?'disabled':''}>+ Tambah guru tidak hadir</button><small style="display:block;color:var(--mut);margin-top:6px;font-size:12px">Ulang untuk setiap guru yang tidak hadir.</small>
 <div class="gab">${A.length?A.map(a=>`<div><span><b>${esc(tName(a.g))}</b><small>${esc(a.sebab)}${a.masa&&a.masa!=='penuh'?' · '+MASA[a.masa]:''}${a.cat?' · '+esc(a.cat):''}</small></span><button class="btn d" data-a="gDel" data-id="${a.id}" title="Buang">✕</button></div>`).join(''):'<p class="lead" style="margin:8px 0 0;font-size:13px">Tiada guru tidak hadir pada tarikh ini.</p>'}</div></div>
+<div class="card gjana"><b class="gstep"><i>3</i>Jana guru ganti</b><button class="btn gjb" data-a="gAuto" ${rows.length?'':'disabled'}>⚡ JANA GURU GANTI</button><small>${!A.length?'Tambah guru tidak hadir dahulu.':!rows.length?'Guru tidak hadir tiada kelas pada waktu itu.':kos?kos+' kelas belum ada guru ganti — tekan butang di atas.':'✓ Semua kelas sudah ada guru ganti. Tekan sekali lagi untuk jana semula (pilihan yang anda ubah sendiri dikekalkan).'}</small></div>
 <details class="card gset"><summary><b>⚙ Tetapan guru ganti</b></summary>
 <label class="f" style="margin-top:10px">Maksimum masa ganti seorang guru sehari<input type="number" min="1" max="10" data-g="maxDay" value="${g.cfg.maxDay}"></label>
 <p class="lead" style="margin:10px 0 4px;font-size:13px">Tidak diagih secara automatik (cth. Guru Besar, PK):</p>
@@ -1356,21 +1361,22 @@ function vGanti(){const g=GS(),iso=GD,d=dayIdx(iso),A=absOn(iso),rows=gRows(iso)
 </aside>
 <section class="gc">
 <div class="wct"><h2>Jadual Guru Ganti</h2><span>${esc(fmtD(iso))}</span><span class="sp" style="flex:1"></span>
-<button class="btn a" data-a="gAuto" ${rows.length?'':'disabled'}>⚡ Agih semula automatik</button><button class="btn p" data-a="gPv" data-k="harian" ${rows.length?'':'disabled'}>🖨 Cetak / PDF</button></div>
+<button class="btn a" data-a="gAuto" ${rows.length?'':'disabled'}>⚡ Jana guru ganti</button><button class="btn p" data-a="gPv" data-k="harian" ${rows.length&&!kos?'':'disabled'} title="Langkah 4">🖨 Cetak / PDF</button></div>
+${rows.length&&kos?`<div class="gbanner">⚠ <b>${kos} kelas belum ada guru ganti.</b> Tekan <button class="btn gjb sm" data-a="gAuto">⚡ JANA GURU GANTI</button> untuk agih secara automatik, atau pilih sendiri dalam senarai di bawah.</div>`:''}
 ${rows.length?`<div class="gsum"><span class="pill" style="background:#e3f2ec;color:#0d4a3a">${ok} diganti</span>${kos?`<span class="pill" style="background:#fde2e2;color:#a32020">${kos} belum ada guru ganti</span>`:''}<span class="pill" style="background:var(--bg)">${rows.reduce((a,r)=>a+r.p.len,0)} masa terlibat</span><small>Agihan automatik memilih guru yang <b>kosong</b> pada waktu itu, paling sedikit ganti hari ini & bulan ini, dan mengutamakan guru yang mengenali kelas. Ubah sendiri melalui senarai pilihan.</small></div>
 <div class="card" style="padding:0;overflow:auto"><table class="t gtab"><thead><tr><th>Waktu</th><th>Kelas</th><th>Mata pelajaran</th><th>Guru tidak hadir</th><th style="min-width:280px">Guru ganti</th></tr></thead><tbody>${rows.map(r=>{const x=asg[r.p.id]||{},m=M(r.l.subjectId);return `<tr class="${!x.t?'need':''}"><td><b>${r.p.s+1}${r.p.len>1?'–'+(r.p.s+r.p.len):''}</b><small>${(([a,b])=>hm(a)+'–'+hm(b))(ivl(r.l,r.p.d,r.p.s,r.p.len))}</small></td><td><b>${esc(kNames(r.l))}</b></td><td><span class="pill" style="background:${m.color};color:${inkOn(m.color)}">${esc(m.code)}</span> <small>${esc(m.name)}</small></td><td>${esc(tName(r.tid||r.l.teacherId))}<small>${esc(r.a.sebab)}</small></td>
 <td><select data-gs="${r.p.id}" class="${x.m?'man':''}">${opt(r)}</select>${x.m?'<small class="mn">✎ dipilih sendiri</small>':x.t?'<small class="au">⚡ automatik</small>':''}</td></tr>`}).join('')}</tbody></table></div>`
-:`<div class="card empty">${d<0?'Pilih tarikh hari persekolahan.':A.length?'Guru yang tidak hadir tiada kelas pada waktu tersebut.':'Tambah guru yang tidak hadir di panel kiri. Sistem akan mengagihkan guru ganti secara automatik berdasarkan kekosongan jadual setiap guru.'}</div>`}
+:`<div class="card empty">${d<0?'Pilih tarikh hari persekolahan.':A.length?'Guru yang tidak hadir tiada kelas pada waktu tersebut.':'<b>Cara guna:</b> ① pilih tarikh → ② tambah guru yang tidak hadir di panel kiri → ③ tekan <b>⚡ JANA GURU GANTI</b> → ④ semak & tekan <b>🖨 Cetak / PDF</b>.'}</div>`}
 ${d>=0?`<h3 class="gh">Kekosongan guru · ${esc(S.cfg.days[d])}</h3><div class="gml"><span><i class="ks"></i>Kosong</span><span><i class="aj"></i>Mengajar</span><span><i class="gt"></i>Ganti</span><span><i class="th"></i>Tidak hadir</span></div><div class="card" style="padding:0;overflow:auto">${mtx}</div>`:''}
 <h3 class="gh">Laporan</h3><div class="card grep"><label class="f">Bulan<input type="month" data-g="month" value="${GMON}"></label>
 <button class="btn" data-a="gPv" data-k="bulan">📊 Ringkasan guru ganti bulanan</button><button class="btn" data-a="gPv" data-k="rekod">📋 Rekod guru tidak hadir</button><button class="btn" data-a="gPv" data-k="semua">🗂 Semua jadual ganti bulan ini</button><button class="btn" data-a="gXlsx">⬇ Excel laporan bulanan</button></div>
 </section></div>`}
 function gAdd(){const tid=$('gT').value,sb=$('gSb').value,ms=$('gMs').value,hg=$('gHg').value,ct=$('gCt').value.trim();if(!tid){toast('Pilih nama guru dahulu',1);return}
   const g=GS(),dates=[];const end=hg&&hg>GD?hg:GD;for(let x=dOf(GD);isoOf(x)<=end&&dates.length<60;x.setDate(x.getDate()+1)){const i=isoOf(x);if(dayIdx(i)>-1)dates.push(i)}
-  let n=0;dates.forEach(i=>{if(g.abs.some(a=>a.t===i&&a.g===tid))return;g.abs.push({id:uid(),t:i,g:tid,sebab:sb,masa:ms,cat:ct});gAuto(i,false);n++});
+  let n=0;dates.forEach(i=>{if(g.abs.some(a=>a.t===i&&a.g===tid))return;g.abs.push({id:uid(),t:i,g:tid,sebab:sb,masa:ms,cat:ct});n++});
   save();render();const rows=gRows(GD),kos=rows.filter(r=>!gGet(GD)[r.p.id]?.t).length;
-  toast(`✓ ${tName(tid)} ditanda tidak hadir${n>1?' ('+n+' hari)':''} · ${rows.length} kelas diagih${kos?' · '+kos+' belum ada guru kosong':''}`,kos>0)}
-function gDel(id){const g=GS(),a=g.abs.find(x=>x.id===id);if(!a)return;g.abs=g.abs.filter(x=>x!==a);const asg=gAsg(a.t);Object.keys(asg).forEach(pid=>{if(asg[pid].g===a.g)delete asg[pid]});gAuto(a.t,false);save();render();toast('Dibuang')}
+  toast(`✓ ${tName(tid)} ditanda tidak hadir${n>1?' ('+n+' hari)':''} · ${rows.length} kelas perlu diganti. Tambah guru lain atau tekan ⚡ JANA GURU GANTI`)}
+function gDel(id){const g=GS(),a=g.abs.find(x=>x.id===id);if(!a)return;g.abs=g.abs.filter(x=>x!==a);const asg=gAsg(a.t);Object.keys(asg).forEach(pid=>{if(asg[pid].g===a.g)delete asg[pid]});if(!Object.keys(asg).length)delete g.asg[a.t];save();render();toast('Dibuang')}
 /* laporan ganti */
 const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o.length?o:[[]]};
 const pr=(cols,rows,cls='')=>`<table class="ppr ${cls}"><thead><tr>${cols.map(c=>`<th${c[1]?` style="width:${c[1]}"`:''}>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}" style="text-align:center;color:#7a8a84;padding:30px">Tiada rekod</td></tr>`}</tbody></table>`;
@@ -1657,7 +1663,7 @@ document.addEventListener('click',e=>{
   else if(a==='impRun'){$('dlg').classList.remove('show');applyImp(b.dataset.m)}
   else if(a==='gAdd')gAdd();
   else if(a==='gDel')gDel(id);
-  else if(a==='gAuto'){const n=gAuto(GD,true);render();toast(`⚡ ${n} kelas diagih semula (pilihan manual dikekalkan)`)}
+  else if(a==='gAuto'){const n=gAuto(GD,true);render();const k=gRows(GD).filter(r=>!gGet(GD)[r.p.id]?.t).length;toast(`⚡ Guru ganti dijana untuk ${n} kelas`+(k?` · ${k} tiada guru kosong — pilih sendiri`:' · semak & cetak'),k>0)}
   else if(a==='gPv')gOpenPV(b.dataset.k);
   else if(a==='gXlsx')gXlsx();
 });
