@@ -70,6 +70,8 @@ dialog#pilDlg{border:0;border-radius:20px;padding:18px 20px;width:min(860px,calc
 .pilRes{border:1px solid #e3e7f0;border-radius:12px;padding:10px 12px;background:#fbfaf5;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.pilRes input,.pilRes select{min-height:36px;padding:4px 8px}.pilRes .bx{font-weight:700;display:flex;gap:6px;align-items:center}.pilRes .bx input{width:18px;height:18px;min-height:0}.pilRes small{flex-basis:100%;color:var(--mut)}
 .pilBot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.pilBot input{min-height:36px;padding:4px 8px}#pilN{font-weight:700;color:var(--mut)}
 @media(max-width:700px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+details.dd{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:0 12px}details.dd>summary{cursor:pointer;padding:12px 2px;font-weight:800;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}details.dd>summary::before{content:'▸';transition:transform .15s}details.dd[open]>summary::before{transform:rotate(90deg)}details.dd>summary span{font-weight:500;font-size:13px;color:var(--mut)}details.dd>summary::-webkit-details-marker{display:none}
+tr.ddRow td{background:#f7f9fe;padding:10px 14px}tr.ddRow button{min-height:36px}
 </style>
 </head>
 <body>
@@ -169,6 +171,10 @@ const loadPay = async () => {
   const nb = data.filter(b => b.status !== 'berjaya'); window.BELUM = nb; $('#padamSemua').hidden = !nb.length; $('#padamSemua').textContent = `Padam semua rekod yang belum berjaya (${nb.length})`;
   window.PAYALL = data; drawPay();
 };
+// Senarai panjang dilipat (dropdown); keadaan buka/tutup dikekalkan semasa senarai dimuat semula
+const DD = { maya: false, belum: false };
+document.addEventListener('click', e => { if (e.target.closest('#ddMaya')) { DD.maya = !DD.maya; drawPay(); } });
+document.addEventListener('toggle', e => { if (e.target.id === 'ddBelum') DD.belum = e.target.open; }, true);
 const drawPay = () => {
   const data0 = window.PAYALL || [], q = $('#q2').value.trim().toLowerCase(), rm = n => 'RM' + (n / 100).toFixed(2), guru = k => rows.filter(r => r.kod_sekolah === k).length;
   const data = q.length >= 2 ? data0.filter(b => [b.nama, b.email, b.sekolah, b.billcode, b.refno, b.kod_sekolah].join(' ').toLowerCase().includes(q)) : data0.filter(b => b.status !== 'berjaya');
@@ -176,14 +182,17 @@ const drawPay = () => {
   const adaRekod = new Set(data0.map(b => b.pengguna));
   const belumMula = rows.filter(r => !r.is_admin && !ejOnly(r) && !P.access(r) && !adaRekod.has(r.id) && (q.length < 2 || [r.nama, r.email, r.sekolah].join(' ').toLowerCase().includes(q)))
     .map(r => ({ _maya: 1, pengguna: r.id, nama: r.nama, email: r.email, sekolah: r.sekolah, pakej: 'basic', produk: (r.minta || []).filter(k => P.config.produk[k]), amaun: (r.minta || []).filter(k => P.config.produk[k]).length * 3500, status: 'belum mula', dicipta: r.dicipta }));
-  data.push(...belumMula); data.sort((a, b) => String(b.dibayar || b.dicipta || '').localeCompare(String(a.dibayar || a.dicipta || '')));
+  belumMula.sort((a, b) => String(b.dicipta || '').localeCompare(String(a.dicipta || '')));
+  data.sort((a, b) => String(b.dibayar || b.dicipta || '').localeCompare(String(a.dibayar || a.dicipta || '')));
   const kosong = q.length >= 2 ? 'Tiada bayaran sepadan.' : 'Tiada bayaran yang belum selesai. Taip nama di kotak carian untuk melihat bayaran yang sudah berjaya.';
-  $('#tb2').innerHTML = data.length ? data.map(b => `<tr><td style="white-space:nowrap">${esc((b.dibayar || b.dicipta || '').slice(0, 16).replace('T', ' '))}</td>
+  const row = b => `<tr><td style="white-space:nowrap">${esc((b.dibayar || b.dicipta || '').slice(0, 16).replace('T', ' '))}</td>
     <td><b>${esc(b.nama || '—')}</b><small>${esc(b.email || '')}</small>${b.sekolah ? `<small>${esc(b.sekolah)}</small>` : ''}</td>
     <td>${pakejNm(b)}<small>${b.pakej === 'premium' ? (b.kod_sekolah ? `Kod ${esc(b.kod_sekolah)} · ${guru(b.kod_sekolah)} guru` : '') : b.pakej === 'ejadual' ? 'RM150 promosi' : b.pakej === 'ebuku' ? 'Langganan setahun' : esc((b.produk || []).map(k => k.toUpperCase()).join(', '))}</small></td>
     <td><b>${rm(b.amaun)}</b>${b.promo ? `<small>Promo ${esc(b.promo)}${b.diskaun_sen ? ' (−' + rm(b.diskaun_sen) + ')' : ''}</small>` : ''}</td>
     <td>${b._maya ? `<span class="st off">belum bayar</span><small>Belum tekan butang Bayar</small><div><button type="button" class="mn" data-manual="${esc(b.pengguna)}">Aktifkan manual</button></div></td><td><small>—</small></td></tr>` : `<span class="st ${b.status === 'berjaya' ? 'on' : 'off'}">${esc(b.status === 'semakan' ? 'menunggu kelulusan' : b.status)}</span><small>${b.kaedah === 'tng' ? 'DuitNow QR' : b.kaedah === 'manual' ? 'Manual (admin)' : 'FPX'}</small>${b.resit ? `<a href="#" data-resit="${esc(b.resit)}" class="rs">Lihat resit</a>` : ''}${b.kaedah === 'tng' && (b.status === 'semakan' || b.status === 'menunggu') ? `<div class="tngAct"><button type="button" ${b.pakej === 'ejadual' ? 'data-ejs' : b.pakej === 'ebuku' ? 'data-ebs' : 'data-tng'}="${esc(b.id)}" data-ok="1">Sahkan &amp; aktifkan</button><button type="button" ${b.pakej === 'ejadual' ? 'data-ejs' : b.pakej === 'ebuku' ? 'data-ebs' : 'data-tng'}="${esc(b.id)}" data-ok="" class="no">Tolak</button></div>` : ''}${b.status !== 'berjaya' && b.pengguna ? b.pakej === 'ejadual' ? `<div><button type="button" class="mn" data-ejon="${esc(b.pengguna)}">Aktifkan eJadual</button></div>` : b.pakej === 'ebuku' ? `<div><button type="button" class="mn" data-ebon="${esc(b.pengguna)}">Aktifkan eBuku</button></div>` : `<div><button type="button" class="mn" data-manual="${esc(b.pengguna)}" title="Pilih subjek, aktifkan akaun dan hantar resit">Aktifkan manual</button></div>` : ''}${b.status === 'berjaya' && b.email ? `<div><button type="button" class="mn" data-semula="${esc(b.id)}" title="Hantar semula resit ke ${esc(b.email)}">Hantar semula resit</button></div>` : ''}${b.status !== 'berjaya' ? `<div><button type="button" class="pd" data-padam="${esc(b.id)}" data-rf="${esc(b.resit || '')}">Padam</button></div>` : ''}</td>
-    <td><small>${esc(b.billcode || '')}</small><small>${esc(b.refno || '')}</small></td></tr>`}`).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">${kosong}</td></tr>`;
+    <td><small>${esc(b.billcode || '')}</small><small>${esc(b.refno || '')}</small></td></tr>`}`;
+  const baris = data.map(row).join(''), maya = belumMula.length ? `<tr class="ddRow"><td colspan="6"><button type="button" class="o" id="ddMaya" aria-expanded="${!!DD.maya}">${DD.maya ? '▾' : '▸'} Daftar tetapi belum tekan butang Bayar (${belumMula.length})</button></td></tr>` + (DD.maya ? belumMula.map(row).join('') : '') : '';
+  $('#tb2').innerHTML = baris || maya ? baris + maya : `<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:24px">${kosong}</td></tr>`;
 };
 const loadStat = async (bay) => {
   const t = (n, msg) => `<tr><td colspan="${n}" style="text-align:center;color:var(--mut);padding:20px">${msg}</td></tr>`;
@@ -356,7 +365,7 @@ const drawInbox = () => {
   const auto = `<div class="auto"><p>🤖 <b>WhatsApp automatik:</b> peringatan dihantar sendiri pada hari ke-1, ke-3 dan ke-7 selepas daftar, jam 8:47 pagi (maksimum 3 kali, akaun 30 hari terakhir).</p>
     <div class="act"><button type="button" data-auto="jalan">Hantar peringatan auto sekarang</button><input id="ujiNo" type="tel" placeholder="No. telefon ujian" style="min-height:40px;width:170px"><button type="button" class="o" data-auto="uji">Uji WhatsApp</button><span class="msg" id="autoMsg"></span></div>
     ${WALOG === null ? `<p class="empty">Log belum boleh dibaca. <small>(${esc(window.E18 || '')})</small></p>` : WALOG.length ? `<details><summary>Log WhatsApp terkini (${WALOG.length})</summary>${WALOG.map(l => `<small class="lg">${esc(new Date(l.dicipta).toLocaleString('ms-MY'))} · ${esc(l.jenis)} · ${esc(nm(l.pengguna) || l.telefon)} · <span class="tag ${l.status === 'dihantar' ? 'ok' : 'no'}">${esc(l.status)}</span>${l.ralat ? ' ' + esc(l.ralat) : ''}</small>`).join('')}</details>` : ''}</div>`;
-  out.push(sec('Belum bayar / belum muat naik resit', belum.length, auto + (belum.length ? belum.map(r => {
+  out.push(sec('Belum bayar / belum muat naik resit', belum.length, auto + (belum.length ? `<details class="dd" id="ddBelum"${DD.belum ? ' open' : ''}><summary>Senarai pengguna belum bayar (${belum.length}) <span>tekan untuk buka / tutup</span></summary>` + belum.map(r => {
     const bil = BAY.find(b => b.pengguna === r.id && b.status === 'menunggu');
     const prod = bil ? (bil.pakej === 'premium' ? ['Premium sekolah'] : (bil.produk || [])) : (r.minta || []);
     const pakej = bil && bil.pakej === 'premium' ? 'pakej Premium sekolah' : prod.length ? 'subjek ' + prod.map(k => (P.config.produk[k] || k.toUpperCase())).join(', ') : 'langganan eRPH Guru';
@@ -364,7 +373,7 @@ const drawInbox = () => {
     const hari = Math.floor((Date.now() - new Date(r.dicipta)) / 864e5);
     return `<div class="it" data-u="${esc(r.id)}"><div class="who"><b>${esc(r.nama || '—')}</b><small>${esc(r.email)} · ${esc(r.telefon || 'tiada telefon')}</small><small>Daftar ${hari} hari lalu · ${esc(pakej)}${amaun ? ' · ' + amaun : ''}${bil ? ' · bil FPX belum dibayar' : ''}</small>
       ${r.peringatan ? `<small><span class="tag ok">Diingatkan ${r.peringatan_kali || 1}× · terakhir ${esc(new Date(r.peringatan).toLocaleDateString('ms-MY'))}</span></small>` : ''}</div>
-      <div class="act">${waBtn(r.telefon, msgIngat(r, pakej, amaun), 'WhatsApp manual', `data-ingat="${esc(r.id)}"`)}<button type="button" data-hantar="${esc(r.id)}" title="Hantar terus dari sistem">Hantar auto</button><button type="button" class="mn" data-manual="${esc(r.id)}" title="Pembeli sudah bayar di luar sistem">Aktifkan</button><button type="button" class="o" data-tutup="${esc(r.id)}" title="Keluarkan daripada senarai ini">Tutup</button></div></div>`; }).join('') : '<p class="empty">Semua pengguna sudah bayar atau dihantar resit.</p>')));
+      <div class="act">${waBtn(r.telefon, msgIngat(r, pakej, amaun), 'WhatsApp manual', `data-ingat="${esc(r.id)}"`)}<button type="button" data-hantar="${esc(r.id)}" title="Hantar terus dari sistem">Hantar auto</button><button type="button" class="mn" data-manual="${esc(r.id)}" title="Pembeli sudah bayar di luar sistem">Aktifkan</button><button type="button" class="o" data-tutup="${esc(r.id)}" title="Keluarkan daripada senarai ini">Tutup</button></div></div>`; }).join('') + '</details>' : '<p class="empty">Semua pengguna sudah bayar atau dihantar resit.</p>')));
   $('#inbox').innerHTML = out.join('');
 };
 $('#inbox').addEventListener('click', async e => {
