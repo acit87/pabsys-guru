@@ -104,9 +104,10 @@ dialog#pilDlg{border:0;border-radius:20px;padding:18px 20px;width:min(860px,calc
       <label>Tempoh percubaan<span class="pwrow"><select name="hariP" id="trialHP"><option value="7">7 hari</option><option value="14" selected>14 hari</option><option value="30">30 hari</option><option value="60">60 hari</option><option value="90">90 hari</option><option value="x">Lain…</option></select><input name="hari" id="trialH" type="number" min="1" max="366" value="14" hidden aria-label="Bilangan hari"></span></label>
     </div>
     <div class="tg2" style="margin-top:10px">
-      <fieldset><legend>Produk</legend><label class="ck"><input type="checkbox" name="erph" checked> eRPH Guru (semua subjek)</label><label class="ck"><input type="checkbox" name="ejadual"> eJadual Waktu Sekolah</label></fieldset>
+      <fieldset><legend>Produk</legend><label class="ck"><input type="checkbox" name="erph" checked> eRPH Guru</label><div id="trialMode" style="display:flex;gap:14px;flex-wrap:wrap;margin:2px 0 6px 28px"><label class="ck"><input type="radio" name="erphM" value="semua" checked> Semua subjek (Premium)</label><label class="ck"><input type="radio" name="erphM" value="pilih"> Pilih subjek <small id="trialN" style="color:#5b6478"></small></label></div><label class="ck"><input type="checkbox" name="ejadual"> eJadual Waktu Sekolah</label></fieldset>
       <fieldset id="trialAl"><legend>Aliran eRPH</legend><label class="ck"><input type="radio" name="aliran" value="biasa" checked> Kelas biasa</label><label class="ck"><input type="radio" name="aliran" value="cantum"> Kelas cantum</label></fieldset>
     </div>
+    <div id="trialSub" class="pilList" hidden style="max-height:360px;margin-top:10px"><input id="trialQ" type="search" placeholder="Cari subjek… (cth. matematik, tahun 4)" style="margin:6px 0;width:100%"><div id="trialList"></div></div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><button type="submit" id="trialGo">Daftar akaun</button><small id="trialTamat" style="color:#5b6478"></small></div>
     <div id="trialOut" class="trialOut" hidden></div>
   </form></details>
@@ -526,12 +527,24 @@ $('#out').addEventListener('click', e => { e.preventDefault(); P.logout(); });
   const tamatTxt = () => { const n = hari(); if (!(n >= 1)) { $('#trialTamat').textContent = ''; return; } const d = new Date(Date.now() + n * 864e5); $('#trialTamat').textContent = 'Akses tamat pada ' + d.toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' }); };
   hp.addEventListener('change', () => { h.hidden = hp.value !== 'x'; if (hp.value !== 'x') h.value = hp.value; tamatTxt(); });
   h.addEventListener('input', tamatTxt); tamatTxt();
-  F.erph.addEventListener('change', () => { $('#trialAl').hidden = !F.erph.checked; });
+  // eRPH: semua subjek (Premium) atau pilih subjek tertentu
+  const pilih = () => F.erph.checked && F.erphM.value === 'pilih';
+  const tSel = () => [...new Set([...$('#trialList').querySelectorAll('[data-tk]:checked')].map(x => x.dataset.tk))];
+  const tKira = () => { const n = tSel().length; $('#trialN').textContent = pilih() ? `(${n} dipilih)` : ''; };
+  const tDraw = () => { const q = $('#trialQ').value.trim().toLowerCase(), keep = new Set(tSel());
+    $('#trialList').innerHTML = kumpulan().map(([g, list]) => { const L = list.filter(([k, n]) => !q || (n + ' ' + g + ' ' + k).toLowerCase().includes(q)); if (!L.length) return '';
+      return `<h4>${g}<button type="button" class="o" data-tsemua>pilih semua</button></h4><div class="pg">${L.map(([k, n]) => `<label><input type="checkbox" data-tk="${k}" ${keep.has(k) ? 'checked' : ''}>${esc(n)}</label>`).join('')}</div>`; }).join('') || '<p class="empty">Tiada subjek sepadan.</p>';
+    keep.forEach(k => { if (!$('#trialList').querySelector(`[data-tk="${k}"]`)) $('#trialList').insertAdjacentHTML('beforeend', `<input type="checkbox" data-tk="${k}" checked hidden>`); }); tKira(); };
+  $('#trialList').addEventListener('click', e => { const b = e.target.closest('[data-tsemua]'); if (!b) return; const pg = b.parentElement.nextElementSibling, cb = [...pg.querySelectorAll('[data-tk]')], on = cb.some(x => !x.checked); cb.forEach(x => x.checked = on); tKira(); });
+  $('#trialList').addEventListener('change', tKira); $('#trialQ').addEventListener('input', tDraw);
+  const tMode = () => { $('#trialMode').hidden = !F.erph.checked; $('#trialSub').hidden = !pilih(); $('#trialAl').hidden = !F.erph.checked || pilih(); if (pilih() && !$('#trialList').innerHTML) tDraw(); tKira(); };
+  F.erph.addEventListener('change', tMode); F.querySelectorAll('[name=erphM]').forEach(x => x.addEventListener('change', tMode)); tMode();
   $('#trialGen').addEventListener('click', () => { F.kata.value = genPw(); });
   F.addEventListener('submit', async e => {
     e.preventDefault(); const btn = $('#trialGo'), out = $('#trialOut');
     const produk = [F.erph.checked && 'erph', F.ejadual.checked && 'ejadual'].filter(Boolean);
     if (!produk.length) { msg('Pilih sekurang-kurangnya satu produk.', 1); return; }
+    const subj = pilih() ? tSel() : null; if (subj && !subj.length) { msg('Pilih sekurang-kurangnya satu subjek eRPH.', 1); return; }
     const n = hari(); if (!(n >= 1 && n <= 366)) { msg('Tempoh percubaan mesti 1–366 hari.', 1); return; }
     const body = { action: 'cipta_akaun', email: F.email.value.trim(), kata: F.kata.value, nama: F.nama.value.trim(), sekolah: F.sekolah.value.trim(), telefon: F.telefon.value.trim(), produk, aliran: F.aliran.value, hari: n };
     btn.disabled = true; btn.textContent = 'Mendaftar…';
@@ -539,7 +552,11 @@ $('#out').addEventListener('click', e => { e.preventDefault(); P.logout(); });
     btn.disabled = false; btn.textContent = 'Daftar akaun';
     let err = data && data.error; if (error) { try { err = (await error.context.json()).error; } catch (_) { err = err || error.message; } }
     if (err || !data || data.status !== 'berjaya') { msg('Gagal: ' + (err || 'ralat tidak diketahui') + (/Tindakan tidak dikenali/.test(err || '') ? ' — kemas kini Edge Function "bayar" dahulu.' : ''), 1); return; }
-    const nm = { erph: 'eRPH Guru', ejadual: 'eJadual Waktu Sekolah' }, pr = produk.map(x => nm[x]).join(' & ');
+    // Pilih subjek: tukar akses Premium ('*') kepada subjek yang dipilih sahaja
+    if (subj) { const em = body.email.replace(/[\\%_]/g, '\\$&');
+      const { data: u, error: e2 } = await P.sb.from('profiles').update({ produk: [...subj, ...(produk.includes('ejadual') ? ['ejadual'] : [])], kod_sekolah: null }).ilike('email', em).select('id');
+      if (e2 || !u || !u.length) { msg('Akaun didaftar dengan SEMUA subjek, tetapi pilihan subjek gagal disimpan' + (e2 ? ': ' + e2.message : '') + '. Betulkan melalui butang "Pilih subjek" dalam senarai pengguna.', 1); subj.length = 0; } }
+    const nm = { erph: subj && subj.length ? 'eRPH Guru (' + subj.map(k => (P.config.produk[k] || k).replace(/^eRPH\s+/, '')).join(', ') + ')' : 'eRPH Guru', ejadual: 'eJadual Waktu Sekolah' }, pr = produk.map(x => nm[x]).join(' & ');
     const tm = new Date(data.tamat + 'T00:00:00').toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' });
     const link = location.origin + location.pathname.replace(/admin\.html$/, produk.includes('erph') ? 'index.html' : 'ejadual.html');
     const wa = `Salam sejahtera Cikgu ${body.nama || ''},\n\nAkaun percubaan ${pr} anda telah disediakan.\n\nLog masuk: ${link}\nEmail: ${body.email}\nKata laluan: ${body.kata}\n\nAkses percubaan sah sehingga ${tm}. Sila tukar kata laluan selepas log masuk.\n\nTerima kasih.`;
@@ -547,7 +564,7 @@ $('#out').addEventListener('click', e => { e.preventDefault(); P.logout(); });
     out.innerHTML = `<b>✓ Akaun percubaan didaftar</b><span>Email: <span class="pw">${esc(body.email)}</span></span><span>Kata laluan: <span class="pw">${esc(body.kata)}</span></span><span>Produk: ${esc(pr)} · sah hingga <b>${esc(tm)}</b></span><div style="display:flex;gap:8px;flex-wrap:wrap">${waBtn(body.telefon, wa, 'Hantar ke WhatsApp')}<button type="button" class="o" id="trialCopy">Salin mesej</button></div>`;
     $('#trialCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(wa); msg('✓ Mesej disalin.'); } catch (_) { msg('Tidak dapat menyalin — salin secara manual.', 1); } });
     msg('✓ Akaun percubaan ' + body.email + ' didaftar.');
-    F.email.value = ''; F.kata.value = ''; F.nama.value = ''; F.sekolah.value = ''; F.telefon.value = '';
+    F.email.value = ''; F.kata.value = ''; F.nama.value = ''; F.sekolah.value = ''; F.telefon.value = ''; $('#trialList').querySelectorAll('[data-tk]').forEach(x => x.checked = false); tKira();
     load();
   });
 }
