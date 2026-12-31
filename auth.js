@@ -115,14 +115,16 @@ const PAB_CONFIG = {
     if (!list.length) return true;
     return list.some(x => mine.includes(x) || (mine.includes('*') && sesuai(aliranOf(p), x))); }
   async function claim() { const s = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); try { localStorage.setItem(SID, s); } catch (e) {} await sb.rpc('set_sesi', { s }); }
-  async function logout() { if (sb) await sb.auth.signOut(); try { localStorage.removeItem(SID); } catch (e) {} location.href = /ejadual/.test(location.pathname) ? 'ejadual.html' : /ebuku/.test(location.pathname) ? 'ebuku.html' : 'index.html'; }
+  // Halaman log masuk ikut produk: eJadual → ejadual.html, eBuku → ebuku.html, lain-lain → index.html
+  const loginPage = () => /ejadual/i.test(location.pathname) ? 'ejadual.html' : /ebuku/i.test(location.pathname) ? 'ebuku.html' : 'index.html';
+  async function logout() { if (sb) await sb.auth.signOut(); try { localStorage.removeItem(SID); } catch (e) {} location.href = loginPage(); }
   function watch() {
     setInterval(async () => { const p = await profile(); let mine = null; try { mine = localStorage.getItem(SID); } catch (e) {}
       if (!p) return logout();
       // Individu: 2 peranti serentak (2 sesi terkini). Premium sekolah ('*') dan admin: tiada had.
       const list = (p.sesi_list && p.sesi_list.length) ? p.sesi_list : (p.sesi ? [p.sesi] : []);
       if (!p.is_admin && !(p.produk || []).includes('*') && list.length && mine && !list.includes(mine)) { await sb.auth.signOut(); document.documentElement.classList.add('pab-lock');
-        overlay(`<h2>Akaun digunakan di peranti lain</h2><p>Akaun ini telah log masuk di peranti lain, jadi sesi di peranti ini ditamatkan. Sila log masuk semula untuk meneruskan.</p><a class="b" href="index.html">Log masuk semula</a>`); }
+        overlay(`<h2>Akaun digunakan di peranti lain</h2><p>Akaun ini telah log masuk di peranti lain, jadi sesi di peranti ini ditamatkan. Sila log masuk semula untuk meneruskan.</p><a class="b" href="${loginPage()}">Log masuk semula</a>`); }
     }, 60000);
   }
 
