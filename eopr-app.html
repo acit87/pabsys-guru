@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ms" class="pab-lock">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>eOPR Sekolah</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1E3A8A;
+      --accent: #3B82F6;
+      --bg-tint: #EFF6FF;
+      --text-dark: #1E293B;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    body { background: #E2E8F0; color: var(--text-dark); min-height: 100vh; }
+
+    /* ================== APLIKASI UTAMA ================== */
+    .app-container { min-height: 100vh; }
+    .app-container.active { display: flex; }
+
+    .sidebar {
+      width: 350px; background: #FFFFFF; padding: 20px; border-right: 1px solid #CBD5E1;
+      overflow-y: auto; height: 100vh; position: sticky; top: 0; flex-shrink: 0;
+    }
+    .user-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 10px; background: #F1F5F9; border-radius: 8px; margin-bottom: 14px; font-size: 12px;
+    }
+    .btn-logout {
+      background: #EF4444; color: #FFFFFF; border: none; padding: 4px 10px;
+      border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .sidebar h2 { font-size: 17px; margin-bottom: 12px; color: #0F172A; }
+    .control-group { margin-bottom: 14px; }
+    .control-group label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 5px; }
+    .control-group select, .control-group input[type="text"], .control-group textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 13px; margin-bottom: 6px;
+    }
+    .control-group textarea { resize: vertical; min-height: 55px; }
+    .btn-print {
+      width: 100%; padding: 12px; background: var(--primary); color: white; border: none;
+      border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 8px;
+    }
+    .btn-print:hover { opacity: 0.9; }
+    .file-upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .file-btn { font-size: 11px; background: #F1F5F9; border: 1px dashed #94A3B8; padding: 6px; border-radius: 6px; text-align: center; cursor: pointer; }
+    .file-btn input { display: none; }
+
+    .preview-area { flex: 1; padding: 24px; display: flex; overflow-y: auto; }
+    .a4-page { background: #FFFFFF; box-shadow: 0 12px 30px rgba(0,0,0,0.15); overflow: hidden; position: relative; }
+    /* ===== TAMBAHAN eOPR ===== */
+    body { color-scheme: light; }
+    [hidden] { display: none !important; }
+    .pab-bar, .pab-strip { display: none !important; }
+    .sidebar h1 { font-size: 22px; line-height: 1.2; margin-bottom: 10px; color: #0F172A; }
+    .control-group .lb { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 5px; }
+    .control-group input[type="text"], .control-group textarea, .control-group select { min-height: 38px; line-height: 1.4; }
+    .control-group textarea { min-height: 84px; }
+    ::placeholder { color: #94A3B8; }
+    :focus-visible, .file-btn:focus-within { outline: 2px solid #2563EB; outline-offset: 1px; }
+    .btn2 { width: 100%; min-height: 38px; padding: 7px 10px; border: 1px solid #CBD5E1; border-radius: 6px; background: #F8FAFC; color: #0F172A; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 6px; }
+    .btn2:disabled, .btn-print:disabled { opacity: .55; cursor: default; }
+    .btn-print { background: #1E3A8A; margin-bottom: 8px; }
+    .dua { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .dua > * { min-width: 0; }
+    .nota { font-size: 12px; line-height: 1.45; color: #475569; margin-bottom: 8px; }
+    #mesej { font-size: 13px; font-weight: 600; color: #B91C1C; min-height: 18px; }
+    .telefon { display: none; }
+    #palet { max-height: 330px; overflow: auto; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px; }
+    #pP, #pL { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 8px; } #pL { grid-template-columns: repeat(2, 1fr); margin-bottom: 0; }
+    #palet button { border: 0; padding: 0; line-height: 0; background: none; border-radius: 4px; overflow: hidden; cursor: pointer; } #palet img { width: 100%; height: auto; }
+    #palet [aria-pressed=true] { box-shadow: 0 0 0 3px #0F172A; }
+    .file-btn { position: relative; display: block; overflow: hidden; min-height: 36px; padding: 9px 24px 9px 8px; font-weight: 600; color: #334155; }
+    .control-group label.file-btn { font-size: 12px; margin-bottom: 0; }
+    .file-btn.ada { background: #ECFDF5; border: 1px solid #10B981; color: #065F46; }
+    .file-btn input { display: block; position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+    .file-btn .buang { position: absolute; right: 0; top: 0; bottom: 0; width: 28px; border: 0; background: none; color: #B91C1C; cursor: pointer; }
+    #fGambar { margin-bottom: 6px; }
+    #senarai { border: 1px solid #CBD5E1; border-radius: 8px; margin: 2px 0 12px; max-height: 260px; overflow: auto; }
+    #senarai > div { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid #E2E8F0; font-size: 13px; }
+    #senarai span { flex: 1; min-width: 0; overflow-wrap: anywhere; } #senarai small { display: block; color: #64748B; }
+    #senarai button { border: 1px solid #CBD5E1; background: #fff; border-radius: 6px; padding: 6px 8px; font-size: 12px; cursor: pointer; } #senarai .p { color: #B91C1C; }
+    #kal { border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+    #kal .nav { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    #kal .nav button { width: 36px; height: 36px; border: 1px solid #CBD5E1; border-radius: 6px; background: #fff; font-size: 18px; cursor: pointer; }
+    #kal .hari { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; margin: 6px 0; font-size: 11px; color: #475569; }
+    #kal .hari button { height: 34px; border: 1px solid transparent; border-radius: 6px; background: none; font-size: 13px; cursor: pointer; }
+    #kal .hari button:hover, #kal .kini { border-color: #3B82F6; } #kal .julat { background: #DBEAFE; } #kal .pilih { background: #1E3A8A; color: #fff; }
+    /* halaman A4 */
+    .preview-area { min-width: 0; flex-direction: column; align-items: center; justify-content: flex-start; }
+    #status { font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 12px; }
+    #halaman { display: flex; flex-direction: column; gap: 24px; flex: none; }
+    .a4-page { flex: none; display: block; width: 794px; height: 1123px; min-height: 0; color: var(--tx); font-size: var(--f, 12.5px); line-height: 1.4; } .a4-page.ls { width: 1123px; height: 794px; }
+    .a4-page > * { position: absolute; } .a4-page .latar { inset: 0; width: 100%; height: 100%; }
+    .a4-page h1 { font-weight: 800; white-space: nowrap; text-align: center; color: var(--h1); } .a4-page .sek { text-align: center; white-space: nowrap; font-weight: 500; color: var(--h1); } .a4-page h2 { font-weight: 800; text-transform: uppercase; line-height: 1.18; text-align: center; overflow-wrap: anywhere; text-wrap: balance; }
+    .br { display: flex; gap: 6px; margin-bottom: 2px; } .br b { flex: none; font-weight: 600; min-width: 7px; } .br span { min-width: 0; overflow-wrap: anywhere; }
+    .contoh .isi, .contoh .mk span, .contoh .meta, .contoh h2 { opacity: .6; }
+    .logo { background: #fff; display: flex; align-items: center; justify-content: center; text-align: center; color: #64748B; font-weight: 700; } .logo img { width: 100%; height: 100%; object-fit: contain; }
+    .gb { min-width: 0; flex: 1 1 0; } .bk { overflow: hidden; background: #fff; display: flex; align-items: center; justify-content: center; text-align: center; color: #DC2626; font-weight: 700; font-size: 14px; } .bk img { width: 100%; height: 100%; object-fit: cover; }
+    .kp { text-align: center; font-size: 11px; line-height: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ttd { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; font-size: 11px; line-height: 14px; overflow-wrap: anywhere; } .ttd i { display: block; height: 26px; border-bottom: 1px solid currentColor; margin-bottom: 3px; } .ttd strong { display: block; }
+    .nombor { right: 18px; bottom: 8px; font-size: 11px; font-weight: 600; color: #fff; background: rgba(15,23,42,.62); border-radius: 9px; padding: 1px 8px; }
+    /* potret */
+    .pt h1 { left: 115px; right: 115px; top: 46px; font-size: 35px; line-height: 42px; } .pt .sek { left: 125px; right: 125px; top: 90px; line-height: 22px; }
+    .pt .prog { left: 148px; right: 148px; top: 178px; height: 52px; display: flex; align-items: center; justify-content: center; } .pt h2 { width: 100%; color: var(--p); } .pt .unit { left: 165px; right: 165px; top: 231px; text-align: center; font-weight: 700; line-height: 21px; white-space: nowrap; color: var(--u); }
+    .pt .logo { left: 24px; top: 20px; width: 84px; height: 84px; border-radius: 14px; padding: 6px; font-size: 11px; line-height: 1.3; }
+    .pt .badan { left: 44px; width: 706px; top: 262px; bottom: 62px; display: flex; flex-direction: column; justify-content: space-between; } .pt .badan > * { flex: none; }
+    .kad3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding-top: 27px; } .kad3.atas { padding-top: 0; }
+    .kad { position: relative; background: var(--kb); color: var(--kt); border: 2px solid var(--kl); border-radius: 14px; padding: 32px 13px 10px; box-shadow: 0 2px 6px rgba(0,0,0,.1); } .kad h3 { font-size: 16px; line-height: 20px; font-weight: 800; text-align: center; margin-bottom: 4px; }
+    .bulat { position: absolute; left: 50%; top: -28px; margin-left: -28px; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; } .bulat img { width: 32px; height: 32px; }
+    .mk { display: grid; grid-template-columns: 54px 1fr; gap: 1px 6px; } .mk strong { font-weight: 700; } .mk span { min-width: 0; overflow-wrap: anywhere; }
+    .seksyen { display: grid; grid-template-columns: 1fr 226px; gap: 22px; align-items: start; } .seksyen.penuh { grid-template-columns: 1fr; } .seksyen .isi { padding: 7px 0 0 8px; font-weight: 500; font-size: calc(var(--f, 12.5px) + .5px); } .seksyen > div { min-width: 0; }
+    .tag { display: inline-block; margin-left: -44px; padding: 7px 26px 7px 44px; border-radius: 0 16px 16px 0; font-size: 17px; line-height: 20px; font-weight: 800; }
+    .pt .bk { border: 5px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.3); } .pt .kp { position: relative; margin-top: -2px; background: var(--kpb); color: var(--kpt); border-radius: 0 0 7px 7px; padding: 3px 8px 4px; }
+    .jalur { display: flex; gap: 14px; } .pt .ttd { width: 520px; background: var(--sb); border-radius: 9px; padding: 5px 10px 4px; margin-left: -8px; }
+    .pt .prog.tab { left: 142px; right: 142px; top: 148px; height: 74px; background: linear-gradient(var(--pb) 86%, transparent); border-radius: 18px 18px 0 0; padding: 0 16px; } .pt .prog.tab + .unit { top: 224px; } .pt .prog.tab.atas { top: 139px; left: 136px; right: 136px; height: 82px; } .pt .prog.gelap { left: 134px; right: 134px; top: 139px; height: 78px; background: var(--pb); border-radius: 16px; padding: 0 16px; } .pt .prog.gelap + .unit { top: 222px; } .pt .prog.tab.atas.serong { left: 104px; right: 104px; clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); border-radius: 0; padding: 0 46px; }
+    .pepejal { border-radius: 11px; color: #fff; padding: 12px; text-align: center; font-size: 13px; line-height: 1.35; font-weight: 600; } .pepejal img { width: 36px; height: 36px; display: block; margin: 0 auto 4px; } .pepejal strong { display: block; font-size: 15px; }
+    .rumusan { background: #fff; border: 2px solid #C9D2DD; border-radius: 13px; padding: 16px 18px 9px; position: relative; margin-top: 10px; } .rumusan h3 { position: absolute; top: -12px; left: 50%; width: 240px; margin-left: -120px; background: #fff; text-align: center; font-size: 16px; line-height: 20px; }
+    /* landskap */
+    .ls h1 { left: 270px; right: 270px; top: 26px; font-size: 41px; line-height: 50px; } .ls .sek { left: 292px; right: 292px; top: 80px; line-height: 27px; }
+    .lencana { left: -4px; top: 206px; width: 312px; height: 250px; border: 5px solid var(--lb); background: var(--lc); border-radius: 0 40px 40px 0; box-shadow: 0 6px 16px rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; } .ls .logo { width: 184px; height: 184px; border-radius: 22px; padding: 12px; font-size: 20px; }
+    .kotak { left: 328px; top: 172px; width: 468px; min-height: 90px; background: var(--kc); border: 3px solid var(--kl); border-radius: 18px; color: var(--kt); padding: 9px 16px; box-shadow: 0 4px 12px rgba(0,0,0,.2); display: flex; flex-direction: column; justify-content: center; } .ls h2 { color: inherit; }
+    .meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 16px; margin-top: 5px; font-size: 12.5px; font-weight: 600; line-height: 17px; } .meta span { display: flex; align-items: center; gap: 5px; } .meta img { width: 15px; height: 15px; }
+    .kiri { left: 342px; width: 446px; } .kanan { left: 820px; width: 268px; } .garis { left: 804px; width: 2px; background: var(--lb); opacity: .75; }
+    .grp { margin-bottom: 8px; } .grp h3 { font-size: 17px; line-height: 22px; font-weight: 800; } .kiri .grp { padding-left: 18px; position: relative; } .kiri .grp::before { content: ""; position: absolute; left: 0; top: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--ak); } .ls .isi { font-weight: 500; }
+    .foto { left: 60px; width: 734px; top: 572px; display: flex; gap: 16px; } .ls .gb { background: var(--fr); border-radius: 13px; padding: 6px 6px 0; box-shadow: 0 4px 12px rgba(0,0,0,.24); } .ls .bk { height: 152px; border-radius: 8px; } .ls .kp { color: var(--ft); padding: 3px 4px 5px; }
+    .ls > .ttd { left: 812px; width: 284px; bottom: 26px; gap: 16px; background: var(--sb); border-radius: 10px; padding: 8px 10px; }
+    .kubah h1 { top: 132px; font-size: 24px; line-height: 28px; } .kubah .sek { top: 159px; line-height: 20px; } .kubah .logo { left: 359px; top: 56px; width: 76px; height: 76px; border-radius: 50%; padding: 5px; font-size: 10px; } .kubah .prog { top: 186px; height: 46px; }
+    /* sambungan */
+    .samb h1 { white-space: normal; text-transform: uppercase; line-height: 1.2; } .pt.samb h1 { top: 38px; } .pt.samb .sek { top: 104px; } .ls.samb h1 { top: 24px; } .ls.samb .sek { top: 92px; }
+    .panel { background: rgba(255,255,255,.96); color: #1F2937; border: 2px solid var(--kl); border-radius: 16px; padding: 16px 22px; left: 44px; right: 44px; top: 142px; bottom: 58px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.45; } .ls .panel { top: 132px; bottom: 36px; left: 56px; right: 56px; } .panel > * { flex: none; } .panel .bk { border: 1px solid #CBD5E1 !important; } .panel .grp { margin: 0; } .panel .grp h3 { color: #0F172A; } .panel .ttd { width: 100%; } .panel .jalur .gb { max-width: 33%; } .ls .panel .jalur .gb { max-width: 25%; }
+    .statik, .statik * { animation: none !important; }
+    #papar { position: fixed; inset: 0; z-index: 20; overflow: auto; background: rgba(15,23,42,.94); color: #fff; text-align: center; padding: 16px; }
+    #papar img { display: block; width: 100%; max-width: 794px; margin: 12px auto; } #papar button { padding: 10px 22px; border: 0; border-radius: 6px; margin-top: 8px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+    @media screen and (max-width: 860px) {
+      .app-container.active { flex-direction: column; } .sidebar { width: 100%; height: auto; position: static; border: 0; }
+      .preview-area { padding: 16px; width: 100%; flex: none; } .telefon { display: block; }
+      .control-group input[type="text"], .control-group textarea, .control-group select { font-size: 16px; } .btn2 { min-height: 44px; }
+    }
+    @page potret { size: A4 portrait; margin: 0; } @page landskap { size: A4 landscape; margin: 0; }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      html, body { background: none; } .sidebar { display: none !important; } .app-container.active { display: block; } .preview-area { padding: 0 !important; overflow: visible; }
+      #status, #papar { display: none !important; } .preview-area { display: block; } #halaman { zoom: 1 !important; display: block; }
+      .a4-page { box-shadow: none; break-inside: avoid; page: potret; height: 1122px; } .a4-page.ls { page: landskap; height: 793px; } .a4-page + .a4-page { break-before: page; }
+    }
+    html.pab-lock body > *:not(#pab-ov) { visibility: hidden; }
+  </style>
+</head>
+<body>
+<div class="app-container active" id="appContainer">
+  <div class="sidebar">
+    <div class="user-bar"><span>👤 <strong id="currentUserName">Pengguna</strong></span><button type="button" class="btn-logout" id="bKeluar">Log Keluar</button></div>
+    <h1>eOPR Sekolah</h1>
+    <div class="dua"><button type="button" class="btn2" id="bBaru">OPR baharu</button><button type="button" class="btn2" id="bSenarai" aria-expanded="false">OPR tersimpan</button></div>
+    <div id="senarai" hidden></div>
+    <button type="button" class="btn2 telefon" id="bLihat">Lihat pratonton</button>
+
+    <div class="control-group"><label for="themeSelect">Templat (60 pilihan)</label><select id="themeSelect"></select><div id="palet"><span class="lb">Potret (1 hingga 30)</span><div id="pP"></div><span class="lb">Landskap (31 hingga 60)</span><div id="pL"></div></div></div>
+
+    <div class="control-group"><label for="inSchool">Nama sekolah</label><input type="text" id="inSchool" placeholder="Sekolah Kebangsaan Contoh">
+      <label for="inUnit">Unit</label><input type="text" id="inUnit" placeholder="Unit Kokurikulum">
+      <span class="lb">Logo sekolah</span><label class="file-btn" id="fLogo"><span>Muat naik logo</span><input type="file" id="logo" accept="image/*"></label></div>
+
+    <div class="control-group"><label for="inTitle">Nama program</label><input type="text" id="inTitle" placeholder="Kejohanan Sukan Tahunan Kali Ke-15">
+      <label for="inDate">Tarikh</label><input type="text" id="inDate" placeholder="15 Februari 2027"><button type="button" class="btn2" id="bKal" aria-expanded="false">📅 Pilih tarikh dari kalendar</button><div id="kal" hidden></div>
+      <label for="inTime">Masa</label><input type="text" id="inTime" placeholder="8.00 pagi - 1.00 tengah hari">
+      <label for="inPlace">Tempat</label><input type="text" id="inPlace" placeholder="Padang sekolah">
+      <label for="inTarget">Sasaran</label><input type="text" id="inTarget" placeholder="Semua murid dan guru (450 orang)"></div>
+
+    <p class="nota">Tulis satu perkara sebaris. Jika isi panjang, halaman kedua dan seterusnya dibuat secara automatik.</p>
+    <div class="control-group"><label for="inObj">Objektif</label><textarea id="inObj" rows="4" placeholder="1. Meningkatkan kecergasan fizikal murid.&#10;2. Memupuk semangat kerjasama antara rumah sukan."></textarea></div>
+    <div class="control-group"><label for="inAct">Ringkasan aktiviti</label><textarea id="inAct" rows="4" placeholder="Perbarisan lintas hormat kontingen rumah sukan.&#10;Acara balapan, padang dan penyampaian hadiah."></textarea></div>
+    <div class="control-group"><label for="inImpact">Impak / kekuatan</label><textarea id="inImpact" rows="4" placeholder="Penglibatan aktif murid dan ibu bapa.&#10;Semua acara berjalan mengikut jadual."></textarea></div>
+    <div class="control-group"><label for="inIssue">Isu dan cadangan penambahbaikan</label><textarea id="inIssue" rows="4" placeholder="Cuaca panas pada waktu tengah hari.&#10;Cadangan: sediakan lebih banyak khemah."></textarea></div>
+
+    <div class="control-group"><span class="lb">Gambar aktiviti</span><div class="file-upload-grid" id="fGambar"></div>
+      <button type="button" class="btn2" id="bTambah">+ Tambah ruang gambar</button><div id="fKaps"></div><p class="nota">Boleh pilih beberapa gambar serentak. Tekan ✕ untuk membuang gambar atau ruang kosong.</p></div>
+
+    <div class="control-group dua"><div><label for="inSedia">Disediakan oleh</label><input type="text" id="inSedia" placeholder="Nama guru"><input type="text" id="inSediaJ" aria-label="Jawatan penyedia" placeholder="Setiausaha Program"></div>
+      <div><label for="inSah">Disahkan oleh</label><input type="text" id="inSah" placeholder="Nama pengesah"><input type="text" id="inSahJ" aria-label="Jawatan pengesah" placeholder="Guru Besar"></div></div>
+
+    <p id="mesej" role="status"></p>
+    <button type="button" class="btn-print" id="bPdf">Muat turun PDF</button>
+    <div class="dua"><button type="button" class="btn2" id="bJpg">Muat turun JPG</button><button type="button" class="btn2" id="bCetak">Cetak</button></div>
+  </div>
+  <div class="preview-area" id="pratonton"><div id="status"></div><div id="halaman"></div></div>
+</div>
+<div id="papar" hidden><p>Tekan lama (telefon) atau klik kanan pada gambar untuk simpan.</p><button type="button">Tutup</button><img alt="OPR yang dijana"></div>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="auth.js"></script>
+<script>
+const PERLU_LOG_MASUK = true;
+const TEMPLAT = [
+  {"n": "1. Biru Korporat (Akademik)", "l": 0, "k": "tab", "d": "jalur", "t": "#17407C", "ik": ["book", "calendar-event", "chart-line"], "w": {"h1": "#FFFFFF", "tx": "#1F2937", "p": "#17407C", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#17407C", "kpb": "#17407C", "kpt": "#FFFFFF", "pb": "#e4f2fc", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "2. Hijau Lestari (Kokurikulum)", "l": 0, "k": "", "d": "blob", "t": "#3A8245", "ik": ["target-arrow", "calendar-event", "heart-handshake"], "w": {"h1": "#1F5C30", "tx": "#1F2937", "p": "#2F7D3F", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#3A8245", "kpb": "#3A8245", "kpt": "#FFFFFF", "pb": "#f4fcf1", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "3. Oren Sukan (Kejohanan Sukan)", "l": 0, "k": "", "d": "ombak", "t": "#E4650F", "ik": ["target-arrow", "calendar-event", "run"], "w": {"h1": "#FFFFFF", "tx": "#1F2937", "p": "#D9580A", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#E4650F", "kpb": "#E4650F", "kpt": "#FFFFFF", "pb": "#fcf1dd", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "4. Ungu Anugerah (Kecemerlangan)", "l": 0, "k": "", "d": "lengkung", "t": "#5A2A96", "ik": ["book", "calendar-event", "stars"], "w": {"h1": "#FFFFFF", "tx": "#1F2937", "p": "#4F2087", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#5A2A96", "kpb": "#D9B24A", "kpt": "#2A1746", "pb": "#f0e6ee", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "5. Maroon Rasmi (Mesyuarat Agung)", "l": 0, "k": "tab", "d": "jalur", "t": "#6F1220", "ik": ["target-arrow", "calendar-event", "users-group"], "w": {"h1": "#FFFFFF", "tx": "#1F2937", "p": "#6F1220", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#6F1220", "kpb": "#6F1220", "kpt": "#FFFFFF", "pb": "#faefe9", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "6. Merah Sukan (Hari Sukaneka)", "l": 0, "k": "", "d": "ombak", "t": "#B81D24", "ik": ["target-arrow", "calendar-event", "run"], "w": {"h1": "#FFFFFF", "tx": "#1F2937", "p": "#B81D24", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#B81D24", "kpb": "#F0C04A", "kpt": "#4A2B00", "pb": "#fef3df", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "7. Teal Moden (STEM & Inovasi)", "l": 0, "k": "", "d": "stem", "t": "#F27A68", "tt": "#3A0F08", "ik": ["target-arrow", "calendar-event", "flask"], "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "p": "#FFFFFF", "u": "#FFFFFF", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#F7B2A6", "kpb": "#F27A68", "kpt": "#3A0F08", "pb": "#1c7f85", "sb": "transparent"}},
+  {"n": "8. Pastel Ceria (Prasekolah / SR)", "l": 0, "k": "", "d": "blob", "t": ["#FBD94F", "#F7B3C5"], "i": ["#B5CCF0", "#FBDC72", "#F5A7B4"], "it": "#1D2A44", "tt": "#1D2A44", "ik": ["mood-kid", "calendar-event", "friends"], "w": {"h1": "#1D2A44", "tx": "#1F2937", "p": "#1D2A44", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#E9C6CF", "kpb": "#F2A0B6", "kpt": "#3D1020", "pb": "#fefedc", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "9. Kuning Warisan (Kebudayaan)", "l": 0, "k": "", "d": "batik", "t": "#7B4A1F", "ik": ["target-arrow", "calendar-event", "building-carousel"], "w": {"h1": "#3E2410", "tx": "#1F2937", "p": "#4A2A10", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#7B4A1F", "kpb": "#7B4A1F", "kpt": "#FFFFFF", "pb": "#ffe9b7", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "10. Biru Sukan (Merentas Desa)", "l": 0, "k": "", "d": "ombak", "t": "#1B62AD", "ik": ["target-arrow", "calendar-event", "run"], "w": {"h1": "#FFFFFF", "tx": "#1F2937", "p": "#16467F", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#1B62AD", "kpb": "#1B62AD", "kpt": "#FFFFFF", "pb": "#d6f0fd", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "11. Hijau Islamik (Program Dakwah)", "l": 0, "k": "", "d": "islam", "t": "#14572F", "ik": ["target-arrow", "calendar-event", "building-mosque"], "w": {"h1": "#14572F", "tx": "#1F2937", "p": "#14572F", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#CFA03F", "kpb": "#14572F", "kpt": "#FFFFFF", "pb": "#f5faf3", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "12. Merah-Biru (Kadet & Uniform)", "l": 0, "k": "tab atas", "d": "jalur", "t": "#1B2C58", "ik": ["target-arrow", "calendar-event", "shield-star"], "w": {"h1": "#FFFFFF", "tx": "#1F2937", "p": "#1B2C58", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#C8202F", "kpb": "#C8202F", "kpt": "#FFFFFF", "pb": "#fcfcfc", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "13. Oren-Hitam (Ragbi / Bola)", "l": 0, "k": "tab serong atas", "d": "serong", "t": "#1C1C1C", "i": "#F07A1D", "it": "#1C1C1C", "ik": ["target-arrow", "calendar-event", "ball-american-football"], "w": {"h1": "#1C1C1C", "tx": "#1F2937", "p": "#1C1C1C", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#F07A1D", "kpb": "#1C1C1C", "kpt": "#FFFFFF", "pb": "#fee3c9", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "14. Turquoise (Bimbingan & Kaunseling)", "l": 0, "k": "tab atas", "d": "jalur", "t": "#1B7F7F", "ik": ["target-arrow", "calendar-event", "puzzle"], "w": {"h1": "#FFFFFF", "tx": "#1F2937", "p": "#124C4C", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#1B7F7F", "kpb": "#1B7F7F", "kpt": "#FFFFFF", "pb": "#edfcfd", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "15. Navy-Emas (Lawatan Penanda Aras)", "l": 0, "k": "", "d": "navy", "t": "#D2AB55", "it": "#14213F", "tt": "#14213F", "ik": ["target-arrow", "calendar-event", "building-bank"], "w": {"h1": "#E3BF6C", "tx": "#F2EDDF", "p": "#E3BF6C", "u": "#F2EDDF", "kb": "#1D3160", "kt": "#F2EDDF", "kl": "#D2AB55", "kpb": "#D2AB55", "kpt": "#14213F", "pb": "#1b2e4c", "sb": "transparent"}},
+  {"n": "16. Hijau-Kuning (Bola Sepak / Kelab)", "l": 0, "k": "", "d": "padang", "t": "#F6DD2E", "it": "#0C3E1E", "tt": "#0C3E1E", "ik": ["target-arrow", "calendar-event", "run"], "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "p": "#FFFFFF", "u": "#FFFFFF", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#F6DD2E", "kpb": "#F6DD2E", "kpt": "#0C3E1E", "pb": "#328e4b", "sb": "transparent"}},
+  {"n": "17. Merah-Oren (Karnival Keusahawanan)", "l": 0, "k": "tab atas", "d": "ombak", "t": "#DB3D1E", "ik": ["target-arrow", "calendar-event", "building-store"], "w": {"h1": "#FFFFFF", "tx": "#1F2937", "p": "#2A1710", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#DB3D1E", "kpb": "#DB3D1E", "kpt": "#FFFFFF", "pb": "#feedd5", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "18. Pink & Ungu (Kesenian / Teater)", "l": 0, "k": "tab atas", "d": "ombak", "t": ["#C62F83", "#6B2F96"], "i": ["#C23A8E", "#A3349A", "#6B2F96"], "ik": ["target-arrow", "calendar-event", "masks-theater"], "w": {"h1": "#FFFFFF", "tx": "#1F2937", "p": "#2B1338", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#B0569F", "kpb": "#6B2F96", "kpt": "#FFFFFF", "pb": "#feeaf2", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "19. Biru Cyan (Minggu Bahasa)", "l": 0, "k": "tab atas", "d": "penjuru", "t": "#15305C", "i": "#1A97B5", "ik": ["abc", "calendar-event", "message-2"], "w": {"h1": "#FFFFFF", "tx": "#1F2937", "p": "#10233F", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#25B4D3", "kpb": "#15809B", "kpt": "#FFFFFF", "pb": "#def9fe", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "20. Hijau Pudina (Klinik Sukan / Latihan)", "l": 0, "k": "tab atas", "d": "ombak", "t": "#7CCBA7", "i": "#3F9A75", "tt": "#0E3324", "ik": ["target-arrow", "calendar-event", "barbell"], "w": {"h1": "#15402F", "tx": "#1F2937", "p": "#15402F", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#5FB592", "kpb": "#7CCBA7", "kpt": "#0E3324", "pb": "#fbfefd", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "21. Maroon-Gold (Sambutan Merdeka)", "l": 0, "k": "tab atas", "d": "ombak", "t": "#7A1526", "ik": ["target-arrow", "calendar-event", "flag"], "w": {"h1": "#FFFFFF", "tx": "#1F2937", "p": "#3A0B13", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#7A1526", "kpb": "#7A1526", "kpt": "#FFFFFF", "pb": "#fcf1d3", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "22. Biru Pasifik (Disiplin / HEM)", "l": 0, "k": "tab atas", "d": "jalur", "t": "#1F5590", "ik": ["target-arrow", "calendar-event", "shield-check"], "w": {"h1": "#FFFFFF", "tx": "#1F2937", "p": "#12304F", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#1F5590", "kpb": "#1F5590", "kpt": "#FFFFFF", "pb": "#e5f0f9", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "23. Oren-Peach (Hari Kanak-Kanak)", "l": 0, "k": "tab atas", "d": "blob", "t": "#F58E6C", "i": "#EE7B56", "it": "#35130A", "tt": "#35130A", "ik": ["target-arrow", "calendar-event", "confetti"], "w": {"h1": "#3A2018", "tx": "#1F2937", "p": "#3A2018", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#F2A58B", "kpb": "#F58E6C", "kpt": "#35130A", "pb": "#feefde", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "24. Hijau Botani (Kem Perkhemahan)", "l": 0, "k": "tab atas", "d": "daun", "t": "#4F6A37", "ik": ["target-arrow", "calendar-event", "tent"], "w": {"h1": "#26331A", "tx": "#1F2937", "p": "#26331A", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#4F6A37", "kpb": "#4F6A37", "kpt": "#FFFFFF", "pb": "#f6f5e1", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "25. Ungu-Pink (Minggu PPDa)", "l": 0, "k": "tab atas", "d": "ombak", "t": "#6A2D91", "i": ["#6A2D91", "#8D3594", "#BC3C90"], "ik": ["shield-check", "calendar-event", "smoking-no"], "w": {"h1": "#FFFFFF", "tx": "#1F2937", "p": "#2A1138", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#9D5AAE", "kpb": "#6A2D91", "kpt": "#FFFFFF", "pb": "#fcf0f9", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "26. Merah Sukan (Kejohanan Badminton)", "l": 0, "k": "tab atas", "d": "ombak", "t": "#C41F26", "ik": ["target-arrow", "calendar-event", "ball-tennis"], "w": {"h1": "#FFFFFF", "tx": "#1F2937", "p": "#1A1A22", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#C41F26", "kpb": "#C41F26", "kpt": "#FFFFFF", "pb": "#fdfdfd", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "27. Kuning Mustard (Hari Kokurikulum)", "l": 0, "k": "gelap", "d": "mustard", "t": "#E5B22A", "i": "#D9A51F", "it": "#26220F", "tt": "#26220F", "ik": ["target-arrow", "calendar-event", "users-group"], "w": {"h1": "#26220F", "tx": "#1F2937", "p": "#FFFFFF", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#C79A25", "kpb": "#E5B22A", "kpt": "#26220F", "pb": "#3B3B3B", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "28. Biru-Hijau (Program Lestari / 3R)", "l": 0, "k": "tab atas", "d": "jalur", "t": ["#1F74B8", "#3F8F4A"], "i": ["#1F74B8", "#2A8577", "#4E9A3A"], "ik": ["recycle", "calendar-event", "leaf"], "w": {"h1": "#FFFFFF", "tx": "#1F2937", "p": "#12324A", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#3E9688", "kpb": "linear-gradient(90deg,#1F74B8,#3F8F4A)", "kpt": "#FFFFFF", "pb": "#f1faf7", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "29. Maroon-Biru (Sambutan Guru)", "l": 0, "k": "tab atas", "d": "jalur", "t": ["#7B1A2C", "#3A234A"], "i": ["#7B1A2C", "#5A2040", "#1C2B5A"], "ik": ["heart-handshake", "calendar-event", "school"], "w": {"h1": "#FFFFFF", "tx": "#1F2937", "p": "#24162A", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#5A3050", "kpb": "linear-gradient(90deg,#7B1A2C,#1C2B5A)", "kpt": "#FFFFFF", "pb": "#f7f7f8", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "30. Multikolor Korporat (Laporan Tahunan)", "l": 0, "k": "", "d": "info", "t": "#1F6FB0", "ik": ["target-arrow", "list-check", "trending-up"], "w": {"h1": "#1B2430", "tx": "#1F2937", "p": "#FFFFFF", "u": "#1F2937", "kb": "#FFFFFF", "kt": "#1F2937", "kl": "#C9D2DD", "kpb": "#1F6FB0", "kpt": "#FFFFFF", "pb": "#b5d1e6", "sb": "rgba(255,255,255,.5)"}},
+  {"n": "31. Robotik & STEM", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#16355b", "lb": "#75c4de", "kc": "#2a5d7f", "kl": "#6faccc", "kt": "#FFFFFF", "fr": "#67c8df", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#75c4de"}},
+  {"n": "32. Bola Sepak / Futsal", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#26723c", "lb": "#e5fbdb", "kc": "#2f783b", "kl": "#93c48e", "kt": "#FFFFFF", "fr": "#fcfdfa", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#e5fbdb"}},
+  {"n": "33. Kejohanan Olahraga", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#c6352e", "lb": "#ffad64", "kc": "#ee903a", "kl": "#cf6c4e", "kt": "#14202B", "fr": "#fff8f6", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#ffad64"}},
+  {"n": "34. Bola Jaring / Bola Tampar", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#842666", "lb": "#e872ab", "kc": "#d7467b", "kl": "#922867", "kt": "#FFFFFF", "fr": "#fefcfd", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#e872ab"}},
+  {"n": "35. Sukan Air / Renang", "l": 1, "w": {"h1": "#16202B", "tx": "#16202B", "lc": "#2279b4", "lb": "#85d3ee", "kc": "#2a80b6", "kl": "#8bd3ea", "kt": "#FFFFFF", "fr": "#f0fbff", "ft": "#14202B", "sb": "rgba(255,255,255,.7)", "ak": "#2279b4"}},
+  {"n": "36. Perkhemahan / Pengakap", "l": 1, "w": {"h1": "#16202B", "tx": "#16202B", "lc": "#4f6137", "lb": "#b1c389", "kc": "#465b36", "kl": "#9cb173", "kt": "#FFFFFF", "fr": "#e6eec8", "ft": "#14202B", "sb": "rgba(255,255,255,.7)", "ak": "#4f6137"}},
+  {"n": "37. Kelab Pencinta Alam / 3R", "l": 1, "w": {"h1": "#16202B", "tx": "#16202B", "lc": "#5a9954", "lb": "#bdd0b1", "kc": "#b2d69c", "kl": "#e8f6e0", "kt": "#14202B", "fr": "#f8fcf6", "ft": "#14202B", "sb": "rgba(255,255,255,.7)", "ak": "#5a9954"}},
+  {"n": "38. Majlis Anugerah Cemerlang", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#482565", "lb": "#e8c69c", "kc": "#c19d4f", "kl": "#ebcda7", "kt": "#14202B", "fr": "#e2c36c", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#e8c69c"}},
+  {"n": "39. Konvokesyen Prasekolah", "l": 1, "w": {"h1": "#16202B", "tx": "#16202B", "lc": "#a475ba", "lb": "#f2cbf3", "kc": "#dab4e2", "kl": "#fae4f8", "kt": "#14202B", "fr": "#fcfafe", "ft": "#14202B", "sb": "rgba(255,255,255,.7)", "ak": "#a475ba"}},
+  {"n": "40. Sambutan Kemerdekaan", "l": 1, "w": {"h1": "#16202B", "tx": "#16202B", "lc": "#203470", "lb": "#e7d481", "kc": "#213872", "kl": "#ecf6f6", "kt": "#FFFFFF", "fr": "#fdfcfe", "ft": "#14202B", "sb": "rgba(255,255,255,.7)", "ak": "#203470"}},
+  {"n": "41. Hari Raya / Rumah Terbuka", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#1b5c44", "lb": "#cbcd8c", "kc": "#d2ad5e", "kl": "#27714c", "kt": "#14202B", "fr": "#e2c888", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#cbcd8c"}},
+  {"n": "42. Tahun Baru Cina", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#aa2427", "lb": "#ffc290", "kc": "#b22b2b", "kl": "#d86b4d", "kt": "#FFFFFF", "fr": "#f7d695", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#ffc290"}},
+  {"n": "43. Sambutan Deepavali", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#4d255e", "lb": "#eda57d", "kc": "#e57e2c", "kl": "#782867", "kt": "#14202B", "fr": "#f6cf91", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#eda57d"}},
+  {"n": "44. Maulidur Rasul / Ihya' Ramadan", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#145c5e", "lb": "#b0ba81", "kc": "#1a6b6b", "kl": "#4e8272", "kt": "#FFFFFF", "fr": "#e0c27c", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#b0ba81"}},
+  {"n": "45. Minggu Bahasa / NILAM", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#1a538c", "lb": "#77caef", "kc": "#2d83bb", "kl": "#184f89", "kt": "#FFFFFF", "fr": "#f6f8f9", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#77caef"}},
+  {"n": "46. Kelab Muzik & Koir", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#372262", "lb": "#cf63d2", "kc": "#89329e", "kl": "#571e73", "kt": "#FFFFFF", "fr": "#fffeff", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#cf63d2"}},
+  {"n": "47. Seni Visual & Lukisan", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#a64431", "lb": "#fdab8c", "kc": "#a64232", "kl": "#da6944", "kt": "#FFFFFF", "fr": "#fcfdf9", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#fdab8c"}},
+  {"n": "48. Karnival Keusahawanan", "l": 1, "w": {"h1": "#16202B", "tx": "#16202B", "lc": "#ee8129", "lb": "#ffdb7b", "kc": "#ed8029", "kl": "#fed15d", "kt": "#14202B", "fr": "#fff9e9", "ft": "#14202B", "sb": "rgba(255,255,255,.7)", "ak": "#ee8129"}},
+  {"n": "49. Bengkel Koding & ICT", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#1f364d", "lb": "#7dc0d5", "kc": "#223e54", "kl": "#739eb1", "kt": "#FFFFFF", "fr": "#6ebad9", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#7dc0d5"}},
+  {"n": "50. Kelab Astronomi / Sains", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#273266", "lb": "#8e88c5", "kc": "#454a89", "kl": "#1d204a", "kt": "#FFFFFF", "fr": "#fffdfd", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#8e88c5"}},
+  {"n": "51. Program Kesihatan / Gigi", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#16202B", "lc": "#268f8e", "lb": "#b5e4e1", "kc": "#2c8a8d", "kl": "#c5e8e6", "kt": "#FFFFFF", "fr": "#f4fffe", "ft": "#14202B", "sb": "rgba(255,255,255,.7)", "ak": "#268f8e"}},
+  {"n": "52. Latihan Kebakaran / Bomba", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#c02b28", "lb": "#ffbd5a", "kc": "#bd2d28", "kl": "#ff8e60", "kt": "#FFFFFF", "fr": "#fefefa", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#ffbd5a"}},
+  {"n": "53. Program Keselamatan Jalan Raya", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#53565b", "lb": "#a8b0b4", "kc": "#505556", "kl": "#968f67", "kt": "#FFFFFF", "fr": "#fcfefe", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#a8b0b4"}},
+  {"n": "54. Kelab Catur & Permainan Dalaman", "l": 1, "w": {"h1": "#16202B", "tx": "#16202B", "lc": "#373736", "lb": "#cdcfce", "kc": "#383836", "kl": "#fafafa", "kt": "#FFFFFF", "fr": "#fefefe", "ft": "#14202B", "sb": "rgba(255,255,255,.7)", "ak": "#373736"}},
+  {"n": "55. Pertandingan Memanah", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#16202B", "lc": "#52633a", "lb": "#cbc194", "kc": "#d5b568", "kl": "#c5c594", "kt": "#14202B", "fr": "#fafaf3", "ft": "#14202B", "sb": "rgba(255,255,255,.7)", "ak": "#52633a"}},
+  {"n": "56. Kejohanan Badminton", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#c9373a", "lb": "#eff9ff", "kc": "#357fb7", "kl": "#14508a", "kt": "#FFFFFF", "fr": "#fefcfa", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#eff9ff"}},
+  {"n": "57. Kelab Fotografi & Media", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#35424b", "lb": "#8ebfc8", "kc": "#36444d", "kl": "#91b1bf", "kt": "#FFFFFF", "fr": "#fcfdfb", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#8ebfc8"}},
+  {"n": "58. Program Gotong-Royong Madani", "l": 1, "w": {"h1": "#16202B", "tx": "#16202B", "lc": "#3277ae", "lb": "#c2d6dd", "kc": "#62a655", "kl": "#e3f3fa", "kt": "#14202B", "fr": "#f1faf8", "ft": "#14202B", "sb": "rgba(255,255,255,.7)", "ak": "#3277ae"}},
+  {"n": "59. Hari Guru / Jasamu Dikenang", "l": 1, "w": {"h1": "#16202B", "tx": "#16202B", "lc": "#a94463", "lb": "#e6bac5", "kc": "#9d425c", "kl": "#fbdee3", "kt": "#FFFFFF", "fr": "#fdf6f7", "ft": "#14202B", "sb": "rgba(255,255,255,.7)", "ak": "#a94463"}},
+  {"n": "60. Program Motivasi / Kepimpinan", "l": 1, "w": {"h1": "#FFFFFF", "tx": "#FFFFFF", "lc": "#c59738", "lb": "#4c523c", "kc": "#dfb659", "kl": "#1c3856", "kt": "#14202B", "fr": "#f6f9fe", "ft": "#14202B", "sb": "rgba(0,0,0,.26)", "ak": "#4c523c"}}
+];
+const IKON = {"building-carousel": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M12 12m-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0\" /> <path d=\"M5 8m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M12 4m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M19 8m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M5 16m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M19 16m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M8 22l4 -10l4 10\" />", "abc": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M3 16v-6a2 2 0 1 1 4 0v6\" /> <path d=\"M3 13h4\" /> <path d=\"M10 8v6a2 2 0 1 0 4 0v-1a2 2 0 1 0 -4 0v1\" /> <path d=\"M20.732 12a2 2 0 0 0 -3.732 1v1a2 2 0 0 0 3.726 1.01\" />", "school": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M22 9l-10 -4l-10 4l10 4l10 -4v6\" /> <path d=\"M6 10.6v5.4a6 3 0 0 0 12 0v-5.4\" />", "trending-up": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M3 17l6 -6l4 4l8 -8\" /> <path d=\"M14 7l7 0l0 7\" />", "calendar-event": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M4 5m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z\" /> <path d=\"M16 3l0 4\" /> <path d=\"M8 3l0 4\" /> <path d=\"M4 11l16 0\" /> <path d=\"M8 15h2v2h-2z\" />", "users": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" /> <path d=\"M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2\" /> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\" /> <path d=\"M21 21v-2a4 4 0 0 0 -3 -3.85\" />", "shield-star": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M11.143 20.743a12 12 0 0 1 -7.643 -14.743a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3c.504 1.716 .614 3.505 .343 5.237\" /> <path d=\"M17.8 20.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138z\" />", "ball-tennis": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /> <path d=\"M6 5.3a9 9 0 0 1 0 13.4\" /> <path d=\"M18 5.3a9 9 0 0 0 0 13.4\" />", "ball-football": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /> <path d=\"M12 7l4.76 3.45l-1.76 5.55h-6l-1.76 -5.55z\" /> <path d=\"M12 7v-4m3 13l2.5 3m-.74 -8.55l3.74 -1.45m-11.44 7.05l-2.56 2.95m.74 -8.55l-3.74 -1.45\" />", "barbell": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M2 12h1\" /> <path d=\"M6 8h-2a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h2\" /> <path d=\"M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1z\" /> <path d=\"M9 12h6\" /> <path d=\"M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1z\" /> <path d=\"M18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-2\" /> <path d=\"M22 12h-1\" />", "flask": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M9 3l6 0\" /> <path d=\"M10 9l4 0\" /> <path d=\"M10 3v6l-4 11a.7 .7 0 0 0 .5 1h11a.7 .7 0 0 0 .5 -1l-4 -11v-6\" />", "list-check": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M3.5 5.5l1.5 1.5l2.5 -2.5\" /> <path d=\"M3.5 11.5l1.5 1.5l2.5 -2.5\" /> <path d=\"M3.5 17.5l1.5 1.5l2.5 -2.5\" /> <path d=\"M11 6l9 0\" /> <path d=\"M11 12l9 0\" /> <path d=\"M11 18l9 0\" />", "shield-check": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06\" /> <path d=\"M15 19l2 2l4 -4\" />", "building-mosque": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M3 21h7v-2a2 2 0 1 1 4 0v2h7\" /> <path d=\"M4 21v-10\" /> <path d=\"M20 21v-10\" /> <path d=\"M4 16h3v-3h10v3h3\" /> <path d=\"M17 13a5 5 0 0 0 -10 0\" /> <path d=\"M21 10.5c0 -.329 -.077 -.653 -.224 -.947l-.776 -1.553l-.776 1.553a2.118 2.118 0 0 0 -.224 .947a.5 .5 0 0 0 .5 .5h1a.5 .5 0 0 0 .5 -.5z\" /> <path d=\"M5 10.5c0 -.329 -.077 -.653 -.224 -.947l-.776 -1.553l-.776 1.553a2.118 2.118 0 0 0 -.224 .947a.5 .5 0 0 0 .5 .5h1a.5 .5 0 0 0 .5 -.5z\" /> <path d=\"M12 2a2 2 0 1 0 2 2\" /> <path d=\"M12 6v2\" />", "ball-american-football": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M15 9l-6 6\" /> <path d=\"M10 12l2 2\" /> <path d=\"M12 10l2 2\" /> <path d=\"M8 21a5 5 0 0 0 -5 -5\" /> <path d=\"M16 3c-7.18 0 -13 5.82 -13 13a5 5 0 0 0 5 5c7.18 0 13 -5.82 13 -13a5 5 0 0 0 -5 -5\" /> <path d=\"M16 3a5 5 0 0 0 5 5\" />", "recycle": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M12 17l-2 2l2 2\" /> <path d=\"M10 19h9a2 2 0 0 0 1.75 -2.75l-.55 -1\" /> <path d=\"M8.536 11l-.732 -2.732l-2.732 .732\" /> <path d=\"M7.804 8.268l-4.5 7.794a2 2 0 0 0 1.506 2.89l1.141 .024\" /> <path d=\"M15.464 11l2.732 .732l.732 -2.732\" /> <path d=\"M18.196 11.732l-4.5 -7.794a2 2 0 0 0 -3.256 -.14l-.591 .976\" />", "building-bank": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M3 21l18 0\" /> <path d=\"M3 10l18 0\" /> <path d=\"M5 6l7 -3l7 3\" /> <path d=\"M4 10l0 11\" /> <path d=\"M20 10l0 11\" /> <path d=\"M8 14l0 3\" /> <path d=\"M12 14l0 3\" /> <path d=\"M16 14l0 3\" />", "users-group": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /> <path d=\"M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1\" /> <path d=\"M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /> <path d=\"M17 10h2a2 2 0 0 1 2 2v1\" /> <path d=\"M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /> <path d=\"M3 13v-1a2 2 0 0 1 2 -2h2\" />", "stars": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M17.8 19.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138z\" /> <path d=\"M6.2 19.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138z\" /> <path d=\"M12 9.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138z\" />", "chart-line": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M4 19l16 0\" /> <path d=\"M4 15l4 -6l4 2l4 -5l4 4\" />", "heart-handshake": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572\" /> <path d=\"M12 6l-3.293 3.293a1 1 0 0 0 0 1.414l.543 .543c.69 .69 1.81 .69 2.5 0l1 -1a3.182 3.182 0 0 1 4.5 0l2.25 2.25\" /> <path d=\"M12.5 15.5l2 2\" /> <path d=\"M15 13l2 2\" />", "atom": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M12 12v.01\" /> <path d=\"M19.071 4.929c-1.562 -1.562 -6 .337 -9.9 4.243c-3.905 3.905 -5.804 8.337 -4.242 9.9c1.562 1.561 6 -.338 9.9 -4.244c3.905 -3.905 5.804 -8.337 4.242 -9.9\" /> <path d=\"M4.929 4.929c-1.562 1.562 .337 6 4.243 9.9c3.905 3.905 8.337 5.804 9.9 4.242c1.561 -1.562 -.338 -6 -4.244 -9.9c-3.905 -3.905 -8.337 -5.804 -9.9 -4.242\" />", "run": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M13 4m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M4 17l5 1l.75 -1.5\" /> <path d=\"M15 21l0 -4l-4 -3l1 -6\" /> <path d=\"M7 12l0 -3l5 -1l3 3l3 1\" />", "confetti": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M4 5h2\" /> <path d=\"M5 4v2\" /> <path d=\"M11.5 4l-.5 2\" /> <path d=\"M18 5h2\" /> <path d=\"M19 4v2\" /> <path d=\"M15 9l-1 1\" /> <path d=\"M18 13l2 -.5\" /> <path d=\"M18 19h2\" /> <path d=\"M19 18v2\" /> <path d=\"M14 16.518l-6.518 -6.518l-4.39 9.58a1 1 0 0 0 1.329 1.329l9.579 -4.39z\" />", "award": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M12 9m-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0\" /> <path d=\"M12 15l3.4 5.89l1.598 -3.233l3.598 .232l-3.4 -5.889\" /> <path d=\"M6.802 12l-3.4 5.89l3.598 -.233l1.598 3.232l3.4 -5.889\" />", "building-store": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M3 21l18 0\" /> <path d=\"M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4\" /> <path d=\"M5 21l0 -10.15\" /> <path d=\"M19 21l0 -10.15\" /> <path d=\"M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4\" />", "trophy": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M8 21l8 0\" /> <path d=\"M12 17l0 4\" /> <path d=\"M7 4l10 0\" /> <path d=\"M17 4v8a5 5 0 0 1 -10 0v-8\" /> <path d=\"M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M19 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" />", "target-arrow": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M12 7a5 5 0 1 0 5 5\" /> <path d=\"M13 3.055a9 9 0 1 0 7.941 7.945\" /> <path d=\"M15 6v3h3l3 -3h-3v-3z\" /> <path d=\"M15 9l-3 3\" />", "book": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0\" /> <path d=\"M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0\" /> <path d=\"M3 6l0 13\" /> <path d=\"M12 6l0 13\" /> <path d=\"M21 6l0 13\" />", "mood-kid": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /> <path d=\"M9 10l.01 0\" /> <path d=\"M15 10l.01 0\" /> <path d=\"M9.5 15a3.5 3.5 0 0 0 5 0\" /> <path d=\"M12 3a2 2 0 0 0 0 4\" />", "map-pin": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" /> <path d=\"M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z\" />", "flag": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9z\" /> <path d=\"M5 21v-7\" />", "friends": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M7 5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M5 22v-5l-1 -1v-4a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4l-1 1v5\" /> <path d=\"M17 5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M15 22v-4h-2l2 -6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1l2 6h-2v4\" />", "smoking-no": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M8 13l0 4\" /> <path d=\"M16 5v.5a2 2 0 0 0 2 2a2 2 0 0 1 2 2v.5\" /> <path d=\"M3 3l18 18\" /> <path d=\"M17 13h3a1 1 0 0 1 1 1v2c0 .28 -.115 .533 -.3 .714m-3.7 .286h-13a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1h9\" />", "message-2": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M8 9h8\" /> <path d=\"M8 13h6\" /> <path d=\"M9 18h-3a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-3l-3 3l-3 -3z\" />", "seedling": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M12 10a6 6 0 0 0 -6 -6h-3v2a6 6 0 0 0 6 6h3\" /> <path d=\"M12 14a6 6 0 0 1 6 -6h3v1a6 6 0 0 1 -6 6h-3\" /> <path d=\"M12 20l0 -10\" />", "puzzle": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M4 7h3a1 1 0 0 0 1 -1v-1a2 2 0 0 1 4 0v1a1 1 0 0 0 1 1h3a1 1 0 0 1 1 1v3a1 1 0 0 0 1 1h1a2 2 0 0 1 0 4h-1a1 1 0 0 0 -1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-1a2 2 0 0 0 -4 0v1a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h1a2 2 0 0 0 0 -4h-1a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1\" />", "leaf": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M5 21c.5 -4.5 2.5 -8 7 -10\" /> <path d=\"M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3z\" />", "tent": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M11 14l4 6h6l-9 -16l-9 16h6l4 -6\" />", "masks-theater": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M13.192 9h6.616a2 2 0 0 1 1.992 2.183l-.567 6.182a4 4 0 0 1 -3.983 3.635h-1.5a4 4 0 0 1 -3.983 -3.635l-.567 -6.182a2 2 0 0 1 1.992 -2.183z\" /> <path d=\"M15 13h.01\" /> <path d=\"M18 13h.01\" /> <path d=\"M15 16.5c1 .667 2 .667 3 0\" /> <path d=\"M8.632 15.982a4.037 4.037 0 0 1 -.382 .018h-1.5a4 4 0 0 1 -3.983 -3.635l-.567 -6.182a2 2 0 0 1 1.992 -2.183h6.616a2 2 0 0 1 2 2\" /> <path d=\"M6 8h.01\" /> <path d=\"M9 8h.01\" /> <path d=\"M6 12c.764 -.51 1.528 -.63 2.291 -.36\" />", "clock": "<path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\"/> <path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /> <path d=\"M12 7v5l3 3\" />"};
+</script>
+<script>
+{
+const $ = i => document.getElementById(i), MAX = 20;
+const el = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; }, div = (c, ...k) => el('div', { className: c }, ...k);
+const KEKAL = ['inSchool', 'inUnit', 'inSedia', 'inSediaJ', 'inSah', 'inSahJ'], ISI = ['inTitle', 'inDate', 'inTime', 'inPlace', 'inTarget', 'inObj', 'inAct', 'inImpact', 'inIssue'], MEDAN = [...KEKAL, ...ISI];
+const kosong = () => ({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), t: {}, tema: 0, logo: '', foto: [null, null, null, null], kaps: [], mula: '', tamat: '', masa: 0 });
+let S = kosong(), DB = null;
+const mesej = (s = '') => $('mesej').textContent = s;
+
+/* ---------- simpanan: setiap OPR disimpan dalam pelayar, berasingan bagi setiap akaun ---------- */
+const bukaDB = uid => new Promise(ok => { try { const r = indexedDB.open('eopr-' + uid, 1); r.onupgradeneeded = () => r.result.createObjectStore('opr', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch { ok(null); } });
+const tanya = (mod, f) => new Promise((ok, no) => { if (!DB) return ok(null); const q = f(DB.transaction('opr', mod).objectStore('opr')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+const adaIsi = () => ISI.some(k => S.t[k]?.trim()) || S.foto.some(Boolean);
+let tS; const simpan = () => { clearTimeout(tS); tS = setTimeout(simpanKini, 400); };
+async function simpanKini() { clearTimeout(tS); if (!adaIsi() && !KEKAL.some(k => S.t[k]) && !S.logo) return; S.masa = Date.now(); try { await tanya('readwrite', s => s.put(structuredClone(S))); } catch { mesej('Draf tidak dapat disimpan dalam pelayar ini.'); } }
+const semua = async () => ((await tanya('readonly', s => s.getAll()).catch(() => null)) || []).sort((a, b) => b.masa - a.masa);
+async function senarai() {
+  const L = (await semua()).filter(r => ISI.some(k => r.t[k]) || r.foto.some(Boolean)), K = $('senarai');
+  K.replaceChildren(...L.length ? L.map(r => {
+    const p = el('button', { type: 'button', className: 'p', textContent: 'Padam' }); let y;
+    p.onclick = async () => { if (!y) { p.textContent = 'Pasti?'; y = setTimeout(() => { y = 0; p.textContent = 'Padam'; }, 3500); return; } clearTimeout(y); await tanya('readwrite', s => s.delete(r.id)); if (r.id == S.id) mulaBaharu(false); senarai(); };
+    return el('div', {}, el('span', {}, r.t.inTitle || 'Tanpa nama', el('small', { textContent: (r.t.inDate || 'Tiada tarikh') + (r.id == S.id ? ' · sedang dibuka' : '') })), el('button', { type: 'button', textContent: 'Buka', onclick: async () => { await simpanKini(); S = r; isi(); senarai(); } }), p);
+  }) : [el('div', { textContent: 'Belum ada OPR tersimpan.' })]);
+}
+$('bSenarai').onclick = async () => { const K = $('senarai'); if (K.hidden) { await simpanKini(); await senarai(); } K.hidden = !K.hidden; $('bSenarai').setAttribute('aria-expanded', !K.hidden); };
+function mulaBaharu(fokus = true) { const b = kosong(); for (const k of KEKAL) b.t[k] = S.t[k] || ''; b.logo = S.logo; b.tema = S.tema; S = b; isi(); if (fokus) $('inTitle').focus(); }
+$('bBaru').onclick = async () => { if (adaIsi()) await simpanKini(); mulaBaharu(); mesej(''); if (!$('senarai').hidden) senarai(); };
+
+/* ---------- logo (PNG) dan gambar ---------- */
+async function tukar(file, max, jenis) {
+  const u = URL.createObjectURL(file);
+  try {
+    const i = new Image(); await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = u; });
+    const w = i.naturalWidth || max, h = i.naturalHeight || max, k = Math.min(1, max / Math.max(w, h)), c = el('canvas', { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) }), x = c.getContext('2d');
+    if (jenis == 'image/jpeg') { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
+    x.drawImage(i, 0, 0, c.width, c.height); return c.toDataURL(jenis, .88);
+  } finally { URL.revokeObjectURL(u); }
+}
+async function terima(files, n) {
+  let gagal = 0, lebih = 0; mesej('');
+  for (const f of files) {
+    try { const d = await tukar(f, 1600, 'image/jpeg'); if (n == null) { n = S.foto.indexOf(null); if (n < 0) { if (S.foto.length >= MAX) { lebih++; continue; } n = S.foto.push(null) - 1; } } S.foto[n] = d; n = null; } catch { gagal++; }
+  }
+  borangGambar(); papar(); simpan();
+  if (gagal) mesej(gagal + ' fail tidak dapat dibuka. Guna gambar JPG atau PNG.'); else if (lebih) mesej('Maksimum ' + MAX + ' gambar.');
+}
+const silang = (nama, f) => { const b = el('button', { type: 'button', className: 'buang', textContent: '✕', onclick: e => { e.preventDefault(); f(); borangGambar(); papar(); simpan(); } }); b.setAttribute('aria-label', 'Buang ' + nama); return b; };
+function borangGambar() {
+  const L = $('fLogo'); L.classList.toggle('ada', !!S.logo); L.querySelector('span').textContent = S.logo ? 'Logo dimuat naik (PNG). Tukar logo' : 'Muat naik logo'; L.querySelector('.buang')?.remove(); if (S.logo) L.append(silang('logo', () => S.logo = ''));
+  $('fGambar').replaceChildren(...S.foto.map((f, i) => { const l = el('label', { className: 'file-btn' + (f ? ' ada' : '') }, (f ? '✓ ' : '') + 'Gambar ' + (i + 1), el('input', { type: 'file', accept: 'image/*', multiple: true, id: 'foto' + i, onchange: e => terima([...e.target.files], i) }));
+    l.append(silang('gambar ' + (i + 1), () => { S.kaps ||= []; if (f && S.foto.length <= 4) { S.foto[i] = null; S.kaps[i] = ''; } else { S.foto.splice(i, 1); S.kaps.splice(i, 1); } })); return l; }));
+  $('fKaps').replaceChildren(...S.foto.map((_, i) => { const e = el('input', { type: 'text', value: S.kaps?.[i] || '', placeholder: 'Keterangan gambar ' + (i + 1), oninput: () => { (S.kaps ||= [])[i] = e.value; papar(); simpan(); } }); e.setAttribute('aria-label', e.placeholder); return e; }));
+  $('bTambah').disabled = S.foto.length >= MAX;
+}
+$('bTambah').onclick = () => { S.foto.push(null); borangGambar(); papar(); simpan(); };
+$('logo').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; mesej(''); try { S.logo = await tukar(f, 600, 'image/png'); borangGambar(); papar(); simpan(); } catch { mesej('Logo tidak dapat dibuka. Guna fail PNG atau JPG.'); } };
+
+/* ---------- kalendar ---------- */
+const BLN = 'Januari Februari Mac April Mei Jun Julai Ogos September Oktober November Disember'.split(' ');
+const iso = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'), urai = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const penuh = s => { const d = urai(s); return d.getDate() + ' ' + BLN[d.getMonth()] + ' ' + d.getFullYear(); };
+const julat = () => { if (!S.tamat) return penuh(S.mula); const a = urai(S.mula), b = urai(S.tamat); return a.getFullYear() != b.getFullYear() ? penuh(S.mula) + ' - ' + penuh(S.tamat) : a.getDate() + (a.getMonth() == b.getMonth() ? '' : ' ' + BLN[a.getMonth()]) + ' - ' + penuh(S.tamat); };
+let ky, km;
+function kal() {
+  const t = new Date, kini = iso(t.getFullYear(), t.getMonth(), t.getDate()), { mula, tamat } = S;
+  $('kal').innerHTML = `<div class="nav"><button type="button" data-n="-1" aria-label="Bulan sebelum">‹</button><strong>${BLN[km]} ${ky}</strong><button type="button" data-n="1" aria-label="Bulan berikut">›</button></div><div class="hari">${['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'].map(h => `<span>${h}</span>`).join('')}${'<i></i>'.repeat(new Date(ky, km, 1).getDay())}${Array.from({ length: new Date(ky, km + 1, 0).getDate() }, (_, i) => { const s = iso(ky, km, i + 1); return `<button type="button" data-d="${s}" aria-label="${penuh(s)}" class="${s == mula || s == tamat ? 'pilih' : tamat && s > mula && s < tamat ? 'julat' : ''} ${s == kini ? 'kini' : ''}">${i + 1}</button>`; }).join('')}</div><p class="nota">Klik tarikh program. Jika lebih sehari, klik tarikh tamat selepas itu.</p><button type="button" class="btn2" data-siap="1">Siap</button>`;
+}
+const tutupKal = () => { $('kal').hidden = true; $('bKal').setAttribute('aria-expanded', false); };
+$('bKal').onclick = () => { if (!$('kal').hidden) return tutupKal(); const d = S.mula ? urai(S.mula) : new Date; ky = d.getFullYear(); km = d.getMonth(); kal(); $('kal').hidden = false; $('bKal').setAttribute('aria-expanded', true); };
+$('kal').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const { n, d, siap } = b.dataset;
+  if (siap) { tutupKal(); $('bKal').focus(); return; }
+  if (n) { const x = new Date(ky, km + +n, 1); ky = x.getFullYear(); km = x.getMonth(); }
+  else { if (S.mula && !S.tamat && d > S.mula) S.tamat = d; else { S.mula = d; S.tamat = ''; } S.t.inDate = $('inDate').value = julat(); papar(); simpan(); }
+  kal(); $('kal').querySelector(n ? `[data-n="${n}"]` : `[data-d="${d}"]`).focus();
+};
+
+/* ---------- bina halaman ---------- */
+const lum = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+const atas = h => lum(Array.isArray(h) ? h[0] : h) > .36 ? '#1B2430' : '#FFFFFF', cssW = w => Array.isArray(w) ? `linear-gradient(90deg,${w[0]},${w[1]})` : w;
+const ikon = (n, w) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="${w}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IKON[n]}</svg>`);
+const img = (src, c = '') => el('img', { src, className: c, alt: '' });
+const baris = k => { const L = k.split('\n').map(s => s.trim()).filter(Boolean); return L.map(s => { const m = s.match(/^(\d+[.)]|[•*-])\s*(.*)$/); return { p: m ? /\d/.test(m[1]) ? m[1] : '•' : L.length > 1 ? '•' : '', s: m ? m[2] : s }; }); };
+const buatBaris = ({ p, s }) => div('br', ...(p ? [el('b', { textContent: p.trim() })] : []), el('span', { textContent: s }));
+// letak baris dalam kotak selagi muat() benar; pulangkan baki (ayat panjang dipecah ikut perkataan)
+function isiKotak(kotak, L, muat) {
+  for (let i = 0; i < L.length; i++) { const b = buatBaris(L[i]); kotak.append(b);
+    if (!muat()) { const sp = b.lastChild, w = L[i].s.split(/\s+/); let a = 0, z = w.length; while (a < z) { const m = (a + z + 1) >> 1; sp.textContent = w.slice(0, m).join(' '); muat() ? a = m : z = m - 1; }
+      if (a >= 5 && w.length - a >= 3) { sp.textContent = w.slice(0, a).join(' '); return [{ p: L[i].p ? ' ' : '', s: w.slice(a).join(' ') }, ...L.slice(i + 1)]; }
+      b.remove(); return L.slice(i); } }
+  return [];
+}
+const padan = (e, maks, min, tinggi) => { let s = maks; e.style.fontSize = s + 'px'; while (s > min && (e.offsetHeight > tinggi || e.scrollWidth > e.clientWidth + 1)) e.style.fontSize = (s -= 1) + 'px'; };
+let P = [], t, hantu;
+const v = k => S.t[k]?.trim() || (hantu ? $(k).placeholder : '');
+const gambar = (i, h) => { const c = S.kaps?.[i]?.trim(), g = div('gb', div('bk', S.foto[i] ? el('img', { src: S.foto[i], alt: 'Gambar aktiviti' }) : 'Gambar Aktiviti'), el('div', { className: 'kp', textContent: c || (S.foto[i] ? 'Gambar ' + (i + 1) : '\u00a0') })); if (h) g.firstChild.style.height = h + 'px'; return g; };
+const sah = () => div('ttd', ...[['Disediakan oleh:', 'inSedia', 'inSediaJ'], ['Disahkan oleh:', 'inSah', 'inSahJ']].map(([a, n, j]) => el('div', {}, el('span', { textContent: a }), el('i'), ...(S.t[n]?.trim() ? [el('strong', { textContent: S.t[n].trim() })] : []), el('div', { textContent: '(' + (S.t[j]?.trim() || $(j).placeholder) + ')' }))));
+const plat = () => div('logo', S.logo ? el('img', { src: S.logo, alt: 'Logo sekolah' }) : 'LOGO SEKOLAH');
+function halaman(c) { const e = div('a4-page ' + (t.l ? 'ls' : 'pt') + ' ' + c, img('templat/' + String(S.tema + 1).padStart(2, '0') + '.jpg', 'latar')); for (const [k, x] of Object.entries(t.w)) e.style.setProperty('--' + k, x); $('halaman').append(e); P.push(e); return e; }
+
+/* ----- templat 1-30: potret ----- */
+function potret() {
+  const e = halaman(t.d == 'islam' ? 'kubah' : ''), info = t.d == 'info', L = Object.fromEntries(['inObj', 'inAct', 'inImpact', 'inIssue'].map(k => [k, baris(v(k))])), n = S.foto.length, pilih = (w, i) => Array.isArray(w) && w.length == 3 ? w[i] : w, utama = Array.isArray(t.t) ? t.t[0] : t.t;
+  const h1 = el('h1', { textContent: 'ONE PAGE REPORT (OPR)' }), sek = div('sek', v('inSchool') || 'Nama Sekolah'), h2 = el('h2', { textContent: v('inTitle') }), unit = div('unit', v('inUnit')), badan = div('badan');
+  e.append(h1, sek, div('prog ' + (t.k || ''), h2), unit, plat(), badan); padan(sek, 17, 11, 99); h2.style.whiteSpace = 'nowrap'; padan(h2, 27, 20, 99); if (h2.scrollWidth > h2.clientWidth + 1) { h2.style.whiteSpace = ''; padan(h2, 21, 12, 50); } padan(unit, 16, 11, 99);
+  const kad = (i, ic, tajuk, isi) => { const w = info ? ['#C93F3B', '#23806E', '#1F6FB0'][i] : pilih(t.i, i) || utama, b = div('bulat', img(ikon(ic, t.it || '#FFFFFF'))); b.style.background = cssW(w); const k = div('kad', b, el('h3', { textContent: tajuk }), isi); if (info) k.style.borderColor = w; return k; };
+  const tag = (s, i) => { const w = t.d == 'blob' && Array.isArray(t.t) ? t.t[i] : t.t, x = div('tag', s); x.style.background = cssW(w); x.style.color = t.tt || '#FFFFFF'; return x; };
+  const K = { inObj: div('isi'), inAct: div('isi'), inImpact: div('isi'), inIssue: div('isi') }, mk = div('mk'); for (const [a, k] of [['Tarikh', 'inDate'], ['Masa', 'inTime'], ['Tempat', 'inPlace'], ['Sasaran', 'inTarget']]) if (v(k)) mk.append(el('strong', { textContent: a }), el('span', { textContent: v(k) }));
+  let m = 2;
+  if (info) { m = 0; const p = (w, ic, a, ...b) => { const x = div('pepejal', img(ikon(ic, '#FFFFFF')), el('strong', { textContent: a }), ...b.map(s => div('', s))); x.style.background = w; return x; };
+    badan.append(div('kad3 atas', p('#1F6FB0', 'calendar-event', v('inDate') || 'Tarikh', v('inTime')), p('#23806E', 'map-pin', 'Tempat', v('inPlace')), p('#C2620A', 'users', 'Sasaran', v('inTarget'))), div('kad3', kad(0, t.ik[0], 'Objektif', K.inObj), kad(1, t.ik[1], 'Ringkasan Aktiviti', K.inAct), kad(2, t.ik[2], 'Impak / Kekuatan', K.inImpact)), div('rumusan', el('h3', { textContent: 'Isu & Penambahbaikan' }), K.inIssue));
+  } else {
+    const seksyen = (i, s, k) => div('seksyen' + (i < n ? '' : ' penuh'), el('div', {}, tag(s, i), K[k]), ...(i < n ? [gambar(i)] : []));
+    badan.append(div('kad3', kad(0, t.ik[0], 'Objektif', K.inObj), kad(1, t.ik[1], 'Maklumat Program', mk), kad(2, t.ik[2], 'Impak / Kekuatan', K.inImpact)), seksyen(0, 'Ringkasan Aktiviti', 'inAct'), seksyen(1, 'Isu & Penambahbaikan', 'inIssue'));
+  }
+  const lebih = Math.min(Math.max(0, n - m), info && n > 4 ? 3 : 4); if (lebih) badan.append(div('jalur', ...Array.from({ length: lebih }, (_, i) => gambar(m + i))));
+  const baki = S.foto.slice(m + lebih).map((_, i) => m + lebih + i), tt = sah(); badan.append(tt);
+  const S1 = [...badan.querySelectorAll('.seksyen .bk')], S2 = [...badan.querySelectorAll('.jalur .bk')], mx = lebih ? Math.min(200, (706 / lebih - 14) * .7) : 0;
+  const jumlah = () => { let h = (badan.children.length - 1) * 10; for (const c of badan.children) h += c.offsetHeight; return h; };
+  const cuba = (f, k) => { e.style.setProperty('--f', f + 'px'); for (const x of S1) x.style.height = 108 + k * 52 + 'px'; for (const x of S2) x.style.height = 74 + k * Math.max(0, mx - 74) + 'px'; return jumlah() <= badan.clientHeight; };
+  const penuh = () => { for (const k in K) K[k].replaceChildren(...L[k].map(buatBaris)); }; penuh();
+  let ok = false, f; for (const [min, k0] of [[11.5, .5], [11, .15], [11, 0]]) { for (f = 13; f >= min; f -= .5) if (ok = !baki.length && cuba(f, k0)) break; if (ok) break; }
+  const sisa = [];
+  if (!ok) { // isi melebihi satu halaman: baki disambung ke halaman 2
+    tt.remove(); f = 12; for (const k in K) K[k].replaceChildren(); cuba(f, .35); const H = badan.clientHeight; const kadMaks = H - jumlah();
+    const nama = { inObj: 'Objektif', inAct: 'Ringkasan Aktiviti', inImpact: 'Impak / Kekuatan', inIssue: 'Isu & Penambahbaikan' };
+    const k3 = [...badan.querySelectorAll('.kad3')].pop(), had = k3.offsetHeight + kadMaks * .6;
+    for (const k of info ? ['inObj', 'inAct', 'inImpact'] : ['inObj', 'inImpact']) { const r = isiKotak(K[k], L[k], () => k3.offsetHeight <= had); if (r.length) sisa.push([nama[k], r, r.length < L[k].length || r[0].s != L[k][0].s]); }
+    for (const k of info ? ['inIssue'] : ['inAct', 'inIssue']) { const lagi = k == 'inAct' ? .5 : 1, h0 = jumlah(), hd = h0 + Math.max(0, H - h0) * lagi, sk = K[k].parentElement, r = isiKotak(K[k], L[k], () => K[k].offsetHeight + 34 <= (info ? 0 : S1[0] ? 148 : 90) || jumlah() <= hd); if (r.length) sisa.push([nama[k], r, r[0].s != L[k][0].s]); }
+    if (jumlah() > H) { let k = .35; while (jumlah() > H && k > 0) cuba(f, k -= .05); while (jumlah() > H && f > 10.5) cuba(f -= .5, 0); }
+    if (!sisa.length && !baki.length) { badan.append(tt); if (jumlah() <= H) return {}; tt.remove(); }
+    return { sisa, baki, sambung: true };
+  }
+  let a = 0, b = 1; if (!cuba(f, 1)) { for (let i = 0; i < 7; i++) { const q = (a + b) / 2; cuba(f, q) ? a = q : b = q; } cuba(f, a); } return {};
+}
+
+/* ----- templat 31-60: landskap ----- */
+function landskap() {
+  const e = halaman(''), n = S.foto.length, L = ['inObj', 'inAct', 'inImpact', 'inIssue'].map(k => baris(v(k))), T = ['Objektif', 'Ringkasan Aktiviti', 'Impak', 'Isu & Penambahbaikan'];
+  const h1 = el('h1', { textContent: 'ONE PAGE REPORT (OPR)' }), sek = div('sek', [v('inSchool') || 'Nama Sekolah', v('inUnit')].filter(Boolean).join(' • ')), h2 = el('h2', { textContent: v('inTitle') }), w = t.w.kt;
+  const meta = div('meta', ...[['calendar-event', 'inDate'], ['clock', 'inTime'], ['map-pin', 'inPlace'], ['users', 'inTarget']].filter(a => v(a[1])).map(([i, k]) => el('span', {}, img(ikon(i, w)), v(k))));
+  const kotak = div('kotak', h2, meta), kiri = div('kiri'), kanan = div('kanan'), m = Math.min(n, 4), foto = div('foto', ...Array.from({ length: m }, (_, i) => gambar(i))), tt = sah(), baki = S.foto.slice(m).map((_, i) => m + i);
+  e.append(h1, sek, div('lencana', plat()), kotak, kiri, div('garis'), kanan, foto, tt); padan(sek, 20, 12, 27); h2.style.whiteSpace = 'nowrap'; padan(h2, 25, 20, 99); if (h2.scrollWidth > h2.clientWidth + 1) { h2.style.whiteSpace = ''; padan(h2, 23, 13, 56); }
+  const y0 = kotak.offsetTop + kotak.offsetHeight + 12; kiri.style.top = kanan.style.top = y0 + 'px'; e.querySelector('.garis').style.top = y0 + 'px';
+  const yk = m ? foto.offsetTop - 10 : 750, G = [0, 1, 2, 3].map(i => { const isi = div('isi'); (i < 2 ? kiri : kanan).append(div('grp', el('h3', { textContent: T[i] }), isi)); return isi; });
+  const muatKiri = () => y0 + kiri.offsetHeight <= yk; let hk = tt.offsetTop - 8; const muatKanan = () => y0 + kanan.offsetHeight <= hk; const garis = () => e.querySelector('.garis').style.height = Math.min(hk, yk) - y0 + 'px'; garis();
+  G.forEach((g, i) => g.append(...L[i].map(buatBaris)));
+  if (!baki.length) for (let f = 15; f >= 11.5; f -= .5) { e.style.setProperty('--f', f + 'px'); if (muatKiri() && muatKanan()) return {}; }
+  tt.remove(); hk = 752; garis(); e.style.setProperty('--f', '12.5px'); G.forEach(g => g.replaceChildren()); const sisa = [], B = [];
+  for (const [a, b, muat, kol] of [[0, 1, muatKiri, kiri], [2, 3, muatKanan, kanan]]) {
+    const had = kol == kiri ? yk : hk, separuh = () => y0 + G[a].parentElement.offsetTop + G[a].parentElement.offsetHeight <= y0 + (had - y0) * .5 - 4;
+    B[b] = []; B[a] = isiKotak(G[a], L[a], separuh); B[b] = isiKotak(G[b], L[b], muat); if (B[a].length && !B[b].length) { const r = B[a]; B[a] = isiKotak(G[a], r, muat); }
+  }
+  B.forEach((r, i) => { if (r.length) sisa.push([T[i], r, r[0].s != L[i][0].s || r.length < L[i].length]); });
+  return { sisa, baki, sambung: true };
+}
+
+/* ----- halaman 2 dan seterusnya ----- */
+function sambungan({ sisa = [], baki = [] }) {
+  const lj = t.l ? 4 : 3, tinggi = t.l ? 150 : 165; let pn, kumpulan;
+  const baharu = () => { const e = halaman('samb'), h1 = el('h1', { textContent: v('inTitle') || 'ONE PAGE REPORT (OPR)' }), sek = div('sek', [v('inSchool') || 'Nama Sekolah', 'Sambungan'].join(' • ')); pn = div('panel'); e.append(h1, sek, pn); padan(h1, 26, 14, 62); padan(sek, 16, 11, 24); return pn; };
+  const ada = (x = 0) => { const a = pn.lastElementChild; return !a || a.offsetTop + a.offsetHeight + x <= pn.clientHeight - 14; };
+  baharu();
+  for (let [tajuk, L, samb] of sisa) { let pusing = 0;
+    while (L.length && pusing++ < 60) { const g = div('isi'), grp = div('grp', el('h3', { textContent: tajuk + (samb ? ' (sambungan)' : '') }), g); pn.append(grp); const n0 = L.length, s0 = L[0].s; L = isiKotak(g, L, () => ada()); const gerak = L.length != n0 || (L[0] && L[0].s != s0); if (!gerak) { grp.remove(); if (!pn.children.length) break; } else samb = true; if (L.length) baharu(); } }
+  for (let i = 0; i < baki.length; i += lj) { const r = div('jalur', ...baki.slice(i, i + lj).map(x => gambar(x, tinggi))); pn.append(r); if (!ada() && pn.children.length > 1) { r.remove(); baharu(); pn.append(r); } }
+  const tt = sah(); pn.append(tt); if (!ada()) { const ak = tt.previousElementSibling; tt.remove(); baharu(); if (ak?.className == 'jalur') pn.append(ak); pn.append(tt); } tt.style.marginTop = 'auto';
+}
+function papar() {
+  t = TEMPLAT[S.tema] || TEMPLAT[0]; hantu = !adaIsi(); const H = $('halaman'); H.style.zoom = 1; H.replaceChildren(); P = [];
+  const r = (t.l ? landskap : potret)(); if (r.sambung) sambungan(r);
+  if (hantu) H.classList.add('contoh'); else H.classList.remove('contoh');
+  if (P.length > 1) P.forEach((p, i) => p.append(div('nombor', `${i + 1} / ${P.length}`)));
+  $('status').textContent = (hantu ? 'Teks pudar ialah contoh sahaja dan hilang apabila anda mula mengisi. ' : '') + P.length + ' halaman A4 ' + (t.l ? 'landskap' : 'potret');
+  for (const b of $('palet').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.i == S.tema); $('themeSelect').value = S.tema; skala();
+}
+function skala() { const a = $('pratonton'), g = getComputedStyle(a); $('halaman').style.zoom = Math.min(1, (a.clientWidth - parseFloat(g.paddingLeft) - parseFloat(g.paddingRight)) / (t?.l ? 1123 : 794)); }
+addEventListener('resize', skala); $('bLihat').onclick = () => $('pratonton').scrollIntoView();
+
+/* ---------- PDF, JPG, cetak ---------- */
+async function kanvas() {
+  await document.fonts.ready; await Promise.all([...document.querySelectorAll('#halaman img')].map(i => i.decode().catch(() => {}))); const H = $('halaman'), K = []; H.style.zoom = 1; H.classList.add('statik');
+  try { for (const e of H.children) { e.style.boxShadow = 'none'; K.push(await html2canvas(e, { scale: 2.5, backgroundColor: '#fff', logging: false, width: e.offsetWidth, height: e.offsetHeight })); e.style.boxShadow = ''; } } finally { H.classList.remove('statik'); skala(); } return K;
+}
+const keJpg = c => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(Error()), 'image/jpeg', .92));
+async function jpg() { const K = await kanvas(); if (K.length == 1) return keJpg(K[0]); const k = Math.min(1, 15000 / (K.length * K[0].height)), w = Math.round(K[0].width * k), h = Math.round(K[0].height * k), c = el('canvas', { width: w, height: h * K.length }), x = c.getContext('2d'); K.forEach((q, i) => x.drawImage(q, 0, i * h, w, h)); return keJpg(c); }
+async function pdf() {
+  const K = await kanvas(), B = [], pos = [], E = new TextEncoder; let n = 0; const t = d => { const u = typeof d == 'string' ? E.encode(d) : d; B.push(u); n += u.length; }, o = s => { pos.push(n); t(pos.length + ' 0 obj\n' + s); };
+  t('%PDF-1.4\n'); o('<</Type/Catalog/Pages 2 0 R>>\nendobj\n'); o(`<</Type/Pages/Kids[${K.map((_, i) => 3 + i * 3 + ' 0 R').join(' ')}]/Count ${K.length}>>\nendobj\n`);
+  for (let i = 0; i < K.length; i++) { const j = await keJpg(K[i]), a = 3 + i * 3, k = K[i].width > K[i].height ? 'q 841.89 0 0 595.28 0 0 cm /I Do Q' : 'q 595.28 0 0 841.89 0 0 cm /I Do Q';
+    o(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${K[i].width > K[i].height ? '841.89 595.28' : '595.28 841.89'}]/Resources<</XObject<</I ${a + 1} 0 R>>>>/Contents ${a + 2} 0 R>>\nendobj\n`);
+    o(`<</Type/XObject/Subtype/Image/Width ${K[i].width}/Height ${K[i].height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.size}>>\nstream\n`); t(new Uint8Array(await j.arrayBuffer())); t('\nendstream\nendobj\n'); o(`<</Length ${k.length}>>\nstream\n${k}\nendstream\nendobj\n`); }
+  const s = n; t(`xref\n0 ${pos.length + 1}\n0000000000 65535 f \n` + pos.map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<</Size ${pos.length + 1}/Root 1 0 R>>\nstartxref\n${s}\n%%EOF`); return new Blob(B, { type: 'application/pdf' });
+}
+const dl = window.claude?.use ? window.claude.use('downloads').catch(() => null) : null;
+const sedia = () => { if (S.t.inTitle?.trim()) return true; mesej('Isi nama program dahulu.'); $('inTitle').focus(); return false; };
+async function hantar(b, buat, ext) {
+  if (!sedia()) return; const t = b.textContent; b.disabled = true; b.textContent = 'Menjana…'; mesej('');
+  try {
+    const f = await buat(), nama = 'OPR ' + S.t.inTitle.replace(/[^\p{L}\p{N} _-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) + '.' + ext, d = dl && await Promise.race([dl, new Promise(r => setTimeout(r, 8000, null))]);
+    if (d) { try { await d.save({ filename: nama, data: f }); } catch { mesej('Muat turun dibatalkan atau tidak dibenarkan.'); } }
+    else if (dl) { $('papar').querySelector('img').src = URL.createObjectURL(ext == 'jpg' ? f : await jpg()); $('papar').hidden = false; }
+    else { const a = el('a', { href: URL.createObjectURL(f), download: nama }); document.body.append(a); a.click(); a.remove(); }
+  } catch { mesej('Fail gagal dijana. Semak sambungan internet dan cuba lagi.'); }
+  b.disabled = false; b.textContent = t;
+}
+$('bPdf').onclick = () => hantar($('bPdf'), pdf, 'pdf'); $('bJpg').onclick = () => hantar($('bJpg'), jpg, 'jpg'); $('bCetak').onclick = () => { if (sedia()) print(); }; if (dl) $('bCetak').hidden = true;
+$('papar').querySelector('button').onclick = () => $('papar').hidden = true;
+
+/* ---------- mula ---------- */
+function isi() { for (const k of MEDAN) $(k).value = S.t[k] || ''; tutupKal(); borangGambar(); papar(); }
+let raf; for (const k of MEDAN) $(k).addEventListener('input', e => { S.t[k] = e.target.value; if (k == 'inDate') S.mula = S.tamat = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(papar); simpan(); });
+const pilihTema = i => { S.tema = +i; papar(); simpan(); };
+TEMPLAT.forEach((t, i) => { $('themeSelect').append(el('option', { value: i, textContent: t.n })); const b = el('button', { type: 'button', title: t.n, className: t.l ? 'l' : '', onclick: () => pilihTema(i) }, el('img', { src: 'templat/kecil/' + String(i + 1).padStart(2, '0') + '.jpg', alt: '', loading: 'lazy' })); b.dataset.i = i; b.setAttribute('aria-label', t.n); $(t.l ? 'pL' : 'pP').append(b); });
+$('themeSelect').onchange = e => pilihTema(e.target.value);
+addEventListener('pagehide', simpanKini);
+(async () => {
+  let uid = 'pratonton', nama = 'Pratonton';
+  if (PERLU_LOG_MASUK) { const p = window.PAB ? await PAB.gate('eopr') : null; if (!p) { if (!window.PAB) { document.body.textContent = 'Sistem log masuk tidak dapat dimuatkan. Semak sambungan internet dan muat semula halaman.'; } return; } uid = p.id; nama = p.nama || p.email; $('bKeluar').onclick = async () => { await simpanKini(); PAB.logout(); }; }
+  else document.querySelector('.user-bar').hidden = true;
+  $('currentUserName').textContent = nama; DB = await bukaDB(uid); const L = await semua(); if (L[0] && !adaIsi()) S = L[0]; isi(); await document.fonts.ready; papar();
+})();
+}
+</script>
+</body>
+</html>

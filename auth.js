@@ -53,10 +53,10 @@ const PAB_CONFIG = {
     cpj23: 'eRPH Kelas Cantum Pendidikan Jasmani Tahun 2 & 3', cpj45: 'eRPH Kelas Cantum Pendidikan Jasmani Tahun 4 & 5',
     cpk23: 'eRPH Kelas Cantum Pendidikan Kesihatan Tahun 2 & 3', cpk45: 'eRPH Kelas Cantum Pendidikan Kesihatan Tahun 4 & 5',
     cmz23: 'eRPH Kelas Cantum Pendidikan Muzik Tahun 2 & 3', cpsv45: 'eRPH Kelas Cantum Pendidikan Seni Visual Tahun 4 & 5',
-    cpsv23: 'eRPH Kelas Cantum Pendidikan Seni Visual Tahun 2 & 3', csn23: 'eRPH Kelas Cantum Sains Tahun 2 & 3', csn45: 'eRPH Kelas Cantum Sains Tahun 4 & 5', csj45: 'eRPH Kelas Cantum Sejarah Tahun 4 & 5', crbt45: 'eRPH Kelas Cantum Reka Bentuk dan Teknologi Tahun 4 & 5',
-    eopr: 'eOPR Sekolah'   // dibuka dalam eopr.html
+    cpsv23: 'eRPH Kelas Cantum Pendidikan Seni Visual Tahun 2 & 3', csn23: 'eRPH Kelas Cantum Sains Tahun 2 & 3', csn45: 'eRPH Kelas Cantum Sains Tahun 4 & 5', csj45: 'eRPH Kelas Cantum Sejarah Tahun 4 & 5', crbt45: 'eRPH Kelas Cantum Reka Bentuk dan Teknologi Tahun 4 & 5'
   },
-  eopr: { premium: false },   // true = Premium sekolah ('*') turut mendapat eOPR tanpa bayaran tambahan
+  // eOPR Sekolah: langganan berasingan (sekolah atau individu, harga sama). Harga sebenar dikira di pelayan (fungsi SQL eopr_harga).
+  eopr: { kod: 'eopr', nama: 'eOPR Sekolah', harga: 90 },
   ppk: ['ppk1'],   // Program Pembentukan Karakter KP2027, dibuka dalam ppk.html
   pem: ['pmbm', 'pmmt'],
   cantum: ['cbm23', 'cbm45', 'cbi23', 'cbi45', 'cmt23', 'cmt45', 'csn23', 'csn45', 'cpi23', 'cpi45', 'csj45', 'crbt45', 'cpj23', 'cpj45', 'cpk23', 'cpk45', 'cmz23', 'cpsv23', 'cpsv45'],   // Kelas bercantum (SKM), dibuka dalam cantum.html   // Program Pemulihan Khas, dibuka dalam pemulihan.html
@@ -102,7 +102,7 @@ const PAB_CONFIG = {
   const jenis = k => /^f\d/.test(k) ? 'menengah' : /^c(bm|bi|mt|sn|pi|sj|rbt|pj|pk|mz|psv)\d\d$/.test(k) ? 'cantum' : /^ppk\d$|^pm(bm|mt)$|^pra$|^opr$/.test(k) ? 'umum' : 'tahun';
   const tahunOf = k => +((k.match(/(\d)$/) || [])[1] || 0);
   const aliranOf = p => (p && p.aliran === 'cantum') ? 'cantum' : 'biasa';
-  function sesuai(aliran, k) { if (k === 'eopr') return !!(PAB_CONFIG.eopr && PAB_CONFIG.eopr.premium); const j = jenis(k); if (j === 'umum') return true;
+  function sesuai(aliran, k) { const j = jenis(k); if (j === 'umum') return true;
     if (j === 'menengah') return false;   // sekolah menengah: dibeli berasingan, tidak termasuk Premium sekolah rendah
     if (j === 'cantum') return aliran === 'cantum';
     if (aliran === 'cantum' && /^ba\d$/.test(k)) return false;   // Kelas cantum tiada Bahasa Arab
@@ -112,19 +112,22 @@ const PAB_CONFIG = {
     if (list.includes('ejadual')) return mine.includes('ejadual') && (!p.ejadual_tamat || p.ejadual_tamat >= today());
     // eBuku: langganan berasingan, ikut tarikh tamat sendiri
     if (list.includes('ebuku')) return !!p.ebuku_tamat && p.ebuku_tamat >= today();
+    // eOPR: langganan berasingan, ikut tarikh tamat sendiri, tiada had peranti
+    if (list.includes('eopr')) return !!p.eopr_tamat && p.eopr_tamat >= today();
     if (!p.aktif || (p.tamat && p.tamat < today())) return false;
     if (!list.length) return true;
     return list.some(x => mine.includes(x) || (mine.includes('*') && sesuai(aliranOf(p), x))); }
   async function claim() { const s = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); try { localStorage.setItem(SID, s); } catch (e) {} await sb.rpc('set_sesi', { s }); }
   // Halaman log masuk ikut produk: eJadual → ejadual.html, eBuku → ebuku.html, lain-lain → index.html
-  const loginPage = () => /ejadual/i.test(location.pathname) ? 'ejadual.html' : /ebuku/i.test(location.pathname) ? 'ebuku.html' : 'index.html';
-  async function logout() { if (sb) await sb.auth.signOut(); try { localStorage.removeItem(SID); } catch (e) {} location.href = loginPage(); }
+  const loginPage = () => /ejadual/i.test(location.pathname) ? 'ejadual.html' : /ebuku/i.test(location.pathname) ? 'ebuku.html' : /eopr/i.test(location.pathname) ? 'eopr.html' : 'index.html';
+  async function logout() { if (sb) await sb.auth.signOut({ scope: 'local' });   // peranti ini sahaja
+    try { localStorage.removeItem(SID); } catch (e) {} location.href = loginPage(); }
   function watch() {
     setInterval(async () => { const p = await profile(); let mine = null; try { mine = localStorage.getItem(SID); } catch (e) {}
       if (!p) return logout();
       // Individu: 2 peranti serentak (2 sesi terkini). Premium sekolah ('*') dan admin: tiada had.
       const list = (p.sesi_list && p.sesi_list.length) ? p.sesi_list : (p.sesi ? [p.sesi] : []);
-      if (!p.is_admin && !(p.produk || []).includes('*') && list.length && mine && !list.includes(mine)) { await sb.auth.signOut(); document.documentElement.classList.add('pab-lock');
+      if (!p.is_admin && !(p.produk || []).includes('*') && list.length && mine && !list.includes(mine)) { await sb.auth.signOut({ scope: 'local' }); document.documentElement.classList.add('pab-lock');
         overlay(`<h2>Akaun digunakan di peranti lain</h2><p>Akaun ini telah log masuk di peranti lain, jadi sesi di peranti ini ditamatkan. Sila log masuk semula untuk meneruskan.</p><a class="b" href="${loginPage()}">Log masuk semula</a>`); }
     }, 60000);
   }
@@ -135,12 +138,19 @@ const PAB_CONFIG = {
     if (!sb) { overlay(`<h2>Tetapan belum lengkap</h2><p>Isi <b>url</b> dan <b>key</b> Supabase dalam fail auth.js. Rujuk PANDUAN.md.</p>`); return null; }
     overlay('<h2>Memeriksa akses…</h2><p>Sila tunggu sebentar.</p>');
     const p = await profile();
-    const EJ = [].concat(produk).includes('ejadual'), EB = [].concat(produk).includes('ebuku');
-    const LAMAN = EJ ? 'ejadual.html' : EB ? 'ebuku.html' : 'index.html';
+    const EJ = [].concat(produk).includes('ejadual'), EB = [].concat(produk).includes('ebuku'), EO = [].concat(produk).includes('eopr');
+    const LAMAN = EJ ? 'ejadual.html' : EB ? 'ebuku.html' : EO ? 'eopr.html' : 'index.html';
     if (!p) { location.href = LAMAN + '?next=' + encodeURIComponent(location.pathname.split('/').pop()); return null; }
+    if (EO && !access(p, produk)) {
+      const daftar = (p.minta || []).includes('eopr'), tamat = p.eopr_tamat && p.eopr_tamat < today();
+      overlay(tamat ? `<h2>Langganan eOPR tamat</h2><p>Langganan akaun <b>${esc(p.email)}</b> tamat pada ${esc(p.eopr_tamat)}. Langgan semula untuk meneruskan.</p><a class="b w" href="${LAMAN}">Langgan semula</a><button class="o" type="button" id="pab-out">Log keluar</button>`
+        : daftar ? `<h2>Anda sudah mendaftar</h2><p>Tunggu diaktifkan admin. Akaun: <b>${esc(p.email)}</b>. Jika belum membayar, buka halaman eOPR untuk bayaran.</p><a class="b" href="${LAMAN}">Halaman eOPR</a><button class="o" type="button" id="pab-out">Log keluar</button>`
+        : `<h2>eOPR belum dilanggan</h2><p>Akaun <b>${esc(p.email)}</b> belum melanggan eOPR Sekolah.</p><a class="b w" href="${LAMAN}">Langgan eOPR</a><button class="o" type="button" id="pab-out">Log keluar</button>`);
+      document.getElementById('pab-out').onclick = logout; return null;
+    }
     if (!access(p, produk)) {
       // Pembeli modul lain (cth. Kelas Cantum sahaja) yang terbuka halaman salah: bawa terus ke modul yang dibeli
-      if (!EJ && !EB && ![].concat(produk).includes('eopr')) {
+      if (!EJ && !EB) {
         const here = location.pathname.split('/').pop() || 'index.html';
         const MOD = [['cantum.html', PAB_CONFIG.cantum], ['rph.html', PAB_CONFIG.rph], ['ppk.html', PAB_CONFIG.ppk], ['pemulihan.html', PAB_CONFIG.pem]];
         const ada = MOD.filter(([pg, ks]) => pg !== here && ks && ks.length && access(p, ks));
@@ -174,7 +184,8 @@ const PAB_CONFIG = {
     if (row && innerWidth >= 760) { bar.classList.add('in'); row.appendChild(bar); }
     else if (host) { const s = document.createElement('div'); s.className = 'pab-strip'; s.appendChild(bar); host.after(s); }
     else { bar.classList.add('fx'); document.body.appendChild(bar); }
-    watch();
+    // eOPR boleh dibuka di semua peranti; produk lain kekal dengan had peranti sedia ada
+    if (!EO) { let ada = null; try { ada = localStorage.getItem(SID); } catch (e) {} if (!ada) await claim(); watch(); }
     return p;
   }
 
