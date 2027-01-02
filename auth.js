@@ -53,9 +53,10 @@ const PAB_CONFIG = {
     cpj23: 'eRPH Kelas Cantum Pendidikan Jasmani Tahun 2 & 3', cpj45: 'eRPH Kelas Cantum Pendidikan Jasmani Tahun 4 & 5',
     cpk23: 'eRPH Kelas Cantum Pendidikan Kesihatan Tahun 2 & 3', cpk45: 'eRPH Kelas Cantum Pendidikan Kesihatan Tahun 4 & 5',
     cmz23: 'eRPH Kelas Cantum Pendidikan Muzik Tahun 2 & 3', cpsv45: 'eRPH Kelas Cantum Pendidikan Seni Visual Tahun 4 & 5',
-    cpsv23: 'eRPH Kelas Cantum Pendidikan Seni Visual Tahun 2 & 3', csn23: 'eRPH Kelas Cantum Sains Tahun 2 & 3', csn45: 'eRPH Kelas Cantum Sains Tahun 4 & 5', csj45: 'eRPH Kelas Cantum Sejarah Tahun 4 & 5', crbt45: 'eRPH Kelas Cantum Reka Bentuk dan Teknologi Tahun 4 & 5'
-    // opr: 'Guru Satu Klik (OPR & Analisis)'   // modul tambahan, disembunyikan buat masa ini
+    cpsv23: 'eRPH Kelas Cantum Pendidikan Seni Visual Tahun 2 & 3', csn23: 'eRPH Kelas Cantum Sains Tahun 2 & 3', csn45: 'eRPH Kelas Cantum Sains Tahun 4 & 5', csj45: 'eRPH Kelas Cantum Sejarah Tahun 4 & 5', crbt45: 'eRPH Kelas Cantum Reka Bentuk dan Teknologi Tahun 4 & 5',
+    eopr: 'eOPR Sekolah'   // dibuka dalam eopr.html
   },
+  eopr: { premium: false },   // true = Premium sekolah ('*') turut mendapat eOPR tanpa bayaran tambahan
   ppk: ['ppk1'],   // Program Pembentukan Karakter KP2027, dibuka dalam ppk.html
   pem: ['pmbm', 'pmmt'],
   cantum: ['cbm23', 'cbm45', 'cbi23', 'cbi45', 'cmt23', 'cmt45', 'csn23', 'csn45', 'cpi23', 'cpi45', 'csj45', 'crbt45', 'cpj23', 'cpj45', 'cpk23', 'cpk45', 'cmz23', 'cpsv23', 'cpsv45'],   // Kelas bercantum (SKM), dibuka dalam cantum.html   // Program Pemulihan Khas, dibuka dalam pemulihan.html
@@ -101,7 +102,7 @@ const PAB_CONFIG = {
   const jenis = k => /^f\d/.test(k) ? 'menengah' : /^c(bm|bi|mt|sn|pi|sj|rbt|pj|pk|mz|psv)\d\d$/.test(k) ? 'cantum' : /^ppk\d$|^pm(bm|mt)$|^pra$|^opr$/.test(k) ? 'umum' : 'tahun';
   const tahunOf = k => +((k.match(/(\d)$/) || [])[1] || 0);
   const aliranOf = p => (p && p.aliran === 'cantum') ? 'cantum' : 'biasa';
-  function sesuai(aliran, k) { const j = jenis(k); if (j === 'umum') return true;
+  function sesuai(aliran, k) { if (k === 'eopr') return !!(PAB_CONFIG.eopr && PAB_CONFIG.eopr.premium); const j = jenis(k); if (j === 'umum') return true;
     if (j === 'menengah') return false;   // sekolah menengah: dibeli berasingan, tidak termasuk Premium sekolah rendah
     if (j === 'cantum') return aliran === 'cantum';
     if (aliran === 'cantum' && /^ba\d$/.test(k)) return false;   // Kelas cantum tiada Bahasa Arab
@@ -139,7 +140,7 @@ const PAB_CONFIG = {
     if (!p) { location.href = LAMAN + '?next=' + encodeURIComponent(location.pathname.split('/').pop()); return null; }
     if (!access(p, produk)) {
       // Pembeli modul lain (cth. Kelas Cantum sahaja) yang terbuka halaman salah: bawa terus ke modul yang dibeli
-      if (!EJ && !EB) {
+      if (!EJ && !EB && ![].concat(produk).includes('eopr')) {
         const here = location.pathname.split('/').pop() || 'index.html';
         const MOD = [['cantum.html', PAB_CONFIG.cantum], ['rph.html', PAB_CONFIG.rph], ['ppk.html', PAB_CONFIG.ppk], ['pemulihan.html', PAB_CONFIG.pem]];
         const ada = MOD.filter(([pg, ks]) => pg !== here && ks && ks.length && access(p, ks));
