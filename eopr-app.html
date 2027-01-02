@@ -192,6 +192,7 @@
 <script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="auth.js"></script>
+<script src="eopr-kecil.js"></script>
 <script>
 const PERLU_LOG_MASUK = true;
 const TEMPLAT = [
@@ -356,7 +357,11 @@ const v = k => S.t[k]?.trim() || (hantu ? $(k).placeholder : '');
 const gambar = (i, h) => { const c = S.kaps?.[i]?.trim(), g = div('gb', div('bk', S.foto[i] ? el('img', { src: S.foto[i], alt: 'Gambar aktiviti' }) : 'Gambar Aktiviti'), el('div', { className: 'kp', textContent: c || (S.foto[i] ? 'Gambar ' + (i + 1) : '\u00a0') })); if (h) g.firstChild.style.height = h + 'px'; return g; };
 const sah = () => div('ttd', ...[['Disediakan oleh:', 'inSedia', 'inSediaJ'], ['Disahkan oleh:', 'inSah', 'inSahJ']].map(([a, n, j]) => el('div', {}, el('span', { textContent: a }), el('i'), ...(S.t[n]?.trim() ? [el('strong', { textContent: S.t[n].trim() })] : []), el('div', { textContent: '(' + (S.t[j]?.trim() || $(j).placeholder) + ')' }))));
 const plat = () => div('logo', S.logo ? el('img', { src: S.logo, alt: 'Logo sekolah' }) : 'LOGO SEKOLAH');
-function halaman(c) { const e = div('a4-page ' + (t.l ? 'ls' : 'pt') + ' ' + c, img('templat/' + String(S.tema + 1).padStart(2, '0') + '.jpg', 'latar')); for (const [k, x] of Object.entries(t.w)) e.style.setProperty('--' + k, x); $('halaman').append(e); P.push(e); return e; }
+// Latar design disimpan dalam 6 fail (10 design setiap satu) dan dimuatkan apabila diperlukan
+const PEK = {}, muatPek = n => PEK[n] ||= new Promise((ok, no) => { const x = document.createElement('script'); x.src = `eopr-latar-${n}.js`; x.onload = ok; x.onerror = () => { delete PEK[n]; x.remove(); no(Error('latar')); }; document.head.append(x); });
+const latarAda = () => window.EOPR_LATAR?.[S.tema + 1], pekTema = () => Math.floor(S.tema / 10) + 1;
+function latarImg() { const u = latarAda(); if (!u) { const n = pekTema(), m = S.tema; muatPek(n).then(() => { if (S.tema == m) papar(); }, () => { $('status').textContent = `Design tidak dapat dimuatkan (fail eopr-latar-${n}.js). Semak sambungan internet dan muat semula halaman.`; }); } return u ? img(u, 'latar') : div('latar'); }
+function halaman(c) { const e = div('a4-page ' + (t.l ? 'ls' : 'pt') + ' ' + c, latarImg()); for (const [k, x] of Object.entries(t.w)) e.style.setProperty('--' + k, x); $('halaman').append(e); P.push(e); return e; }
 
 /* ----- templat 1-30: potret ----- */
 function potret() {
@@ -431,7 +436,7 @@ function papar() {
   const r = (t.l ? landskap : potret)(); if (r.sambung) sambungan(r);
   if (hantu) H.classList.add('contoh'); else H.classList.remove('contoh');
   if (P.length > 1) P.forEach((p, i) => p.append(div('nombor', `${i + 1} / ${P.length}`)));
-  $('status').textContent = (hantu ? 'Teks pudar ialah contoh sahaja dan hilang apabila anda mula mengisi. ' : '') + P.length + ' halaman A4 ' + (t.l ? 'landskap' : 'potret');
+  $('status').textContent = (latarAda() ? '' : 'Memuatkan design… ') + (hantu ? 'Teks pudar ialah contoh sahaja dan hilang apabila anda mula mengisi. ' : '') + P.length + ' halaman A4 ' + (t.l ? 'landskap' : 'potret');
   for (const b of $('palet').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.i == S.tema); $('themeSelect').value = S.tema; skala();
 }
 function skala() { const a = $('pratonton'), g = getComputedStyle(a); $('halaman').style.zoom = Math.min(1, (a.clientWidth - parseFloat(g.paddingLeft) - parseFloat(g.paddingRight)) / (t?.l ? 1123 : 794)); }
@@ -439,6 +444,7 @@ addEventListener('resize', skala); $('bLihat').onclick = () => $('pratonton').sc
 
 /* ---------- PDF, JPG, cetak ---------- */
 async function kanvas() {
+  if (!latarAda()) { await muatPek(pekTema()); papar(); }
   await document.fonts.ready; await Promise.all([...document.querySelectorAll('#halaman img')].map(i => i.decode().catch(() => {}))); const H = $('halaman'), K = []; H.style.zoom = 1; H.classList.add('statik');
   try { for (const e of H.children) { e.style.boxShadow = 'none'; K.push(await html2canvas(e, { scale: 2.5, backgroundColor: '#fff', logging: false, width: e.offsetWidth, height: e.offsetHeight })); e.style.boxShadow = ''; } } finally { H.classList.remove('statik'); skala(); } return K;
 }
@@ -464,14 +470,14 @@ async function hantar(b, buat, ext) {
   } catch { mesej('Fail gagal dijana. Semak sambungan internet dan cuba lagi.'); }
   b.disabled = false; b.textContent = t;
 }
-$('bPdf').onclick = () => hantar($('bPdf'), pdf, 'pdf'); $('bJpg').onclick = () => hantar($('bJpg'), jpg, 'jpg'); $('bCetak').onclick = () => { if (sedia()) print(); }; if (dl) $('bCetak').hidden = true;
+$('bPdf').onclick = () => hantar($('bPdf'), pdf, 'pdf'); $('bJpg').onclick = () => hantar($('bJpg'), jpg, 'jpg'); $('bCetak').onclick = async () => { if (!sedia()) return; try { if (!latarAda()) { await muatPek(pekTema()); papar(); } await Promise.all([...document.querySelectorAll('#halaman img')].map(i => i.decode().catch(() => {}))); print(); } catch { mesej('Design gagal dimuatkan. Semak sambungan internet dan cuba lagi.'); } }; if (dl) $('bCetak').hidden = true;
 $('papar').querySelector('button').onclick = () => $('papar').hidden = true;
 
 /* ---------- mula ---------- */
 function isi() { for (const k of MEDAN) $(k).value = S.t[k] || ''; tutupKal(); borangGambar(); papar(); }
 let raf; for (const k of MEDAN) $(k).addEventListener('input', e => { S.t[k] = e.target.value; if (k == 'inDate') S.mula = S.tamat = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(papar); simpan(); });
 const pilihTema = i => { S.tema = +i; papar(); simpan(); };
-TEMPLAT.forEach((t, i) => { $('themeSelect').append(el('option', { value: i, textContent: t.n })); const b = el('button', { type: 'button', title: t.n, className: t.l ? 'l' : '', onclick: () => pilihTema(i) }, el('img', { src: 'templat/kecil/' + String(i + 1).padStart(2, '0') + '.jpg', alt: '', loading: 'lazy' })); b.dataset.i = i; b.setAttribute('aria-label', t.n); $(t.l ? 'pL' : 'pP').append(b); });
+TEMPLAT.forEach((t, i) => { $('themeSelect').append(el('option', { value: i, textContent: t.n })); const b = el('button', { type: 'button', title: t.n, className: t.l ? 'l' : '', onclick: () => pilihTema(i) }, el('img', { src: (window.EOPR_KECIL || [])[i] || '', alt: t.n })); b.dataset.i = i; b.setAttribute('aria-label', t.n); $(t.l ? 'pL' : 'pP').append(b); });
 $('themeSelect').onchange = e => pilihTema(e.target.value);
 addEventListener('pagehide', simpanKini);
 (async () => {
